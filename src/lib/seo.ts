@@ -1,8 +1,8 @@
 import type { Category, Language, PromptCase } from '../types/case';
 import type { AppRoute } from '../components/Header';
 
-export const DEFAULT_SITE_URL = 'https://nanobanana-gallery-dxo.pages.dev';
-export const SITE_NAME = 'NanoBanana Gallery';
+export const DEFAULT_SITE_URL = 'https://bananagallery.art';
+export const SITE_NAME = 'BananaGallery.art';
 
 export interface SeoMetadata {
   title: string;
@@ -43,10 +43,10 @@ export function buildSeoMetadata(ctx: SeoContext): SeoMetadata {
 
   if (ctx.route === 'admin') {
     return {
-      title: isZh ? '管理后台 — NanoBanana Gallery' : 'Admin Console — NanoBanana Gallery',
+      title: isZh ? `管理后台 — ${SITE_NAME}` : `Admin Console — ${SITE_NAME}`,
       description: isZh
-        ? 'NanoBanana Gallery 内部采集流水线监控与案例审核后台。'
-        : 'Internal sync pipeline monitor and moderation console for NanoBanana Gallery.',
+        ? `${SITE_NAME} 内部采集流水线监控与案例审核后台。`
+        : `Internal sync pipeline monitor and moderation console for ${SITE_NAME}.`,
       canonicalUrl,
       robots: 'noindex, nofollow',
       ogImage: defaultOgImage,
@@ -134,8 +134,8 @@ export function buildSeoMetadata(ctx: SeoContext): SeoMetadata {
 
   return {
     title: isZh
-      ? `NanoBanana Gallery — ${countLabel} 条 Nano Banana 图文提示词灵感库`
-      : `NanoBanana Gallery — ${countLabel} Nano Banana Image Prompts`,
+      ? `${SITE_NAME} — ${countLabel} 条 Nano Banana 图文提示词灵感库`
+      : `${SITE_NAME} — ${countLabel} Nano Banana Image Prompts`,
     description: isZh
       ? `探索 ${countLabel} 条 Nano Banana 3 / Pro / 2.1 高清文生图案例与原始提示词，覆盖 12 大类创作场景，支持中英文全文检索、提示词结构解析与一键复制。`
       : `Discover ${countLabel} reusable Nano Banana 3, Pro & 2.1 AI image prompts across 12 curated categories with full-text search, anatomy breakdown, and one-click copy.`,

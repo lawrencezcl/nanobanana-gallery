@@ -1,11 +1,11 @@
-# NanoBanana Gallery
+# BananaGallery.art (NanoBanana Gallery)
 
 > Bilingual (Chinese & English) AI image prompt inspiration gallery indexing 10,200+ reusable Nano Banana 3, Nano Banana Pro, and Nano Banana 2.1 text-to-image examples across 12 curated categories.
 
 ## Key Sections
-- [Explore Gallery](https://nanobanana-gallery-dxo.pages.dev/): Full-text bilingual search, model/aspect/resolution filters, and masonry waterfall.
-- [12 Prompt Categories](https://nanobanana-gallery-dxo.pages.dev/categories): Structured index covering Portraits & Selfies, Product & E-Commerce, Posters & Layout, Illustration & Art, Photography, Characters & IP, 3D & Rendering, Typography Design, Stickers & Assets, Scenes & Environments, Memes & Fun, and Sci-Fi & Fantasy.
-- [About & Compliance](https://nanobanana-gallery-dxo.pages.dev/about): Open-source attribution, C2PA provenance transparency, and rights takedown process.
+- [Explore Gallery](https://bananagallery.art/): Full-text bilingual search, model/aspect/resolution filters, and masonry waterfall.
+- [12 Prompt Categories](https://bananagallery.art/categories): Structured index covering Portraits & Selfies, Product & E-Commerce, Posters & Layout, Illustration & Art, Photography, Characters & IP, 3D & Rendering, Typography Design, Stickers & Assets, Scenes & Environments, Memes & Fun, and Sci-Fi & Fantasy.
+- [About & Compliance](https://bananagallery.art/about): Open-source attribution, C2PA provenance transparency, and rights takedown process.
 
 ## Machine-Readable Catalog
-- [Catalog Manifest (JSON)](https://nanobanana-gallery-dxo.pages.dev/data/catalog-manifest.json): Total counts, 12-category distribution, source attribution, and sharded JSON index.
+- [Catalog Manifest (JSON)](https://bananagallery.art/data/catalog-manifest.json): Total counts, 12-category distribution, source attribution, and sharded JSON index.

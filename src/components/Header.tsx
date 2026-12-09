@@ -13,10 +13,10 @@ interface HeaderProps {
 export function Header({ lang, route, onNavigate, onToggleLang }: HeaderProps) {
   const t = TRANSLATIONS[lang];
 
+  // Public navigation strictly excludes /admin so end-users never see or access backend management
   const navItems: { id: AppRoute; label: string; shortLabel: string; href: string }[] = [
     { id: 'explore', label: t.nav.explore, shortLabel: lang === 'zh' ? '灵感' : 'Explore', href: '/' },
     { id: 'categories', label: t.nav.categories, shortLabel: lang === 'zh' ? '分类' : 'Topics', href: '/categories' },
-    { id: 'admin', label: t.nav.admin, shortLabel: lang === 'zh' ? '后台' : 'Admin', href: '/admin' },
     { id: 'about', label: t.nav.about, shortLabel: lang === 'zh' ? '合规' : 'About', href: '/about' },
   ];
 
@@ -32,11 +32,11 @@ export function Header({ lang, route, onNavigate, onToggleLang }: HeaderProps) {
           }}
           className="font-display text-base sm:text-lg font-bold tracking-tight text-zinc-950 whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-900 rounded-sm"
         >
-          NanoBanana
+          BananaGallery<span className="text-zinc-400 font-medium">.art</span>
         </a>
 
-        {/* Zone 2: 4 Clean Single-Line Navigation Links */}
-        <nav aria-label="Primary" className="flex items-center gap-3.5 sm:gap-7">
+        {/* Zone 2: 3 Clean Public Single-Line Navigation Links */}
+        <nav aria-label="Primary" className="flex items-center gap-4 sm:gap-8">
           {navItems.map((item) => {
             const active = route === item.id;
             return (

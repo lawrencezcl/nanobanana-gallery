@@ -254,23 +254,24 @@ test('hydrateCompactCase converts compact sharded catalog entries to full Prompt
   assert.equal(hydrated.categoryId, 3);
 });
 
-test('buildSeoMetadata sets canonical path, noindex on /admin, and category BreadcrumbList JSON-LD', async () => {
-  const { buildSeoMetadata, buildRouteJsonLd } = await import('./seo');
+test('buildSeoMetadata sets bananagallery.art canonical, noindex on /admin, and category BreadcrumbList JSON-LD', async () => {
+  const { buildSeoMetadata, buildRouteJsonLd, DEFAULT_SITE_URL } = await import('./seo');
+  assert.equal(DEFAULT_SITE_URL, 'https://bananagallery.art');
 
   const homeMeta = buildSeoMetadata({
-    origin: 'https://nanobananagallery.com',
+    origin: 'https://bananagallery.art',
     route: 'explore',
     lang: 'en',
     totalPublished: 10224,
     category: null,
     activeCase: null,
   });
-  assert.equal(homeMeta.canonicalUrl, 'https://nanobananagallery.com/');
+  assert.equal(homeMeta.canonicalUrl, 'https://bananagallery.art/');
   assert.ok(homeMeta.title.includes('10,224'));
   assert.ok(homeMeta.robots.includes('index, follow'));
 
   const adminMeta = buildSeoMetadata({
-    origin: 'https://nanobananagallery.com',
+    origin: 'https://bananagallery.art',
     route: 'admin',
     lang: 'zh',
     totalPublished: 10224,
@@ -280,7 +281,7 @@ test('buildSeoMetadata sets canonical path, noindex on /admin, and category Brea
   assert.equal(adminMeta.robots, 'noindex, nofollow');
 
   const catLd = buildRouteJsonLd({
-    origin: 'https://nanobananagallery.com',
+    origin: 'https://bananagallery.art',
     route: 'categories',
     lang: 'en',
     totalPublished: 10224,
@@ -289,5 +290,15 @@ test('buildSeoMetadata sets canonical path, noindex on /admin, and category Brea
   });
   assert.ok(catLd && Array.isArray(catLd['@graph']));
 });
+
+test('isSafeHttpsUrl accepts valid https URLs and blocks javascript/data/http schemes', async () => {
+  const { isSafeHttpsUrl } = await import('./adminAuth');
+  assert.equal(isSafeHttpsUrl('https://bananagallery.art/og-cover.jpg'), true);
+  assert.equal(isSafeHttpsUrl('javascript:alert(1)'), false);
+  assert.equal(isSafeHttpsUrl('data:text/html,<script>alert(1)</script>'), false);
+  assert.equal(isSafeHttpsUrl('http://example.com/a.jpg'), false);
+  assert.equal(isSafeHttpsUrl('not-a-url'), false);
+});
+
 
 

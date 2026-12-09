@@ -12,23 +12,30 @@ import { INCREMENTAL_SYNC_CANDIDATES, SEED_CASES } from './data/seedCases';
 import { INITIAL_SYNC_RUNS } from './data/seedSyncRuns';
 import { TRANSLATIONS } from './i18n/translations';
 import { filterAndSortCases } from './lib/searchAndFilter';
-import { checkDuplicate, evaluateQualityGate } from './lib/dedup';
+import { checkDuplicate, computeSimHash64, evaluateQualityGate } from './lib/dedup';
 import {
   fetchCatalogManifest,
   fetchCatalogShard,
   type CatalogManifest,
 } from './lib/catalogLoader';
 import { applySeoToDocument, buildRoutePath } from './lib/seo';
+import { logoutAdmin, type AdminSession } from './lib/adminAuth';
 import { Header, type AppRoute } from './components/Header';
 import { FilterBar } from './components/FilterBar';
 import { MasonryGallery } from './components/MasonryGallery';
 import { CaseDetailModal } from './components/CaseDetailModal';
 import { CategoryDirectoryView } from './components/CategoryDirectoryView';
-import { AdminDashboardView } from './components/AdminDashboardView';
 import { AboutComplianceView } from './components/AboutComplianceView';
+import { AdminLoginGate } from './components/AdminLoginGate';
+import {
+  AdminPortalShell,
+  type AdminAuditEntry,
+  type CaseEditPayload,
+  type NewCasePayload,
+} from './components/AdminPortalShell';
 
 const STORAGE_KEYS = {
-  overrides: 'nanobanana_overrides_v1',
+  overrides: 'nanobanana_overrides_v2',
   runs: 'nanobanana_runs_v1',
   tickets: 'nanobanana_takedowns_v1',
   lang: 'nanobanana_lang_v1',
@@ -37,6 +44,7 @@ const STORAGE_KEYS = {
 interface AdminOverrides {
   statusById: Record<string, CaseStatus>;
   categoryById: Record<string, number>;
+  editsById: Record<string, Partial<CaseEditPayload>>;
   addedCases: PromptCase[];
   viewsDelta: Record<string, number>;
   copiesDelta: Record<string, number>;
@@ -45,6 +53,7 @@ interface AdminOverrides {
 const EMPTY_OVERRIDES: AdminOverrides = {
   statusById: {},
   categoryById: {},
+  editsById: {},
   addedCases: [],
   viewsDelta: {},
   copiesDelta: {},
@@ -80,9 +89,18 @@ export default function App() {
   const [route, setRoute] = useState<AppRoute>('explore');
   const [selectedCategorySlug, setSelectedCategorySlug] = useState<string | null>(null);
 
-  const [overrides, setOverrides] = useState<AdminOverrides>(() =>
-    loadJson<AdminOverrides>(STORAGE_KEYS.overrides, EMPTY_OVERRIDES),
-  );
+  // Admin Bearer session strictly held in React memory (never localStorage/sessionStorage)
+  const [adminSession, setAdminSession] = useState<AdminSession | null>(null);
+  const [auditLog, setAuditLog] = useState<AdminAuditEntry[]>([]);
+
+  const [overrides, setOverrides] = useState<AdminOverrides>(() => {
+    const loaded = loadJson<Partial<AdminOverrides>>(STORAGE_KEYS.overrides, EMPTY_OVERRIDES);
+    return {
+      ...EMPTY_OVERRIDES,
+      ...loaded,
+      editsById: loaded.editsById || {},
+    };
+  });
   const [manifest, setManifest] = useState<CatalogManifest | null>(null);
   const [remoteCases, setRemoteCases] = useState<PromptCase[]>([]);
   const [loadedShards, setLoadedShards] = useState(0);
@@ -100,6 +118,16 @@ export default function App() {
   const [copiedId, setCopiedId] = useState<string | null>(null);
 
   const t = TRANSLATIONS[lang];
+
+  const appendAudit = (action: string, actorOverride?: string) => {
+    const entry: AdminAuditEntry = {
+      id: `aud-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+      at: new Date().toISOString(),
+      actor: actorOverride || adminSession?.username || 'admin',
+      action,
+    };
+    setAuditLog((prev) => [entry, ...prev].slice(0, 50));
+  };
 
   // Progressively load the 10,200+ GitHub-harvested sharded catalog from /data/
   useEffect(() => {
@@ -121,13 +149,11 @@ export default function App() {
 
       if (!Array.isArray(mf.shards) || mf.shards.length === 0) return;
 
-      // Load Shard 0 immediately for instant rich gallery rendering
       const firstShard = await fetchCatalogShard(mf.shards[0], controller.signal);
       if (cancelled) return;
       setRemoteCases(firstShard);
       setLoadedShards(1);
 
-      // Stream remaining shards in parallel batches of 2 without blocking the UI
       const remaining = mf.shards.slice(1);
       for (let i = 0; i < remaining.length; i += 2) {
         if (cancelled) return;
@@ -229,25 +255,34 @@ export default function App() {
     const combined = [...overrides.addedCases, ...SEED_CASES, ...remoteCases];
     const hasStatusOverrides = Object.keys(overrides.statusById).length > 0;
     const hasCatOverrides = Object.keys(overrides.categoryById).length > 0;
+    const hasEdits = Object.keys(overrides.editsById).length > 0;
     const hasViewDeltas = Object.keys(overrides.viewsDelta).length > 0;
     const hasCopyDeltas = Object.keys(overrides.copiesDelta).length > 0;
 
-    if (!hasStatusOverrides && !hasCatOverrides && !hasViewDeltas && !hasCopyDeltas) {
+    if (!hasStatusOverrides && !hasCatOverrides && !hasEdits && !hasViewDeltas && !hasCopyDeltas) {
       return combined;
     }
 
     return combined.map((c) => {
       const nextStatus = overrides.statusById[c.id];
       const nextCat = overrides.categoryById[c.id];
+      const edit = overrides.editsById[c.id];
       const vDelta = overrides.viewsDelta[c.id] || 0;
       const cDelta = overrides.copiesDelta[c.id] || 0;
-      if (nextStatus === undefined && nextCat === undefined && vDelta === 0 && cDelta === 0) {
+      if (
+        nextStatus === undefined &&
+        nextCat === undefined &&
+        !edit &&
+        vDelta === 0 &&
+        cDelta === 0
+      ) {
         return c;
       }
       return {
         ...c,
-        status: nextStatus ?? c.status,
-        categoryId: nextCat ?? c.categoryId,
+        ...(edit || {}),
+        status: nextStatus ?? edit?.status ?? c.status,
+        categoryId: nextCat ?? edit?.categoryId ?? c.categoryId,
         views: c.views + vDelta,
         copies: c.copies + cDelta,
       };
@@ -323,7 +358,7 @@ export default function App() {
       lang,
       totalPublished: totalPublishedDisplay,
       category: activeCategory,
-      activeCase,
+      activeCase: route === 'admin' ? null : activeCase,
     });
   }, [route, lang, totalPublishedDisplay, activeCategory, activeCase]);
 
@@ -380,10 +415,23 @@ export default function App() {
   const handleSelectTagFromModal = (tag: string) => {
     setRoute('explore');
     setSelectedCategorySlug(null);
+    pushCleanUrl('/');
     setFilters((prev) => ({
       ...prev,
       styleTags: prev.styleTags.includes(tag) ? prev.styleTags : [...prev.styleTags, tag],
     }));
+  };
+
+  const handleAdminAuthenticated = (session: AdminSession) => {
+    setAdminSession(session);
+    appendAudit(`Signed in (${session.mode})`, session.username);
+  };
+
+  const handleAdminLogout = async () => {
+    if (adminSession) {
+      await logoutAdmin(adminSession.token);
+    }
+    setAdminSession(null);
   };
 
   const handleRunIncrementalSync = () => {
@@ -395,7 +443,6 @@ export default function App() {
     let filtered = 0;
     const errors: string[] = [];
 
-    // Dedup against recent & seed pool for fast interactive sync simulation
     const workingPool = cases.slice(0, 600);
 
     INCREMENTAL_SYNC_CANDIDATES.forEach((candidate, idx) => {
@@ -480,8 +527,62 @@ export default function App() {
       }));
     }
     setSyncRuns((prev) => [newRun, ...prev]);
+    appendAudit(`Ran incremental sync (+${added} new, ${variants} variant, ${duplicates} dup)`);
 
     return { added, variants, duplicates, filtered };
+  };
+
+  const handleCreateCase = (payload: NewCasePayload) => {
+    const now = new Date().toISOString();
+    const simhash = computeSimHash64(payload.promptText);
+    const created: PromptCase = {
+      id: `bg-admin-${Date.now().toString().slice(-6)}`,
+      titleZh: payload.titleZh,
+      titleEn: payload.titleEn,
+      imageUrl: payload.imageUrl || undefined,
+      artworkKey: payload.imageUrl ? undefined : 'nb3-typography',
+      width: 1024,
+      height: payload.aspectRatio === '3:4' ? 1365 : payload.aspectRatio === '16:9' ? 576 : 1024,
+      aspectRatio: payload.aspectRatio,
+      resolution: payload.resolution,
+      phash: simhash,
+      simhash,
+      promptText: payload.promptText,
+      promptLang: /[\u4e00-\u9fff]/.test(payload.promptText) ? 'zh' : 'en',
+      categoryId: payload.categoryId,
+      styleTags: payload.styleTags,
+      model: payload.model,
+      source: {
+        type: 'community',
+        siteName: 'BananaGallery.art Editorial',
+        url: payload.sourceUrl,
+        author: payload.author,
+        capturedAt: now,
+      },
+      qualityScore: 96,
+      status: payload.status,
+      hasC2pa: payload.model !== 'nano-banana-2.1',
+      views: 0,
+      copies: 0,
+      publishedAt: now,
+      createdAt: now,
+    };
+
+    setOverrides((prev) => ({
+      ...prev,
+      addedCases: [created, ...prev.addedCases],
+    }));
+    appendAudit(`Created case ${created.id} (${created.titleZh})`);
+  };
+
+  const handleEditCase = (caseId: string, patch: CaseEditPayload) => {
+    setOverrides((prev) => ({
+      ...prev,
+      statusById: { ...prev.statusById, [caseId]: patch.status },
+      categoryById: { ...prev.categoryById, [caseId]: patch.categoryId },
+      editsById: { ...prev.editsById, [caseId]: patch },
+    }));
+    appendAudit(`Edited case ${caseId}`);
   };
 
   const handleApproveCase = (caseId: string) => {
@@ -489,6 +590,20 @@ export default function App() {
       ...prev,
       statusById: { ...prev.statusById, [caseId]: 'published' },
     }));
+    appendAudit(`Published case ${caseId}`);
+  };
+
+  const handleApproveAllPending = (): number => {
+    const pendingIds = cases.filter((c) => c.status === 'pending').map((c) => c.id);
+    if (pendingIds.length === 0) return 0;
+    const patch: Record<string, CaseStatus> = {};
+    for (const id of pendingIds) patch[id] = 'published';
+    setOverrides((prev) => ({
+      ...prev,
+      statusById: { ...prev.statusById, ...patch },
+    }));
+    appendAudit(`Bulk approved ${pendingIds.length} pending cases`);
+    return pendingIds.length;
   };
 
   const handleRejectCase = (caseId: string) => {
@@ -496,6 +611,7 @@ export default function App() {
       ...prev,
       statusById: { ...prev.statusById, [caseId]: 'archived' },
     }));
+    appendAudit(`Archived case ${caseId}`);
   };
 
   const handleUpdateCategory = (caseId: string, categoryId: number) => {
@@ -503,6 +619,7 @@ export default function App() {
       ...prev,
       categoryById: { ...prev.categoryById, [caseId]: categoryId },
     }));
+    appendAudit(`Changed category of ${caseId} to #${categoryId}`);
   };
 
   const handleBatchRecategorize = (tag: string, targetCategoryId: number): number => {
@@ -522,6 +639,7 @@ export default function App() {
         ...prev,
         categoryById: { ...prev.categoryById, ...updates },
       }));
+      appendAudit(`Batch moved ${updated} cases with #${normalized} to category #${targetCategoryId}`);
     }
     return updated;
   };
@@ -538,6 +656,52 @@ export default function App() {
     setTickets((prev) => [next, ...prev]);
   };
 
+  const handleUpdateTicketStatus = (ticketId: string, status: TakedownRequest['status']) => {
+    setTickets((prev) =>
+      prev.map((tk) => (tk.id === ticketId ? { ...tk, status } : tk)),
+    );
+    appendAudit(`Updated takedown ticket ${ticketId} -> ${status}`);
+  };
+
+  // ISOLATED BACKEND ADMIN SYSTEM (/admin): completely decoupled from public gallery UI
+  if (route === 'admin') {
+    if (!adminSession) {
+      return (
+        <AdminLoginGate
+          lang={lang}
+          onAuthenticated={handleAdminAuthenticated}
+          onBackToSite={() => handleNavigate('explore')}
+          onToggleLang={() => setLang((prev) => (prev === 'zh' ? 'en' : 'zh'))}
+        />
+      );
+    }
+
+    return (
+      <AdminPortalShell
+        lang={lang}
+        session={adminSession}
+        cases={cases}
+        categories={CATEGORIES}
+        syncRuns={syncRuns}
+        tickets={tickets}
+        auditLog={auditLog}
+        onToggleLang={() => setLang((prev) => (prev === 'zh' ? 'en' : 'zh'))}
+        onBackToSite={() => handleNavigate('explore')}
+        onLogout={handleAdminLogout}
+        onRunIncrementalSync={handleRunIncrementalSync}
+        onCreateCase={handleCreateCase}
+        onEditCase={handleEditCase}
+        onApproveCase={handleApproveCase}
+        onApproveAllPending={handleApproveAllPending}
+        onRejectCase={handleRejectCase}
+        onUpdateCategory={handleUpdateCategory}
+        onBatchRecategorize={handleBatchRecategorize}
+        onUpdateTicketStatus={handleUpdateTicketStatus}
+      />
+    );
+  }
+
+  // PUBLIC GALLERY APPLICATION (Zero links or references to /admin)
   return (
     <div className="min-h-screen flex flex-col bg-[#FAFAFA] text-zinc-950">
       <Header
@@ -663,20 +827,6 @@ export default function App() {
           />
         )}
 
-        {route === 'admin' && (
-          <AdminDashboardView
-            lang={lang}
-            cases={cases}
-            categories={CATEGORIES}
-            syncRuns={syncRuns}
-            onRunIncrementalSync={handleRunIncrementalSync}
-            onApproveCase={handleApproveCase}
-            onRejectCase={handleRejectCase}
-            onUpdateCategory={handleUpdateCategory}
-            onBatchRecategorize={handleBatchRecategorize}
-          />
-        )}
-
         {route === 'about' && (
           <AboutComplianceView
             lang={lang}
@@ -686,19 +836,32 @@ export default function App() {
         )}
       </main>
 
-      {/* Quiet Editorial Footer */}
+      {/* Quiet Editorial Footer (Public links only) */}
       <footer className="border-t border-zinc-200 bg-white mt-16">
         <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 text-xs text-zinc-500">
           <p>{t.footer.disclaimer}</p>
           <div className="flex items-center gap-4">
-            <button
-              type="button"
-              onClick={() => handleNavigate('about')}
+            <a
+              href="/categories"
+              onClick={(e) => {
+                e.preventDefault();
+                handleNavigate('categories');
+              }}
+              className="hover:text-zinc-950 underline underline-offset-4 cursor-pointer"
+            >
+              {t.nav.categories}
+            </a>
+            <a
+              href="/about"
+              onClick={(e) => {
+                e.preventDefault();
+                handleNavigate('about');
+              }}
               className="hover:text-zinc-950 underline underline-offset-4 cursor-pointer"
             >
               {t.nav.about}
-            </button>
-            <span>{t.footer.rights}</span>
+            </a>
+            <span>BananaGallery.art</span>
           </div>
         </div>
       </footer>

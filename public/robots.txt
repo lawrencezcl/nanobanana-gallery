@@ -2,5 +2,6 @@ User-agent: *
 Allow: /
 Disallow: /admin
 Disallow: /admin/
+Disallow: /api/admin/
 
-Sitemap: https://nanobanana-gallery-dxo.pages.dev/sitemap.xml
+Sitemap: https://bananagallery.art/sitemap.xml
