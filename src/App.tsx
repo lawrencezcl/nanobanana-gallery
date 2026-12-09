@@ -1106,7 +1106,7 @@ export default function App() {
                     >
                       <span>{lang === 'zh' ? cat.nameZh : cat.nameEn}</span>
                       <span className="font-mono text-[10px] text-zinc-400 tabular-nums">
-                        {(categoryCounts[cat.slug] || 0).toLocaleString()}
+                        {(categoryCounts.get(cat.id) ?? 0).toLocaleString()}
                       </span>
                     </a>
                   </li>

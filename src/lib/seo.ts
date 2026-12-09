@@ -242,7 +242,7 @@ export function buildRouteJsonLd(ctx: SeoContext): Record<string, unknown> | nul
             name: ctx.activeCase.source.author || 'Community Creator',
           },
           datePublished: ctx.activeCase.publishedAt,
-          keywords: [ctx.activeCase.modelVersion, ...ctx.activeCase.styleTags].join(', '),
+          keywords: [ctx.activeCase.model, ...ctx.activeCase.styleTags].join(', '),
           creditText: `${ctx.activeCase.source.siteName} · ${ctx.activeCase.source.author}`,
         },
         {
