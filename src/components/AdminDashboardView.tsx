@@ -106,10 +106,10 @@ export function AdminDashboardView({
         <div className="p-5 bg-white border border-zinc-200 rounded-xl space-y-1">
           <p className="text-xs text-zinc-500">{t.admin.kpiPublished}</p>
           <p className="font-mono tabular-nums text-2xl font-bold text-zinc-950">
-            {metrics.publishedCount}
+            {metrics.publishedCount.toLocaleString()}
           </p>
           <p className="text-xs font-mono tabular-nums text-zinc-500">
-            {t.admin.kpiPending}: {metrics.pendingCount}
+            {t.admin.kpiPending}: {metrics.pendingCount.toLocaleString()}
           </p>
         </div>
 
@@ -276,7 +276,7 @@ export function AdminDashboardView({
                         <div key={s.source} className="truncate max-w-xs">
                           <span className="text-zinc-900">{s.source}</span>{' '}
                           <span className="font-mono tabular-nums text-zinc-400">
-                            (+{s.accepted} / dup {s.duplicates})
+                            (+{s.accepted.toLocaleString()} / dup {s.duplicates.toLocaleString()})
                           </span>
                         </div>
                       ))}
@@ -329,7 +329,7 @@ export function AdminDashboardView({
                     )}
                   </div>
                   <span className="font-mono tabular-nums text-zinc-600">
-                    {row.count} ({row.actualShare}% / target {row.expectedShare}%)
+                    {row.count.toLocaleString()} ({row.actualShare}% / target {row.expectedShare}%)
                   </span>
                 </div>
                 <div className="h-2 bg-zinc-100 rounded-full overflow-hidden">

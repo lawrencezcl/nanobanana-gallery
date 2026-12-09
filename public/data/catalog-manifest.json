@@ -1,0 +1,96 @@
+{
+  "generatedAt": "2026-12-09T02:21:20.669Z",
+  "totalCases": 10200,
+  "shardSize": 1000,
+  "shards": [
+    "shard-00.json",
+    "shard-01.json",
+    "shard-02.json",
+    "shard-03.json",
+    "shard-04.json",
+    "shard-05.json",
+    "shard-06.json",
+    "shard-07.json",
+    "shard-08.json",
+    "shard-09.json",
+    "shard-10.json"
+  ],
+  "categoryCounts": {
+    "1": 1828,
+    "2": 1022,
+    "3": 576,
+    "4": 388,
+    "5": 245,
+    "6": 3264,
+    "7": 532,
+    "8": 694,
+    "9": 181,
+    "10": 182,
+    "11": 491,
+    "12": 797
+  },
+  "sources": [
+    {
+      "source": "GitHub glidea/banana-prompt-quicker",
+      "type": "github",
+      "fetched": 323,
+      "accepted": 223,
+      "duplicates": 0,
+      "failed": 100
+    },
+    {
+      "source": "GitHub jau123/nanobanana-trending-prompts",
+      "type": "social",
+      "fetched": 1446,
+      "accepted": 1417,
+      "duplicates": 0,
+      "failed": 29
+    },
+    {
+      "source": "GitHub YouMind-OpenLab/awesome-nano-banana-pro-prompts",
+      "type": "prompt_site",
+      "fetched": 23101,
+      "accepted": 21311,
+      "duplicates": 0,
+      "failed": 1790
+    }
+  ],
+  "latestSyncRun": {
+    "id": "run-202612090221",
+    "trigger": "cold_start",
+    "startedAt": "2026-12-09T02:21:20.669Z",
+    "durationSec": 7,
+    "casesNew": 10200,
+    "casesVariant": 0,
+    "casesDup": 5074,
+    "casesFiltered": 9596,
+    "successRate": 99.4,
+    "sourceStats": [
+      {
+        "source": "GitHub glidea/banana-prompt-quicker",
+        "type": "github",
+        "fetched": 323,
+        "accepted": 223,
+        "duplicates": 0,
+        "failed": 100
+      },
+      {
+        "source": "GitHub jau123/nanobanana-trending-prompts",
+        "type": "social",
+        "fetched": 1446,
+        "accepted": 1417,
+        "duplicates": 0,
+        "failed": 29
+      },
+      {
+        "source": "GitHub YouMind-OpenLab/awesome-nano-banana-pro-prompts",
+        "type": "prompt_site",
+        "fetched": 23101,
+        "accepted": 21311,
+        "duplicates": 0,
+        "failed": 1790
+      }
+    ],
+    "errorTop": []
+  }
+}

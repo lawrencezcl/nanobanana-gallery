@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import type {
+  CaseStatus,
   FilterState,
   Language,
   PromptCase,
@@ -12,6 +13,11 @@ import { INITIAL_SYNC_RUNS } from './data/seedSyncRuns';
 import { TRANSLATIONS } from './i18n/translations';
 import { filterAndSortCases } from './lib/searchAndFilter';
 import { checkDuplicate, evaluateQualityGate } from './lib/dedup';
+import {
+  fetchCatalogManifest,
+  fetchCatalogShard,
+  type CatalogManifest,
+} from './lib/catalogLoader';
 import { Header, type AppRoute } from './components/Header';
 import { FilterBar } from './components/FilterBar';
 import { MasonryGallery } from './components/MasonryGallery';
@@ -21,10 +27,26 @@ import { AdminDashboardView } from './components/AdminDashboardView';
 import { AboutComplianceView } from './components/AboutComplianceView';
 
 const STORAGE_KEYS = {
-  cases: 'nanobanana_cases_v1',
+  overrides: 'nanobanana_overrides_v1',
   runs: 'nanobanana_runs_v1',
   tickets: 'nanobanana_takedowns_v1',
   lang: 'nanobanana_lang_v1',
+};
+
+interface AdminOverrides {
+  statusById: Record<string, CaseStatus>;
+  categoryById: Record<string, number>;
+  addedCases: PromptCase[];
+  viewsDelta: Record<string, number>;
+  copiesDelta: Record<string, number>;
+}
+
+const EMPTY_OVERRIDES: AdminOverrides = {
+  statusById: {},
+  categoryById: {},
+  addedCases: [],
+  viewsDelta: {},
+  copiesDelta: {},
 };
 
 const DEFAULT_FILTERS: FilterState = {
@@ -37,6 +59,8 @@ const DEFAULT_FILTERS: FilterState = {
   sort: 'latest',
   randomSeed: 42,
 };
+
+const PAGE_STEP = 24;
 
 function loadJson<T>(key: string, fallback: T): T {
   try {
@@ -55,9 +79,13 @@ export default function App() {
   const [route, setRoute] = useState<AppRoute>('explore');
   const [selectedCategorySlug, setSelectedCategorySlug] = useState<string | null>(null);
 
-  const [cases, setCases] = useState<PromptCase[]>(() =>
-    loadJson<PromptCase[]>(STORAGE_KEYS.cases, SEED_CASES),
+  const [overrides, setOverrides] = useState<AdminOverrides>(() =>
+    loadJson<AdminOverrides>(STORAGE_KEYS.overrides, EMPTY_OVERRIDES),
   );
+  const [manifest, setManifest] = useState<CatalogManifest | null>(null);
+  const [remoteCases, setRemoteCases] = useState<PromptCase[]>([]);
+  const [loadedShards, setLoadedShards] = useState(0);
+
   const [syncRuns, setSyncRuns] = useState<SyncRun[]>(() =>
     loadJson<SyncRun[]>(STORAGE_KEYS.runs, INITIAL_SYNC_RUNS),
   );
@@ -66,11 +94,61 @@ export default function App() {
   );
 
   const [filters, setFilters] = useState<FilterState>(DEFAULT_FILTERS);
-  const [visibleLimit, setVisibleLimit] = useState(16);
+  const [visibleLimit, setVisibleLimit] = useState(PAGE_STEP);
   const [activeCaseId, setActiveCaseId] = useState<string | null>(null);
   const [copiedId, setCopiedId] = useState<string | null>(null);
 
   const t = TRANSLATIONS[lang];
+
+  // Progressively load the 10,200+ GitHub-harvested sharded catalog from /data/
+  useEffect(() => {
+    const controller = new AbortController();
+    let cancelled = false;
+
+    async function loadShardedCatalog() {
+      const mf = await fetchCatalogManifest(controller.signal);
+      if (cancelled || !mf) return;
+
+      setManifest(mf);
+
+      if (mf.latestSyncRun) {
+        const latestRun = mf.latestSyncRun;
+        setSyncRuns((prev) =>
+          prev.some((r) => r.id === latestRun.id) ? prev : [latestRun, ...prev],
+        );
+      }
+
+      if (!Array.isArray(mf.shards) || mf.shards.length === 0) return;
+
+      // Load Shard 0 immediately for instant rich gallery rendering
+      const firstShard = await fetchCatalogShard(mf.shards[0], controller.signal);
+      if (cancelled) return;
+      setRemoteCases(firstShard);
+      setLoadedShards(1);
+
+      // Stream remaining shards in parallel batches of 2 without blocking the UI
+      const remaining = mf.shards.slice(1);
+      for (let i = 0; i < remaining.length; i += 2) {
+        if (cancelled) return;
+        const batchNames = remaining.slice(i, i + 2);
+        const batchResults = await Promise.all(
+          batchNames.map((name) => fetchCatalogShard(name, controller.signal)),
+        );
+        if (cancelled) return;
+        const flattened = batchResults.flat();
+        if (flattened.length > 0) {
+          setRemoteCases((prev) => [...prev, ...flattened]);
+        }
+        setLoadedShards((n) => n + batchNames.length);
+      }
+    }
+
+    loadShardedCatalog();
+    return () => {
+      cancelled = true;
+      controller.abort();
+    };
+  }, []);
 
   // Sync URL hash with route for bookmarkable navigation
   useEffect(() => {
@@ -98,11 +176,11 @@ export default function App() {
 
   useEffect(() => {
     try {
-      window.localStorage.setItem(STORAGE_KEYS.cases, JSON.stringify(cases));
+      window.localStorage.setItem(STORAGE_KEYS.overrides, JSON.stringify(overrides));
     } catch {
       // Ignore storage quota issues
     }
-  }, [cases]);
+  }, [overrides]);
 
   useEffect(() => {
     try {
@@ -129,18 +207,71 @@ export default function App() {
     }
   }, [lang]);
 
+  // Merge user-added cases, curated seed cases, and 10,200+ sharded GitHub cases with compact overrides
+  const cases = useMemo(() => {
+    const combined = [...overrides.addedCases, ...SEED_CASES, ...remoteCases];
+    const hasStatusOverrides = Object.keys(overrides.statusById).length > 0;
+    const hasCatOverrides = Object.keys(overrides.categoryById).length > 0;
+    const hasViewDeltas = Object.keys(overrides.viewsDelta).length > 0;
+    const hasCopyDeltas = Object.keys(overrides.copiesDelta).length > 0;
+
+    if (!hasStatusOverrides && !hasCatOverrides && !hasViewDeltas && !hasCopyDeltas) {
+      return combined;
+    }
+
+    return combined.map((c) => {
+      const nextStatus = overrides.statusById[c.id];
+      const nextCat = overrides.categoryById[c.id];
+      const vDelta = overrides.viewsDelta[c.id] || 0;
+      const cDelta = overrides.copiesDelta[c.id] || 0;
+      if (nextStatus === undefined && nextCat === undefined && vDelta === 0 && cDelta === 0) {
+        return c;
+      }
+      return {
+        ...c,
+        status: nextStatus ?? c.status,
+        categoryId: nextCat ?? c.categoryId,
+        views: c.views + vDelta,
+        copies: c.copies + cDelta,
+      };
+    });
+  }, [overrides, remoteCases]);
+
   const publishedCases = useMemo(
     () => cases.filter((c) => c.status === 'published'),
     [cases],
   );
 
+  const allShardsLoaded =
+    manifest !== null && manifest.shards.length > 0 && loadedShards >= manifest.shards.length;
+
   const categoryCounts = useMemo(() => {
     const map = new Map<number, number>();
+    if (!allShardsLoaded && manifest?.categoryCounts) {
+      for (const [catKey, count] of Object.entries(manifest.categoryCounts)) {
+        map.set(Number(catKey), count);
+      }
+      for (const item of [...overrides.addedCases, ...SEED_CASES]) {
+        const effStatus = overrides.statusById[item.id] ?? item.status;
+        if (effStatus !== 'published') continue;
+        const effCat = overrides.categoryById[item.id] ?? item.categoryId;
+        map.set(effCat, (map.get(effCat) || 0) + 1);
+      }
+      return map;
+    }
+
     for (const item of publishedCases) {
       map.set(item.categoryId, (map.get(item.categoryId) || 0) + 1);
     }
     return map;
-  }, [publishedCases]);
+  }, [allShardsLoaded, manifest, overrides, publishedCases]);
+
+  const totalPublishedDisplay = useMemo(() => {
+    if (allShardsLoaded || !manifest) return publishedCases.length;
+    let sum = 0;
+    for (const val of categoryCounts.values()) sum += val;
+    return Math.max(publishedCases.length, sum);
+  }, [allShardsLoaded, manifest, publishedCases.length, categoryCounts]);
 
   const effectiveFilters: FilterState = useMemo(() => {
     if (route === 'categories' && selectedCategorySlug) {
@@ -173,16 +304,20 @@ export default function App() {
 
   const handleSelectCategorySlug = (slug: string | null) => {
     setSelectedCategorySlug(slug);
-    setVisibleLimit(16);
+    setVisibleLimit(PAGE_STEP);
     window.location.hash = slug ? `#/category/${slug}` : '#/categories';
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
   const handleSelectCase = (item: PromptCase) => {
     setActiveCaseId(item.id);
-    setCases((prev) =>
-      prev.map((c) => (c.id === item.id ? { ...c, views: c.views + 1 } : c)),
-    );
+    setOverrides((prev) => ({
+      ...prev,
+      viewsDelta: {
+        ...prev.viewsDelta,
+        [item.id]: (prev.viewsDelta[item.id] || 0) + 1,
+      },
+    }));
   };
 
   const handleCopyPrompt = (item: PromptCase) => {
@@ -190,9 +325,13 @@ export default function App() {
       navigator.clipboard.writeText(item.promptText).catch(() => {});
     }
     setCopiedId(item.id);
-    setCases((prev) =>
-      prev.map((c) => (c.id === item.id ? { ...c, copies: c.copies + 1 } : c)),
-    );
+    setOverrides((prev) => ({
+      ...prev,
+      copiesDelta: {
+        ...prev.copiesDelta,
+        [item.id]: (prev.copiesDelta[item.id] || 0) + 1,
+      },
+    }));
     window.setTimeout(() => {
       setCopiedId((current) => (current === item.id ? null : current));
     }, 1800);
@@ -216,7 +355,8 @@ export default function App() {
     let filtered = 0;
     const errors: string[] = [];
 
-    const workingPool = [...cases];
+    // Dedup against recent & seed pool for fast interactive sync simulation
+    const workingPool = cases.slice(0, 600);
 
     INCREMENTAL_SYNC_CANDIDATES.forEach((candidate, idx) => {
       const gate = evaluateQualityGate({
@@ -282,8 +422,8 @@ export default function App() {
       successRate: 100,
       sourceStats: [
         {
-          source: 'GitHub + youwind + localbanana (live batch)',
-          type: 'prompt_site',
+          source: 'GitHub Open-Source Repos (incremental batch)',
+          type: 'github',
           fetched: INCREMENTAL_SYNC_CANDIDATES.length,
           accepted: added + variants,
           duplicates,
@@ -294,7 +434,10 @@ export default function App() {
     };
 
     if (addedCases.length > 0) {
-      setCases((prev) => [...addedCases, ...prev]);
+      setOverrides((prev) => ({
+        ...prev,
+        addedCases: [...addedCases, ...prev.addedCases],
+      }));
     }
     setSyncRuns((prev) => [newRun, ...prev]);
 
@@ -302,39 +445,44 @@ export default function App() {
   };
 
   const handleApproveCase = (caseId: string) => {
-    setCases((prev) =>
-      prev.map((c) =>
-        c.id === caseId
-          ? { ...c, status: 'published', publishedAt: new Date().toISOString() }
-          : c,
-      ),
-    );
+    setOverrides((prev) => ({
+      ...prev,
+      statusById: { ...prev.statusById, [caseId]: 'published' },
+    }));
   };
 
   const handleRejectCase = (caseId: string) => {
-    setCases((prev) =>
-      prev.map((c) => (c.id === caseId ? { ...c, status: 'archived' } : c)),
-    );
+    setOverrides((prev) => ({
+      ...prev,
+      statusById: { ...prev.statusById, [caseId]: 'archived' },
+    }));
   };
 
   const handleUpdateCategory = (caseId: string, categoryId: number) => {
-    setCases((prev) =>
-      prev.map((c) => (c.id === caseId ? { ...c, categoryId } : c)),
-    );
+    setOverrides((prev) => ({
+      ...prev,
+      categoryById: { ...prev.categoryById, [caseId]: categoryId },
+    }));
   };
 
   const handleBatchRecategorize = (tag: string, targetCategoryId: number): number => {
     const normalized = tag.toLowerCase();
+    const updates: Record<string, number> = {};
     let updated = 0;
-    setCases((prev) =>
-      prev.map((c) => {
-        if (c.styleTags.some((t) => t.toLowerCase() === normalized)) {
-          updated += 1;
-          return { ...c, categoryId: targetCategoryId };
-        }
-        return c;
-      }),
-    );
+
+    for (const c of cases) {
+      if (c.styleTags.some((tItem) => tItem.toLowerCase() === normalized)) {
+        updates[c.id] = targetCategoryId;
+        updated += 1;
+      }
+    }
+
+    if (updated > 0) {
+      setOverrides((prev) => ({
+        ...prev,
+        categoryById: { ...prev.categoryById, ...updates },
+      }));
+    }
     return updated;
   };
 
@@ -387,9 +535,9 @@ export default function App() {
                 <div className="border-t border-zinc-200 pt-3">
                   <p className="text-xs text-zinc-500">{t.hero.statsCases}</p>
                   <p className="font-mono tabular-nums text-lg font-semibold text-zinc-950 mt-0.5">
-                    10,000+{' '}
+                    {totalPublishedDisplay.toLocaleString()}{' '}
                     <span className="text-xs font-normal text-zinc-500">
-                      ({publishedCases.length} live)
+                      {lang === 'zh' ? '已入库' : 'live'}
                     </span>
                   </p>
                 </div>
@@ -423,11 +571,11 @@ export default function App() {
               totalMatching={filteredCases.length}
               onChange={(next) => {
                 setFilters(next);
-                setVisibleLimit(16);
+                setVisibleLimit(PAGE_STEP);
               }}
               onReset={() => {
                 setFilters(DEFAULT_FILTERS);
-                setVisibleLimit(16);
+                setVisibleLimit(PAGE_STEP);
               }}
             />
 
@@ -440,10 +588,10 @@ export default function App() {
               copiedId={copiedId}
               onSelectCase={handleSelectCase}
               onCopyPrompt={handleCopyPrompt}
-              onLoadMore={() => setVisibleLimit((n) => n + 12)}
+              onLoadMore={() => setVisibleLimit((n) => n + PAGE_STEP)}
               onResetFilters={() => {
                 setFilters(DEFAULT_FILTERS);
-                setVisibleLimit(16);
+                setVisibleLimit(PAGE_STEP);
               }}
             />
           </div>
@@ -463,15 +611,15 @@ export default function App() {
             onSelectCategorySlug={handleSelectCategorySlug}
             onFilterChange={(next) => {
               setFilters(next);
-              setVisibleLimit(16);
+              setVisibleLimit(PAGE_STEP);
             }}
             onResetFilters={() => {
               setFilters({ ...DEFAULT_FILTERS, categorySlug: selectedCategorySlug });
-              setVisibleLimit(16);
+              setVisibleLimit(PAGE_STEP);
             }}
             onSelectCase={handleSelectCase}
             onCopyPrompt={handleCopyPrompt}
-            onLoadMore={() => setVisibleLimit((n) => n + 12)}
+            onLoadMore={() => setVisibleLimit((n) => n + PAGE_STEP)}
           />
         )}
 

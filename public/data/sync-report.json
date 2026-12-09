@@ -1,0 +1,38 @@
+{
+  "id": "run-202612090221",
+  "trigger": "cold_start",
+  "startedAt": "2026-12-09T02:21:20.669Z",
+  "durationSec": 7,
+  "casesNew": 10200,
+  "casesVariant": 0,
+  "casesDup": 5074,
+  "casesFiltered": 9596,
+  "successRate": 99.4,
+  "sourceStats": [
+    {
+      "source": "GitHub glidea/banana-prompt-quicker",
+      "type": "github",
+      "fetched": 323,
+      "accepted": 223,
+      "duplicates": 0,
+      "failed": 100
+    },
+    {
+      "source": "GitHub jau123/nanobanana-trending-prompts",
+      "type": "social",
+      "fetched": 1446,
+      "accepted": 1417,
+      "duplicates": 0,
+      "failed": 29
+    },
+    {
+      "source": "GitHub YouMind-OpenLab/awesome-nano-banana-pro-prompts",
+      "type": "prompt_site",
+      "fetched": 23101,
+      "accepted": 21311,
+      "duplicates": 0,
+      "failed": 1790
+    }
+  ],
+  "errorTop": []
+}

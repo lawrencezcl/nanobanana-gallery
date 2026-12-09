@@ -22,16 +22,16 @@ jobs:
         with:
           node-version: '22'
 
-      - name: Run incremental collector
+      - name: Run 4h multi-repo GitHub scanner
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
-        run: node scripts/collect.mjs
+        run: node scripts/scan-github.mjs
 
-      - name: Commit updated sync report
+      - name: Commit updated catalog shards & sync report
         run: |
           git config user.name "nanobanana-bot"
           git config user.email "bot@nanobanana.gallery"
-          git add public/data/sync-report.json
-          git diff --staged --quiet || git commit -m "chore(sync): 4h incremental collector report"
+          git add public/data/
+          git diff --staged --quiet || git commit -m "chore(sync): 4h incremental GitHub catalog refresh"
           git push

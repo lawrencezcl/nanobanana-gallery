@@ -213,7 +213,7 @@ export function MasonryGallery({
             onClick={onLoadMore}
             className="px-6 py-2.5 text-sm font-semibold text-zinc-950 bg-white border border-zinc-300 hover:border-zinc-950 rounded-xl transition-colors cursor-pointer"
           >
-            {t.card.loadMore} ({cases.length - visibleLimit})
+            {t.card.loadMore} ({(cases.length - visibleLimit).toLocaleString()})
           </button>
         </div>
       )}

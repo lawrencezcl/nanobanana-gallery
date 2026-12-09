@@ -219,3 +219,38 @@ test('computeCategoryDistribution flags categories above 40% share', () => {
   assert.equal(cat1.overweight, true);
   assert.equal(cat2.overweight, false);
 });
+
+test('hydrateCompactCase converts compact sharded catalog entries to full PromptCase', async () => {
+  const { hydrateCompactCase } = await import('./catalogLoader');
+  const hydrated = hydrateCompactCase({
+    id: 'gh-00001',
+    tZh: '苹果风格海报',
+    tEn: 'Apple Style Poster',
+    img: 'https://cdn.jsdelivr.net/gh/glidea/banana-prompt-quicker@main/images/apple.png',
+    w: 1536,
+    h: 2048,
+    ar: '3:4',
+    res: '4K',
+    ph: 'a1b2c3d4e5f60718',
+    p: 'Minimalist Apple product launch poster with crisp typography',
+    lang: 'en',
+    cat: 3,
+    tags: ['poster', 'minimalist'],
+    m: 'nano-banana-pro',
+    st: 'github',
+    sn: 'glidea/banana-prompt-quicker',
+    su: 'https://github.com/glidea/banana-prompt-quicker',
+    au: 'Official',
+    q: 95,
+    c2pa: 1,
+    v: 1200,
+    cp: 310,
+    pub: '2026-12-09',
+  });
+  assert.equal(hydrated.id, 'gh-00001');
+  assert.equal(hydrated.status, 'published');
+  assert.equal(hydrated.hasC2pa, true);
+  assert.equal(hydrated.source.siteName, 'glidea/banana-prompt-quicker');
+  assert.equal(hydrated.categoryId, 3);
+});
+

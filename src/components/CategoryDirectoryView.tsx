@@ -144,7 +144,9 @@ export function CategoryDirectoryView({
 
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
         {categories.map((cat) => {
-          const sampleCase = allPublishedCases.find((c) => c.categoryId === cat.id);
+          const sampleCase =
+            allPublishedCases.find((c) => c.categoryId === cat.id && Boolean(c.imageUrl)) ||
+            allPublishedCases.find((c) => c.categoryId === cat.id);
           const count = categoryCounts.get(cat.id) || 0;
           const catTitle = lang === 'zh' ? cat.nameZh : cat.nameEn;
 
@@ -174,8 +176,8 @@ export function CategoryDirectoryView({
                       {String(cat.id).padStart(2, '0')}
                     </span>
                     <span className="font-mono tabular-nums">
-                      {count} {t.categoriesPage.casesCount} · {t.categoriesPage.expectedShare}{' '}
-                      {cat.expectedShare}%
+                      {count.toLocaleString()} {t.categoriesPage.casesCount} ·{' '}
+                      {t.categoriesPage.expectedShare} {cat.expectedShare}%
                     </span>
                   </div>
                   <h2 className="font-display text-lg font-semibold text-zinc-950 group-hover:underline underline-offset-4">

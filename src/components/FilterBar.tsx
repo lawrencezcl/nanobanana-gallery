@@ -197,7 +197,7 @@ export function FilterBar({
                     active ? 'text-[#F5C400]' : 'text-zinc-400'
                   }`}
                 >
-                  {count}
+                  {count.toLocaleString()}
                 </span>
               </button>
             );
@@ -299,7 +299,9 @@ export function FilterBar({
         <div className="flex items-center gap-2 flex-wrap">
           <span>
             {t.filters.showingPrefix}{' '}
-            <strong className="font-mono tabular-nums text-zinc-950">{totalMatching}</strong>{' '}
+            <strong className="font-mono tabular-nums text-zinc-950">
+              {totalMatching.toLocaleString()}
+            </strong>{' '}
             {t.filters.showingSuffix}
           </span>
           {filters.styleTags.map((tag) => (

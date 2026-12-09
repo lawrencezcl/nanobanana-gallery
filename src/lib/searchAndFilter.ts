@@ -24,6 +24,7 @@ export function filterAndSortCases(
   includeNonPublished = false,
 ): PromptCase[] {
   const categoryBySlug = new Map(categories.map((c) => [c.slug, c.id]));
+  const categoryById = new Map(categories.map((c) => [c.id, c]));
   const targetCategoryId = filters.categorySlug
     ? categoryBySlug.get(filters.categorySlug) ?? null
     : null;
@@ -68,21 +69,8 @@ export function filterAndSortCases(
     }
 
     if (queryTerms.length > 0) {
-      const cat = categories.find((c) => c.id === item.categoryId);
-      const haystack = [
-        item.titleZh,
-        item.titleEn,
-        item.promptText,
-        item.promptZhSummary || '',
-        item.styleTags.join(' '),
-        item.model,
-        item.source.author,
-        item.source.siteName,
-        cat?.nameZh || '',
-        cat?.nameEn || '',
-      ]
-        .join(' ')
-        .toLowerCase();
+      const cat = categoryById.get(item.categoryId);
+      const haystack = `${item.titleZh} ${item.titleEn} ${item.promptText} ${item.promptZhSummary || ''} ${item.styleTags.join(' ')} ${item.model} ${item.source.author} ${item.source.siteName} ${cat?.nameZh || ''} ${cat?.nameEn || ''}`.toLowerCase();
 
       const matchesAll = queryTerms.every((term) => haystack.includes(term));
       if (!matchesAll) return false;
@@ -98,10 +86,10 @@ export function filterAndSortCases(
     const seed = filters.randomSeed ?? 42;
     sorted.sort((a, b) => seededHash(a.id, seed) - seededHash(b.id, seed));
   } else {
-    sorted.sort(
-      (a, b) =>
-        new Date(b.publishedAt).getTime() - new Date(a.publishedAt).getTime(),
-    );
+    sorted.sort((a, b) => {
+      if (a.publishedAt === b.publishedAt) return 0;
+      return b.publishedAt > a.publishedAt ? 1 : -1;
+    });
   }
 
   return sorted;
@@ -117,8 +105,28 @@ export function findSimilarCases(
 ): PromptCase[] {
   const targetTags = new Set(target.styleTags.map((t) => t.toLowerCase()));
 
-  return allCases
-    .filter((c) => c.id !== target.id && c.status === 'published')
+  // For large 10,000+ catalogs, prioritize same-category pool first to keep modal open < 2ms
+  let pool: PromptCase[] = [];
+  if (allCases.length > 400) {
+    for (let i = 0; i < allCases.length && pool.length < 300; i++) {
+      const c = allCases[i];
+      if (c.id !== target.id && c.status === 'published' && c.categoryId === target.categoryId) {
+        pool.push(c);
+      }
+    }
+    if (pool.length < limit) {
+      for (let i = 0; i < allCases.length && pool.length < 100; i++) {
+        const c = allCases[i];
+        if (c.id !== target.id && c.status === 'published' && c.categoryId !== target.categoryId) {
+          pool.push(c);
+        }
+      }
+    }
+  } else {
+    pool = allCases.filter((c) => c.id !== target.id && c.status === 'published');
+  }
+
+  return pool
     .map((candidate) => {
       let score = 0;
       if (candidate.categoryId === target.categoryId) score += 40;
