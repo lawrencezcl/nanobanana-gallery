@@ -1,4 +1,5 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { Check, ShieldCheck } from 'lucide-react';
 import type {
   CaseStatus,
   FilterState,
@@ -21,6 +22,7 @@ import {
 import { applySeoToDocument, buildRoutePath } from './lib/seo';
 import { logoutAdmin, type AdminSession } from './lib/adminAuth';
 import { Header, type AppRoute } from './components/Header';
+import { HeroShowcase } from './components/HeroShowcase';
 import { FilterBar } from './components/FilterBar';
 import { MasonryGallery } from './components/MasonryGallery';
 import { CaseDetailModal } from './components/CaseDetailModal';
@@ -39,6 +41,7 @@ const STORAGE_KEYS = {
   runs: 'nanobanana_runs_v1',
   tickets: 'nanobanana_takedowns_v1',
   lang: 'nanobanana_lang_v1',
+  saved: 'nanobanana_saved_v1',
 };
 
 interface AdminOverrides {
@@ -116,6 +119,16 @@ export default function App() {
   const [visibleLimit, setVisibleLimit] = useState(PAGE_STEP);
   const [activeCaseId, setActiveCaseId] = useState<string | null>(null);
   const [copiedId, setCopiedId] = useState<string | null>(null);
+  const [savedIdList, setSavedIdList] = useState<string[]>(() =>
+    loadJson<string[]>(STORAGE_KEYS.saved, []),
+  );
+  const [savedOnly, setSavedOnly] = useState(false);
+  const [desktopCols, setDesktopCols] = useState<4 | 5>(5);
+
+  const searchInputRef = useRef<HTMLInputElement | null>(null);
+  const gallerySectionRef = useRef<HTMLDivElement | null>(null);
+
+  const savedIds = useMemo(() => new Set(savedIdList), [savedIdList]);
 
   const t = TRANSLATIONS[lang];
 
@@ -250,6 +263,30 @@ export default function App() {
     }
   }, [lang]);
 
+  useEffect(() => {
+    try {
+      window.localStorage.setItem(STORAGE_KEYS.saved, JSON.stringify(savedIdList));
+    } catch {
+      // Ignore storage quota issues
+    }
+  }, [savedIdList]);
+
+  // Global '/' shortcut to focus the gallery search input on public routes
+  useEffect(() => {
+    if (route === 'admin') return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key !== '/' || e.metaKey || e.ctrlKey || e.altKey) return;
+      const tag = (e.target as HTMLElement | null)?.tagName;
+      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+      if (searchInputRef.current) {
+        e.preventDefault();
+        searchInputRef.current.focus();
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [route]);
+
   // Merge user-added cases, curated seed cases, and 10,200+ sharded GitHub cases with compact overrides
   const cases = useMemo(() => {
     const combined = [...overrides.addedCases, ...SEED_CASES, ...remoteCases];
@@ -332,10 +369,19 @@ export default function App() {
     return filters;
   }, [filters, route, selectedCategorySlug]);
 
-  const filteredCases = useMemo(
-    () => filterAndSortCases(cases, effectiveFilters, CATEGORIES),
-    [cases, effectiveFilters],
-  );
+  const filteredCases = useMemo(() => {
+    const base = filterAndSortCases(cases, effectiveFilters, CATEGORIES);
+    if (savedOnly && route === 'explore') {
+      return base.filter((c) => savedIds.has(c.id));
+    }
+    return base;
+  }, [cases, effectiveFilters, savedOnly, savedIds, route]);
+
+  const handleToggleSave = (caseId: string) => {
+    setSavedIdList((prev) =>
+      prev.includes(caseId) ? prev.filter((id) => id !== caseId) : [caseId, ...prev],
+    );
+  };
 
   const activeCase = useMemo(
     () => cases.find((c) => c.id === activeCaseId) || null,
@@ -622,6 +668,30 @@ export default function App() {
     appendAudit(`Changed category of ${caseId} to #${categoryId}`);
   };
 
+  const handleBulkUpdateStatus = (caseIds: string[], status: CaseStatus): number => {
+    if (caseIds.length === 0) return 0;
+    const patch: Record<string, CaseStatus> = {};
+    for (const id of caseIds) patch[id] = status;
+    setOverrides((prev) => ({
+      ...prev,
+      statusById: { ...prev.statusById, ...patch },
+    }));
+    appendAudit(`Bulk updated ${caseIds.length} cases -> ${status}`);
+    return caseIds.length;
+  };
+
+  const handleBulkUpdateCategory = (caseIds: string[], categoryId: number): number => {
+    if (caseIds.length === 0) return 0;
+    const patch: Record<string, number> = {};
+    for (const id of caseIds) patch[id] = categoryId;
+    setOverrides((prev) => ({
+      ...prev,
+      categoryById: { ...prev.categoryById, ...patch },
+    }));
+    appendAudit(`Bulk moved ${caseIds.length} cases -> category #${categoryId}`);
+    return caseIds.length;
+  };
+
   const handleBatchRecategorize = (tag: string, targetCategoryId: number): number => {
     const normalized = tag.toLowerCase();
     const updates: Record<string, number> = {};
@@ -695,6 +765,8 @@ export default function App() {
         onApproveAllPending={handleApproveAllPending}
         onRejectCase={handleRejectCase}
         onUpdateCategory={handleUpdateCategory}
+        onBulkUpdateStatus={handleBulkUpdateStatus}
+        onBulkUpdateCategory={handleBulkUpdateCategory}
         onBatchRecategorize={handleBatchRecategorize}
         onUpdateTicketStatus={handleUpdateTicketStatus}
       />
@@ -711,93 +783,143 @@ export default function App() {
         onToggleLang={() => setLang((prev) => (prev === 'zh' ? 'en' : 'zh'))}
       />
 
-      <main className="flex-1 max-w-[1440px] w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-10">
+      <main className="flex-1 max-w-[1760px] w-full mx-auto px-4 sm:px-6 lg:px-10 py-6 sm:py-9">
         {route === 'explore' && (
           <div className="space-y-8">
-            {/* Editorial Gallery Hero */}
-            <section className="space-y-6 pb-8 border-b border-zinc-200">
-              <div className="max-w-3xl space-y-3">
-                <p className="text-xs font-medium text-zinc-500">{t.hero.kicker}</p>
-                <h1 className="font-display text-3xl sm:text-5xl font-bold tracking-tight text-zinc-950 leading-[1.14] text-balance">
-                  {lang === 'zh' ? (
-                    <>
-                      发现可复用的 <span className="whitespace-nowrap">Nano Banana</span> 提示词灵感
-                    </>
-                  ) : (
-                    <>
-                      Discover Reusable <span className="whitespace-nowrap">Nano Banana</span> Image Prompts
-                    </>
-                  )}
-                </h1>
-                <p className="text-sm sm:text-base text-zinc-600 leading-relaxed max-w-2xl">
-                  {t.hero.subtitle}
-                </p>
-              </div>
-
-              {/* 4-column Full-Width Key Index Strip (Spec §1.4) */}
-              <div className="grid grid-cols-2 md:grid-cols-4 gap-4 pt-2">
-                <div className="border-t border-zinc-200 pt-3">
-                  <p className="text-xs text-zinc-500">{t.hero.statsCases}</p>
-                  <p className="font-mono tabular-nums text-lg font-semibold text-zinc-950 mt-0.5">
-                    {totalPublishedDisplay.toLocaleString()}{' '}
-                    <span className="text-xs font-normal text-zinc-500">
-                      {lang === 'zh' ? '已入库' : 'live'}
-                    </span>
-                  </p>
-                </div>
-                <div className="border-t border-zinc-200 pt-3">
-                  <p className="text-xs text-zinc-500">{t.hero.statsCoverage}</p>
-                  <p className="font-mono tabular-nums text-lg font-semibold text-zinc-950 mt-0.5">
-                    100.0%
-                  </p>
-                </div>
-                <div className="border-t border-zinc-200 pt-3">
-                  <p className="text-xs text-zinc-500">{t.hero.statsCadence}</p>
-                  <p className="font-mono tabular-nums text-lg font-semibold text-zinc-950 mt-0.5">
-                    ~500 / 4h
-                  </p>
-                </div>
-                <div className="border-t border-zinc-200 pt-3">
-                  <p className="text-xs text-zinc-500">{t.hero.statsModels}</p>
-                  <p className="font-mono tabular-nums text-lg font-semibold text-zinc-950 mt-0.5">
-                    NB3 · Pro · 2.1
-                  </p>
-                </div>
-              </div>
-            </section>
-
-            {/* Search + 12 Categories + Multi-Facet Filters */}
-            <FilterBar
+            {/* Flagship Widescreen Asymmetric Hero + Featured Mosaic + Curated Collections */}
+            <HeroShowcase
               lang={lang}
+              totalPublished={totalPublishedDisplay}
+              featuredCases={publishedCases.slice(0, 80)}
               categories={CATEGORIES}
               categoryCounts={categoryCounts}
-              filters={filters}
-              totalMatching={filteredCases.length}
-              onChange={(next) => {
-                setFilters(next);
+              searchQuery={filters.query}
+              activeCategorySlug={filters.categorySlug}
+              onSearchChange={(q) => {
+                setFilters((prev) => ({ ...prev, query: q }));
                 setVisibleLimit(PAGE_STEP);
               }}
-              onReset={() => {
-                setFilters(DEFAULT_FILTERS);
+              onSubmitSearch={() => {
+                gallerySectionRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+              }}
+              onSelectCase={handleSelectCase}
+              onSelectCollection={(categorySlug, query) => {
+                setSavedOnly(false);
+                setFilters((prev) => ({
+                  ...prev,
+                  categorySlug,
+                  query: query !== undefined ? query : prev.query,
+                }));
                 setVisibleLimit(PAGE_STEP);
+                gallerySectionRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
               }}
             />
 
-            {/* Masonry Waterfall Gallery */}
-            <MasonryGallery
-              lang={lang}
-              cases={filteredCases}
-              categories={CATEGORIES}
-              visibleLimit={visibleLimit}
-              copiedId={copiedId}
-              onSelectCase={handleSelectCase}
-              onCopyPrompt={handleCopyPrompt}
-              onLoadMore={() => setVisibleLimit((n) => n + PAGE_STEP)}
-              onResetFilters={() => {
-                setFilters(DEFAULT_FILTERS);
-                setVisibleLimit(PAGE_STEP);
-              }}
-            />
+            {/* Search + 12 Categories + Multi-Facet Filters + Saved & Density Controls */}
+            <div ref={gallerySectionRef} className="scroll-mt-20 space-y-6">
+              <FilterBar
+                lang={lang}
+                categories={CATEGORIES}
+                categoryCounts={categoryCounts}
+                filters={filters}
+                totalMatching={filteredCases.length}
+                savedCount={savedIds.size}
+                savedOnly={savedOnly}
+                onToggleSavedOnly={() => {
+                  setSavedOnly((v) => !v);
+                  setVisibleLimit(PAGE_STEP);
+                }}
+                desktopCols={desktopCols}
+                onChangeDesktopCols={setDesktopCols}
+                searchInputRef={searchInputRef}
+                onChange={(next) => {
+                  setFilters(next);
+                  setVisibleLimit(PAGE_STEP);
+                }}
+                onReset={() => {
+                  setFilters(DEFAULT_FILTERS);
+                  setSavedOnly(false);
+                  setVisibleLimit(PAGE_STEP);
+                }}
+              />
+
+              {/* Widescreen 4/5-Column Masonry Waterfall Gallery */}
+              <MasonryGallery
+                lang={lang}
+                cases={filteredCases}
+                categories={CATEGORIES}
+                visibleLimit={visibleLimit}
+                copiedId={copiedId}
+                desktopCols={desktopCols}
+                savedIds={savedIds}
+                onToggleSave={handleToggleSave}
+                onSelectCase={handleSelectCase}
+                onCopyPrompt={handleCopyPrompt}
+                onLoadMore={() => setVisibleLimit((n) => n + PAGE_STEP)}
+                onResetFilters={() => {
+                  setFilters(DEFAULT_FILTERS);
+                  setSavedOnly(false);
+                  setVisibleLimit(PAGE_STEP);
+                }}
+              />
+            </div>
+
+            {/* Open-Source Provenance & Trust Authority Band */}
+            <section
+              aria-label={lang === 'zh' ? '数据溯源与合规说明' : 'Data Provenance & Standards'}
+              className="mt-12 p-6 sm:p-8 bg-white border border-zinc-200 rounded-2xl space-y-5"
+            >
+              <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-3">
+                <div className="space-y-1.5 max-w-3xl">
+                  <div className="inline-flex items-center gap-2 text-xs font-mono text-zinc-500">
+                    <ShieldCheck className="w-4 h-4 text-zinc-900" aria-hidden="true" />
+                    <span>OPEN-SOURCE PROVENANCE · C2PA / SYNTHID</span>
+                  </div>
+                  <h2 className="font-display text-lg sm:text-xl font-bold text-zinc-950">
+                    {lang === 'zh'
+                      ? '5 大透明开源信源与双层去重标准'
+                      : '5 Open-Source Datasets & Dual-Layer Dedup'}
+                  </h2>
+                  <p className="text-xs sm:text-sm text-zinc-600 leading-relaxed">
+                    {lang === 'zh'
+                      ? 'BananaGallery.art 实时同步 5 大开源社区提示词库，通过 pHash 与 64-bit SimHash 双层去重、双语 SFW 过滤及 12 分类均衡控制，保留每条提示词的原始作者署名与 C2PA 内容凭证状态。'
+                      : 'Synced every 4 hours across 5 curated GitHub prompt datasets with perceptual + SimHash deduplication, bilingual SFW safety screening, full author attribution, and C2PA transparency.'}
+                  </p>
+                </div>
+              </div>
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 text-xs">
+                {[
+                  {
+                    repo: 'YouMind-OpenLab/nano-banana-pro',
+                    desc: lang === 'zh' ? '23,100+ 结构化 Nano Banana Pro 样本库' : '23,100+ structured Nano Banana Pro prompts',
+                  },
+                  {
+                    repo: 'YouMind-OpenLab/ai-image-prompts-skill',
+                    desc: lang === 'zh' ? '跨模型通用高质视觉提示词合集' : 'Cross-model visual prompt skill index',
+                  },
+                  {
+                    repo: 'jau123/nanobanana-trending-prompts',
+                    desc: lang === 'zh' ? '1,400+ X 平台高互动爆款实测案例' : '1,400+ trending creator prompts',
+                  },
+                  {
+                    repo: 'songguoxs/gpt4o-image-prompts',
+                    desc: lang === 'zh' ? '1,050+ 中文精选视觉与海报样板' : '1,050+ Chinese curated visual prompts',
+                  },
+                  {
+                    repo: 'glidea/banana-prompt-quicker',
+                    desc: lang === 'zh' ? '中文创作者精选提示词与排版样板' : 'Chinese-curated creative & typography prompts',
+                  },
+                ].map((src) => (
+                  <div
+                    key={src.repo}
+                    className="p-3.5 bg-zinc-50 border border-zinc-200/80 rounded-xl space-y-1"
+                  >
+                    <p className="font-mono font-semibold text-zinc-900 truncate" title={src.repo}>{src.repo}</p>
+                    <p className="text-zinc-500">{src.desc}</p>
+                  </div>
+                ))}
+              </div>
+            </section>
           </div>
         )}
 
@@ -838,7 +960,7 @@ export default function App() {
 
       {/* Quiet Editorial Footer (Public links only) */}
       <footer className="border-t border-zinc-200 bg-white mt-16">
-        <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 text-xs text-zinc-500">
+        <div className="max-w-[1760px] mx-auto px-4 sm:px-6 lg:px-10 py-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 text-xs text-zinc-500">
           <p>{t.footer.disclaimer}</p>
           <div className="flex items-center gap-4">
             <a
@@ -866,18 +988,33 @@ export default function App() {
         </div>
       </footer>
 
-      {/* Case Detail Lightbox Modal */}
+      {/* Case Detail Lightbox Modal with Prev/Next Navigation & Bookmarking */}
       <CaseDetailModal
         lang={lang}
         item={activeCase}
         allCases={cases}
+        navigationList={filteredCases}
         categories={CATEGORIES}
         copiedId={copiedId}
+        isSaved={activeCase ? savedIds.has(activeCase.id) : false}
+        onToggleSave={handleToggleSave}
         onClose={() => setActiveCaseId(null)}
         onCopyPrompt={handleCopyPrompt}
         onSelectCase={handleSelectCase}
         onSelectTag={handleSelectTagFromModal}
       />
+
+      {/* Crisp Floating Copy Confirmation Toast */}
+      {copiedId && (
+        <div
+          role="status"
+          aria-live="polite"
+          className="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 bg-zinc-950 text-white text-xs font-medium rounded-xl shadow-lg border border-zinc-800 inline-flex items-center gap-2"
+        >
+          <Check className="w-4 h-4 text-[#F5C400]" aria-hidden="true" />
+          <span>{lang === 'zh' ? '提示词已复制到剪贴板' : 'Prompt copied to clipboard'}</span>
+        </div>
+      )}
     </div>
   );
 }

@@ -300,5 +300,38 @@ test('isSafeHttpsUrl accepts valid https URLs and blocks javascript/data/http sc
   assert.equal(isSafeHttpsUrl('not-a-url'), false);
 });
 
-
-
+test('computeAdminAnalytics aggregates model/resolution/language breakdowns and top prompts accurately', async () => {
+  const { computeAdminAnalytics } = await import('./adminAnalytics');
+  const sampleCases = [
+    mockCase({ id: 'a1', model: 'nano-banana-3', resolution: '4K', promptLang: 'zh', views: 500, copies: 100, qualityScore: 98, hasC2pa: true }),
+    mockCase({ id: 'a2', model: 'nano-banana-pro', resolution: '2K', promptLang: 'en', views: 200, copies: 20, qualityScore: 90, hasC2pa: true }),
+    mockCase({ id: 'a3', model: 'nano-banana-2.1', resolution: '2K', promptLang: 'en', views: 300, copies: 10, qualityScore: 82, hasC2pa: false, status: 'pending' }),
+  ];
+  const sampleRuns = [
+    {
+      id: 'run-1',
+      trigger: 'cold_start' as const,
+      startedAt: '2026-12-09T07:35:00Z',
+      durationSec: 18,
+      casesNew: 15200,
+      casesVariant: 0,
+      casesDup: 27422,
+      casesFiltered: 1200,
+      successRate: 99.4,
+      sourceStats: [],
+      errorTop: [],
+    },
+  ];
+  const summary = computeAdminAnalytics(sampleCases, sampleRuns);
+  assert.equal(summary.totalCases, 3);
+  assert.equal(summary.publishedCases, 2);
+  assert.equal(summary.totalViews, 1000);
+  assert.equal(summary.totalCopies, 130);
+  assert.equal(summary.copyConversionPct, 13);
+  assert.equal(summary.avgQualityScore, 90);
+  assert.equal(summary.c2paVerifiedCount, 2);
+  assert.equal(summary.topPrompts.length, 2); // pending excluded
+  assert.equal(summary.topPrompts[0].id, 'a1');
+  assert.equal(summary.syncSeries[0].accepted, 15200);
+  assert.equal(summary.modelBreakdown.length, 3);
+});

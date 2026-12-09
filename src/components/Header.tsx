@@ -21,8 +21,8 @@ export function Header({ lang, route, onNavigate, onToggleLang }: HeaderProps) {
   ];
 
   return (
-    <header className="sticky top-0 z-40 h-14 bg-[#FAFAFA]/95 backdrop-blur-sm border-b border-zinc-200">
-      <div className="max-w-[1440px] mx-auto h-full px-3 sm:px-6 lg:px-8 flex items-center justify-between gap-3 sm:gap-8">
+    <header className="sticky top-0 z-40 h-15 bg-[#FAFAFA]/95 backdrop-blur-md border-b border-zinc-200/90">
+      <div className="max-w-[1760px] mx-auto h-full px-4 sm:px-6 lg:px-10 flex items-center justify-between gap-3 sm:gap-8">
         {/* Zone 1: Single-line Brand Wordmark */}
         <a
           href="/"

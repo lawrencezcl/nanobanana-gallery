@@ -1,5 +1,5 @@
-import { useState } from 'react';
-import { Search, SlidersHorizontal, Shuffle, X } from 'lucide-react';
+import { useState, type RefObject } from 'react';
+import { Search, SlidersHorizontal, Shuffle, X, Bookmark, LayoutGrid, Grid3X3 } from 'lucide-react';
 import type {
   AspectRatio,
   Category,
@@ -29,6 +29,12 @@ interface FilterBarProps {
   onChange: (next: FilterState) => void;
   onReset: () => void;
   hideCategories?: boolean;
+  savedCount?: number;
+  savedOnly?: boolean;
+  onToggleSavedOnly?: () => void;
+  desktopCols?: 4 | 5;
+  onChangeDesktopCols?: (cols: 4 | 5) => void;
+  searchInputRef?: RefObject<HTMLInputElement | null>;
 }
 
 export function FilterBar({
@@ -40,6 +46,12 @@ export function FilterBar({
   onChange,
   onReset,
   hideCategories = false,
+  savedCount = 0,
+  savedOnly = false,
+  onToggleSavedOnly,
+  desktopCols = 5,
+  onChangeDesktopCols,
+  searchInputRef,
 }: FilterBarProps) {
   const t = TRANSLATIONS[lang];
   const [showAdvanced, setShowAdvanced] = useState(false);
@@ -53,7 +65,8 @@ export function FilterBar({
   const hasAnyFilter =
     filters.query.trim().length > 0 ||
     filters.categorySlug !== null ||
-    activeFacetCount > 0;
+    activeFacetCount > 0 ||
+    savedOnly;
 
   const toggleItem = <T,>(arr: T[], val: T): T[] =>
     arr.includes(val) ? arr.filter((x) => x !== val) : [...arr, val];
@@ -69,7 +82,7 @@ export function FilterBar({
   return (
     <section aria-label={lang === 'zh' ? '搜索与筛选' : 'Search and Filters'} className="space-y-4">
       {/* Search & Primary Controls Row */}
-      <div className="flex flex-col md:flex-row items-stretch md:items-center gap-3">
+      <div className="flex flex-col lg:flex-row items-stretch lg:items-center gap-3">
         <div className="relative flex-1">
           <Search
             className="w-4 h-4 text-zinc-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"
@@ -79,6 +92,7 @@ export function FilterBar({
             {t.hero.searchPlaceholder}
           </label>
           <input
+            ref={searchInputRef}
             id="gallery-search"
             type="search"
             value={filters.query}
@@ -98,7 +112,7 @@ export function FilterBar({
           )}
         </div>
 
-        {/* Sort segmented control + Advanced filter toggle */}
+        {/* Sort segmented control + Saved toggle + Density + Advanced filter toggle */}
         <div className="flex items-center gap-2 shrink-0 flex-wrap sm:flex-nowrap">
           <div
             role="group"
@@ -130,6 +144,67 @@ export function FilterBar({
               );
             })}
           </div>
+
+          {onToggleSavedOnly && (
+            <button
+              type="button"
+              onClick={onToggleSavedOnly}
+              aria-pressed={savedOnly}
+              className={`h-11 px-3.5 text-xs font-medium rounded-xl border transition-colors whitespace-nowrap shrink-0 cursor-pointer inline-flex items-center gap-1.5 ${
+                savedOnly
+                  ? 'bg-zinc-950 text-white border-zinc-950'
+                  : 'bg-white text-zinc-800 border-zinc-200 hover:border-zinc-400'
+              }`}
+            >
+              <Bookmark
+                className={`w-3.5 h-3.5 ${savedOnly ? 'fill-[#F5C400] text-[#F5C400]' : ''}`}
+                aria-hidden="true"
+              />
+              <span>{lang === 'zh' ? '已收藏' : 'Saved'}</span>
+              <span
+                className={`font-mono tabular-nums text-[11px] ${
+                  savedOnly ? 'text-[#F5C400]' : 'text-zinc-400'
+                }`}
+              >
+                {savedCount}
+              </span>
+            </button>
+          )}
+
+          {onChangeDesktopCols && (
+            <div
+              role="group"
+              aria-label={lang === 'zh' ? '桌面大屏列数' : 'Desktop grid density'}
+              className="hidden xl:inline-flex items-center p-1 bg-zinc-100 rounded-xl border border-zinc-200/80"
+            >
+              <button
+                type="button"
+                onClick={() => onChangeDesktopCols(4)}
+                aria-pressed={desktopCols === 4}
+                title={lang === 'zh' ? '4 列舒适视图' : '4-column comfortable view'}
+                className={`p-1.5 rounded-lg transition-colors cursor-pointer ${
+                  desktopCols === 4
+                    ? 'bg-white text-zinc-950 shadow-xs'
+                    : 'text-zinc-500 hover:text-zinc-900'
+                }`}
+              >
+                <LayoutGrid className="w-4 h-4" aria-hidden="true" />
+              </button>
+              <button
+                type="button"
+                onClick={() => onChangeDesktopCols(5)}
+                aria-pressed={desktopCols === 5}
+                title={lang === 'zh' ? '5 列大屏视图' : '5-column widescreen view'}
+                className={`p-1.5 rounded-lg transition-colors cursor-pointer ${
+                  desktopCols === 5
+                    ? 'bg-white text-zinc-950 shadow-xs'
+                    : 'text-zinc-500 hover:text-zinc-900'
+                }`}
+              >
+                <Grid3X3 className="w-4 h-4" aria-hidden="true" />
+              </button>
+            </div>
+          )}
 
           <button
             type="button"

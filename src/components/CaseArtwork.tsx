@@ -532,13 +532,19 @@ function GenericEditorialPrint({ preset, title }: { preset: string; title: strin
   );
 }
 
-export function CaseArtwork({ item, alt, className = '', priority = false }: CaseArtworkProps) {
+export function CaseArtwork({
+  item,
+  alt,
+  className = '',
+  priority = false,
+  fill = false,
+}: CaseArtworkProps & { fill?: boolean }) {
   const [imgFailed, setImgFailed] = useState(false);
-  const aspectClass = ASPECT_CLASS[item.aspectRatio] || 'aspect-[4/3]';
+  const frameClass = fill ? 'h-full' : ASPECT_CLASS[item.aspectRatio] || 'aspect-[4/3]';
 
   if (item.imageUrl && !imgFailed) {
     return (
-      <div className={`relative w-full overflow-hidden bg-zinc-100 ${aspectClass} ${className}`}>
+      <div className={`relative w-full overflow-hidden bg-zinc-100 ${frameClass} ${className}`}>
         <img
           src={item.imageUrl}
           alt={alt}
@@ -552,7 +558,7 @@ export function CaseArtwork({ item, alt, className = '', priority = false }: Cas
   }
 
   return (
-    <div className={`relative w-full overflow-hidden bg-zinc-100 ${aspectClass} ${className}`}>
+    <div className={`relative w-full overflow-hidden bg-zinc-100 ${frameClass} ${className}`}>
       <SvgEditorialArtwork preset={item.artworkPreset || 'default'} title={alt} />
     </div>
   );

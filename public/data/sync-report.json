@@ -1,37 +1,53 @@
 {
-  "id": "run-202612090221",
+  "id": "run-202612090759",
   "trigger": "cold_start",
-  "startedAt": "2026-12-09T02:21:20.669Z",
-  "durationSec": 7,
-  "casesNew": 10200,
+  "startedAt": "2026-12-09T07:59:22.096Z",
+  "durationSec": 10,
+  "casesNew": 15200,
   "casesVariant": 0,
-  "casesDup": 5074,
-  "casesFiltered": 9596,
+  "casesDup": 24921,
+  "casesFiltered": 8899,
   "successRate": 99.4,
   "sourceStats": [
     {
       "source": "GitHub glidea/banana-prompt-quicker",
       "type": "github",
       "fetched": 323,
-      "accepted": 223,
+      "accepted": 211,
       "duplicates": 0,
-      "failed": 100
+      "failed": 112
     },
     {
       "source": "GitHub jau123/nanobanana-trending-prompts",
       "type": "social",
       "fetched": 1446,
-      "accepted": 1417,
+      "accepted": 1403,
       "duplicates": 0,
-      "failed": 29
+      "failed": 43
     },
     {
       "source": "GitHub YouMind-OpenLab/awesome-nano-banana-pro-prompts",
       "type": "prompt_site",
       "fetched": 23101,
-      "accepted": 21311,
+      "accepted": 19988,
       "duplicates": 0,
-      "failed": 1790
+      "failed": 3113
+    },
+    {
+      "source": "GitHub YouMind-OpenLab/ai-image-prompts-skill",
+      "type": "prompt_site",
+      "fetched": 23100,
+      "accepted": 19987,
+      "duplicates": 0,
+      "failed": 3113
+    },
+    {
+      "source": "GitHub songguoxs/gpt4o-image-prompts",
+      "type": "github",
+      "fetched": 1050,
+      "accepted": 988,
+      "duplicates": 0,
+      "failed": 62
     }
   ],
   "errorTop": []

@@ -1,5 +1,15 @@
 import { useEffect, useState } from 'react';
-import { Check, Copy, ExternalLink, ShieldCheck, Layers, X } from 'lucide-react';
+import {
+  Check,
+  Copy,
+  ExternalLink,
+  ShieldCheck,
+  Layers,
+  X,
+  Bookmark,
+  ChevronLeft,
+  ChevronRight,
+} from 'lucide-react';
 import type { Category, Language, PromptCase } from '../types/case';
 import { TRANSLATIONS } from '../i18n/translations';
 import { parsePromptAnatomy, type AnatomyKind } from '../lib/promptAnatomy';
@@ -27,8 +37,11 @@ interface CaseDetailModalProps {
   lang: Language;
   item: PromptCase | null;
   allCases: PromptCase[];
+  navigationList?: PromptCase[];
   categories: Category[];
   copiedId: string | null;
+  isSaved?: boolean;
+  onToggleSave?: (caseId: string) => void;
   onClose: () => void;
   onCopyPrompt: (item: PromptCase) => void;
   onSelectCase: (item: PromptCase) => void;
@@ -39,8 +52,11 @@ export function CaseDetailModal({
   lang,
   item,
   allCases,
+  navigationList,
   categories,
   copiedId,
+  isSaved = false,
+  onToggleSave,
   onClose,
   onCopyPrompt,
   onSelectCase,
@@ -49,14 +65,22 @@ export function CaseDetailModal({
   const t = TRANSLATIONS[lang];
   const [showAnatomy, setShowAnatomy] = useState(true);
 
+  const navPool = navigationList && navigationList.length > 0 ? navigationList : allCases;
+  const currentIdx = item ? navPool.findIndex((c) => c.id === item.id) : -1;
+  const prevItem = currentIdx > 0 ? navPool[currentIdx - 1] : null;
+  const nextItem =
+    currentIdx >= 0 && currentIdx < navPool.length - 1 ? navPool[currentIdx + 1] : null;
+
   useEffect(() => {
     if (!item) return;
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') onClose();
+      if (e.key === 'ArrowLeft' && prevItem) onSelectCase(prevItem);
+      if (e.key === 'ArrowRight' && nextItem) onSelectCase(nextItem);
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [item, onClose]);
+  }, [item, onClose, prevItem, nextItem, onSelectCase]);
 
   if (!item) return null;
 
@@ -72,7 +96,7 @@ export function CaseDetailModal({
       role="dialog"
       aria-modal="true"
       aria-labelledby="case-detail-title"
-      className="fixed inset-0 z-50 bg-zinc-950/75 backdrop-blur-xs overflow-y-auto p-3 sm:p-6 flex items-start justify-center"
+      className="fixed inset-0 z-50 bg-zinc-950/80 backdrop-blur-xs overflow-y-auto p-3 sm:p-6 flex items-start justify-center"
       onClick={onClose}
     >
       <div
@@ -88,6 +112,14 @@ export function CaseDetailModal({
               <span>{catName}</span>
               <span aria-hidden="true">·</span>
               <span>{MODEL_LABEL[item.model] || item.model}</span>
+              {currentIdx >= 0 && (
+                <>
+                  <span aria-hidden="true">·</span>
+                  <span className="font-mono tabular-nums text-zinc-400">
+                    {currentIdx + 1} / {navPool.length.toLocaleString()}
+                  </span>
+                </>
+              )}
               {item.isSvgLayered && (
                 <>
                   <span aria-hidden="true">·</span>
@@ -106,14 +138,58 @@ export function CaseDetailModal({
             </h2>
           </div>
 
-          <button
-            type="button"
-            onClick={onClose}
-            aria-label={t.detail.close}
-            className="p-2 rounded-lg text-zinc-500 hover:text-zinc-950 hover:bg-zinc-100 transition-colors cursor-pointer shrink-0"
-          >
-            <X className="w-5 h-5" aria-hidden="true" />
-          </button>
+          <div className="flex items-center gap-1.5 shrink-0">
+            {prevItem && (
+              <button
+                type="button"
+                onClick={() => onSelectCase(prevItem)}
+                aria-label={lang === 'zh' ? '上一条案例 (←)' : 'Previous artwork (←)'}
+                title={lang === 'zh' ? '上一条 (←)' : 'Previous (←)'}
+                className="p-2 rounded-lg border border-zinc-200 text-zinc-600 hover:text-zinc-950 hover:border-zinc-400 transition-colors cursor-pointer"
+              >
+                <ChevronLeft className="w-4 h-4" aria-hidden="true" />
+              </button>
+            )}
+            {nextItem && (
+              <button
+                type="button"
+                onClick={() => onSelectCase(nextItem)}
+                aria-label={lang === 'zh' ? '下一条案例 (→)' : 'Next artwork (→)'}
+                title={lang === 'zh' ? '下一条 (→)' : 'Next (→)'}
+                className="p-2 rounded-lg border border-zinc-200 text-zinc-600 hover:text-zinc-950 hover:border-zinc-400 transition-colors cursor-pointer"
+              >
+                <ChevronRight className="w-4 h-4" aria-hidden="true" />
+              </button>
+            )}
+            {onToggleSave && (
+              <button
+                type="button"
+                onClick={() => onToggleSave(item.id)}
+                aria-pressed={isSaved}
+                className={`h-9 px-3 rounded-lg border text-xs font-medium inline-flex items-center gap-1.5 transition-colors cursor-pointer ${
+                  isSaved
+                    ? 'bg-zinc-950 text-[#F5C400] border-zinc-950'
+                    : 'bg-white text-zinc-700 border-zinc-200 hover:border-zinc-400'
+                }`}
+              >
+                <Bookmark
+                  className={`w-3.5 h-3.5 ${isSaved ? 'fill-[#F5C400]' : ''}`}
+                  aria-hidden="true"
+                />
+                <span className="hidden sm:inline">
+                  {isSaved ? (lang === 'zh' ? '已收藏' : 'Saved') : lang === 'zh' ? '收藏' : 'Save'}
+                </span>
+              </button>
+            )}
+            <button
+              type="button"
+              onClick={onClose}
+              aria-label={t.detail.close}
+              className="p-2 rounded-lg text-zinc-500 hover:text-zinc-950 hover:bg-zinc-100 transition-colors cursor-pointer shrink-0"
+            >
+              <X className="w-5 h-5" aria-hidden="true" />
+            </button>
+          </div>
         </div>
 
         {/* Main 2-Column Split */}

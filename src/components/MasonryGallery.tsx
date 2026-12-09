@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Check, Copy, ArrowUpRight } from 'lucide-react';
+import { Check, Copy, ArrowUpRight, Bookmark } from 'lucide-react';
 import type { Category, Language, PromptCase } from '../types/case';
 import { TRANSLATIONS } from '../i18n/translations';
 import { CaseArtwork } from './CaseArtwork';
@@ -11,10 +11,10 @@ const MODEL_LABEL: Record<string, string> = {
   unknown: 'Nano Banana',
 };
 
-function useMasonryColumnCount(): number {
+function useMasonryColumnCount(desktopCols: 4 | 5): number {
   const getCount = () => {
-    if (typeof window === 'undefined') return 4;
-    if (window.innerWidth >= 1280) return 4;
+    if (typeof window === 'undefined') return desktopCols;
+    if (window.innerWidth >= 1280) return desktopCols;
     if (window.innerWidth >= 1024) return 3;
     if (window.innerWidth >= 640) return 2;
     return 1;
@@ -23,10 +23,11 @@ function useMasonryColumnCount(): number {
   const [count, setCount] = useState<number>(getCount);
 
   useEffect(() => {
+    setCount(getCount());
     const onResize = () => setCount(getCount());
     window.addEventListener('resize', onResize);
     return () => window.removeEventListener('resize', onResize);
-  }, []);
+  }, [desktopCols]);
 
   return count;
 }
@@ -41,6 +42,9 @@ interface MasonryGalleryProps {
   onCopyPrompt: (item: PromptCase) => void;
   onLoadMore: () => void;
   onResetFilters: () => void;
+  desktopCols?: 4 | 5;
+  savedIds?: Set<string>;
+  onToggleSave?: (caseId: string) => void;
 }
 
 export function MasonryGallery({
@@ -53,9 +57,12 @@ export function MasonryGallery({
   onCopyPrompt,
   onLoadMore,
   onResetFilters,
+  desktopCols = 5,
+  savedIds,
+  onToggleSave,
 }: MasonryGalleryProps) {
   const t = TRANSLATIONS[lang];
-  const colCount = useMasonryColumnCount();
+  const colCount = useMasonryColumnCount(desktopCols);
   const categoryMap = new Map(categories.map((c) => [c.id, c]));
 
   if (cases.length === 0) {
@@ -87,35 +94,38 @@ export function MasonryGallery({
   });
 
   const gridColsClass =
-    colCount === 4
-      ? 'grid-cols-4'
-      : colCount === 3
-        ? 'grid-cols-3'
-        : colCount === 2
-          ? 'grid-cols-2'
-          : 'grid-cols-1';
+    colCount === 5
+      ? 'grid-cols-5'
+      : colCount === 4
+        ? 'grid-cols-4'
+        : colCount === 3
+          ? 'grid-cols-3'
+          : colCount === 2
+            ? 'grid-cols-2'
+            : 'grid-cols-1';
 
   return (
     <div className="space-y-8">
       <div
         data-testid="masonry-gallery"
-        className={`grid ${gridColsClass} gap-5 items-start`}
+        className={`grid ${gridColsClass} gap-4 sm:gap-5 items-start`}
       >
         {columns.map((col, colIdx) => (
-          <div key={colIdx} className="space-y-5 min-w-0">
+          <div key={colIdx} className="space-y-4 sm:space-y-5 min-w-0">
             {col.map(({ item, index: idx }) => {
               const cat = categoryMap.get(item.categoryId);
               const title = lang === 'zh' ? item.titleZh : item.titleEn;
               const catName = cat ? (lang === 'zh' ? cat.nameZh : cat.nameEn) : '';
               const modelName = MODEL_LABEL[item.model] || item.model;
               const isCopied = copiedId === item.id;
+              const isSaved = savedIds ? savedIds.has(item.id) : false;
 
               return (
                 <article
                   key={item.id}
-                  className="group bg-white border border-zinc-200/90 rounded-2xl overflow-hidden transition-transform duration-200 hover:-translate-y-0.5"
+                  className="group bg-white border border-zinc-200/90 hover:border-zinc-300 rounded-2xl overflow-hidden transition-all duration-200 hover:-translate-y-0.5"
                 >
-              {/* Artwork surface + Hover quick-copy overlay */}
+              {/* Artwork surface + Hover quick-copy & bookmark overlay */}
               <div className="relative overflow-hidden">
                 <button
                   type="button"
@@ -126,13 +136,43 @@ export function MasonryGallery({
                   <CaseArtwork
                     item={item}
                     alt={title}
-                    priority={idx < 4}
+                    priority={idx < 5}
                     className="transition-transform duration-300 group-hover:scale-[1.02]"
                   />
                 </button>
 
+                {onToggleSave && (
+                  <button
+                    type="button"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      onToggleSave(item.id);
+                    }}
+                    aria-label={
+                      isSaved
+                        ? lang === 'zh'
+                          ? `取消收藏 ${title}`
+                          : `Remove bookmark ${title}`
+                        : lang === 'zh'
+                          ? `收藏提示词 ${title}`
+                          : `Bookmark prompt ${title}`
+                    }
+                    aria-pressed={isSaved}
+                    className={`absolute top-2.5 right-2.5 w-8 h-8 rounded-lg flex items-center justify-center transition-opacity cursor-pointer ${
+                      isSaved
+                        ? 'bg-zinc-950/90 text-[#F5C400] opacity-100'
+                        : 'bg-zinc-950/65 text-white hover:bg-zinc-950 opacity-0 group-hover:opacity-100 group-focus-within:opacity-100'
+                    }`}
+                  >
+                    <Bookmark
+                      className={`w-3.5 h-3.5 ${isSaved ? 'fill-[#F5C400]' : ''}`}
+                      aria-hidden="true"
+                    />
+                  </button>
+                )}
+
                 {/* Hover scrim with quick Copy Prompt button */}
-                <div className="pointer-events-none absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-black/75 via-black/35 to-transparent opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 transition-opacity duration-150 flex items-end justify-between p-3">
+                <div className="pointer-events-none absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-black/80 via-black/35 to-transparent opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 transition-opacity duration-150 flex items-end justify-between p-3">
                   <span className="text-[11px] font-mono tabular-nums text-white/90">
                     {item.aspectRatio} · {item.resolution}
                   </span>

@@ -33,9 +33,22 @@ import {
   computeCategoryDistribution,
   computeLibraryMetrics,
 } from '../lib/searchAndFilter';
+import { computeAdminAnalytics } from '../lib/adminAnalytics';
+import { parsePromptAnatomy, type AnatomyKind } from '../lib/promptAnatomy';
 import { evaluateQualityGate } from '../lib/dedup';
 import { isSafeHttpsUrl, type AdminSession } from '../lib/adminAuth';
 import { CaseArtwork } from './CaseArtwork';
+import { AdminAnalyticsPanel } from './AdminAnalyticsPanel';
+
+const MOD_ANATOMY_STYLE: Record<AnatomyKind, string> = {
+  subject: 'bg-amber-100/80 text-amber-950 border-b border-amber-400',
+  scene: 'bg-sky-100/70 text-sky-950 border-b border-sky-400',
+  style: 'bg-violet-100/70 text-violet-950 border-b border-violet-400',
+  camera: 'bg-emerald-100/70 text-emerald-950 border-b border-emerald-400',
+  lighting: 'bg-orange-100/70 text-orange-950 border-b border-orange-400',
+  typography: 'bg-rose-100/70 text-rose-950 border-b border-rose-400',
+  other: 'text-zinc-700',
+};
 
 type AdminTab = 'overview' | 'cases' | 'moderation' | 'sync' | 'takedowns' | 'seo';
 
@@ -94,6 +107,8 @@ interface AdminPortalShellProps {
   onApproveAllPending: () => number;
   onRejectCase: (caseId: string) => void;
   onUpdateCategory: (caseId: string, categoryId: number) => void;
+  onBulkUpdateStatus: (caseIds: string[], status: CaseStatus) => number;
+  onBulkUpdateCategory: (caseIds: string[], categoryId: number) => number;
   onBatchRecategorize: (tag: string, targetCategoryId: number) => number;
   onUpdateTicketStatus: (ticketId: string, status: TakedownRequest['status']) => void;
 }
@@ -118,18 +133,24 @@ export function AdminPortalShell({
   onApproveAllPending,
   onRejectCase,
   onUpdateCategory,
+  onBulkUpdateStatus,
+  onBulkUpdateCategory,
   onBatchRecategorize,
   onUpdateTicketStatus,
 }: AdminPortalShellProps) {
   const isZh = lang === 'zh';
   const [activeTab, setActiveTab] = useState<AdminTab>('overview');
   const [bannerNotice, setBannerNotice] = useState<string | null>(null);
+  const [quickJump, setQuickJump] = useState('');
 
-  // Catalog Manager filters & pagination
+  // Catalog Manager filters, bulk selection & pagination
   const [caseQuery, setCaseQuery] = useState('');
   const [caseStatusFilter, setCaseStatusFilter] = useState<'all' | CaseStatus>('all');
   const [caseCatFilter, setCaseCatFilter] = useState<number>(0);
+  const [caseModelFilter, setCaseModelFilter] = useState<'all' | NanoModel>('all');
   const [casePage, setCasePage] = useState(1);
+  const [selectedIds, setSelectedIds] = useState<Set<string>>(() => new Set());
+  const [bulkCategoryTarget, setBulkCategoryTarget] = useState<number>(categories[0]?.id ?? 1);
 
   // Batch re-categorize state
   const [batchTag, setBatchTag] = useState('');
@@ -162,11 +183,14 @@ export function AdminPortalShell({
   // Managed open-source sync sources toggle state
   const [enabledSources, setEnabledSources] = useState<Record<string, boolean>>({
     youmind: true,
+    youmind_ai: true,
     jau123: true,
+    songguoxs: true,
     glidea: true,
   });
 
   const metrics = useMemo(() => computeLibraryMetrics(cases, syncRuns), [cases, syncRuns]);
+  const analytics = useMemo(() => computeAdminAnalytics(cases, syncRuns), [cases, syncRuns]);
   const distribution = useMemo(
     () => computeCategoryDistribution(cases, categories),
     [cases, categories],
@@ -187,13 +211,14 @@ export function AdminPortalShell({
     return cases.filter((item) => {
       if (caseStatusFilter !== 'all' && item.status !== caseStatusFilter) return false;
       if (caseCatFilter !== 0 && item.categoryId !== caseCatFilter) return false;
+      if (caseModelFilter !== 'all' && item.model !== caseModelFilter) return false;
       if (q) {
         const hay = `${item.id} ${item.titleZh} ${item.titleEn} ${item.promptText} ${item.styleTags.join(' ')} ${item.source.author}`.toLowerCase();
         if (!hay.includes(q)) return false;
       }
       return true;
     });
-  }, [cases, caseQuery, caseStatusFilter, caseCatFilter]);
+  }, [cases, caseQuery, caseStatusFilter, caseCatFilter, caseModelFilter]);
 
   const totalPages = Math.max(1, Math.ceil(filteredCatalog.length / CASES_PER_PAGE));
   const safePage = Math.min(casePage, totalPages);
@@ -201,6 +226,56 @@ export function AdminPortalShell({
     () => filteredCatalog.slice((safePage - 1) * CASES_PER_PAGE, safePage * CASES_PER_PAGE),
     [filteredCatalog, safePage],
   );
+
+  const allOnPageSelected =
+    pagedCatalog.length > 0 && pagedCatalog.every((item) => selectedIds.has(item.id));
+
+  const toggleSelectRow = (id: string) => {
+    setSelectedIds((prev) => {
+      const next = new Set(prev);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      return next;
+    });
+  };
+
+  const toggleSelectPage = () => {
+    setSelectedIds((prev) => {
+      const next = new Set(prev);
+      if (allOnPageSelected) {
+        pagedCatalog.forEach((item) => next.delete(item.id));
+      } else {
+        pagedCatalog.forEach((item) => next.add(item.id));
+      }
+      return next;
+    });
+  };
+
+  const handleBulkStatus = (status: CaseStatus) => {
+    const ids = Array.from(selectedIds);
+    if (ids.length === 0) return;
+    const count = onBulkUpdateStatus(ids, status);
+    setSelectedIds(new Set());
+    setBannerNotice(
+      isZh
+        ? `批量操作完成：已将 ${count} 条选中案例状态更新为 ${status}。`
+        : `Bulk update complete: set ${count} selected cases to ${status}.`,
+    );
+  };
+
+  const handleBulkMoveCategory = () => {
+    const ids = Array.from(selectedIds);
+    if (ids.length === 0) return;
+    const count = onBulkUpdateCategory(ids, bulkCategoryTarget);
+    setSelectedIds(new Set());
+    const cat = categoryById.get(bulkCategoryTarget);
+    const catName = cat ? (isZh ? cat.nameZh : cat.nameEn) : `#${bulkCategoryTarget}`;
+    setBannerNotice(
+      isZh
+        ? `批量迁移完成：已将 ${count} 条案例移至「${catName}」。`
+        : `Bulk move complete: moved ${count} cases to ${catName}.`,
+    );
+  };
 
   const handleRunSync = () => {
     const res = onRunIncrementalSync();
@@ -442,7 +517,65 @@ export function AdminPortalShell({
       </aside>
 
       {/* Main Operations Workspace */}
-      <div className="flex-1 min-w-0 p-4 sm:p-6 lg:p-8 max-w-[1320px] w-full mx-auto space-y-6">
+      <div className="flex-1 min-w-0 flex flex-col">
+        {/* Executive Workspace Top Bar (Breadcrumb + Quick Search Jump + Primary Actions) */}
+        <header className="sticky top-0 z-30 bg-white/95 backdrop-blur-sm border-b border-zinc-200 px-4 sm:px-6 lg:px-8 h-14 flex items-center justify-between gap-4">
+          <div className="flex items-center gap-2 text-xs text-zinc-500 min-w-0">
+            <span className="font-mono text-zinc-400 hidden sm:inline">bananagallery.art</span>
+            <span className="hidden sm:inline">/</span>
+            <span className="font-semibold text-zinc-950 truncate">
+              {navItems.find((n) => n.id === activeTab)?.label}
+            </span>
+            <span className="hidden md:inline text-zinc-300">·</span>
+            <span className="hidden md:inline font-mono tabular-nums text-zinc-500">
+              {cases.length.toLocaleString()} {isZh ? '总样本' : 'indexed'}
+            </span>
+          </div>
+
+          <div className="flex items-center gap-2.5 shrink-0">
+            <form
+              onSubmit={(e) => {
+                e.preventDefault();
+                if (!quickJump.trim()) return;
+                setCaseQuery(quickJump.trim());
+                setCasePage(1);
+                setActiveTab('cases');
+              }}
+              className="hidden md:block relative w-56 lg:w-64"
+            >
+              <Search
+                className="w-3.5 h-3.5 text-zinc-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"
+                aria-hidden="true"
+              />
+              <input
+                type="search"
+                value={quickJump}
+                onChange={(e) => setQuickJump(e.target.value)}
+                placeholder={isZh ? '快捷检索案例 ID / 关键词...' : 'Quick jump ID / keyword...'}
+                className="w-full h-8 pl-8 pr-3 text-xs bg-zinc-50 border border-zinc-200 rounded-lg focus:outline-none focus:border-zinc-900"
+              />
+            </form>
+
+            <button
+              type="button"
+              onClick={() => setShowCreateModal(true)}
+              className="h-8 px-3 text-xs font-semibold text-white bg-zinc-950 hover:bg-zinc-800 rounded-lg inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer"
+            >
+              <Plus className="w-3.5 h-3.5 text-[#F5C400]" aria-hidden="true" />
+              <span>{isZh ? '新增案例' : 'New Case'}</span>
+            </button>
+            <button
+              type="button"
+              onClick={handleRunSync}
+              className="h-8 px-3 text-xs font-semibold text-zinc-950 bg-[#F5C400] hover:bg-[#E5B800] rounded-lg inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer"
+            >
+              <RefreshCw className="w-3.5 h-3.5" aria-hidden="true" />
+              <span className="hidden sm:inline">{isZh ? '执行采集' : 'Run Sync'}</span>
+            </button>
+          </div>
+        </header>
+
+        <div className="p-4 sm:p-6 lg:p-8 max-w-[1440px] w-full mx-auto space-y-6">
         {/* Global Feedback Banner */}
         {bannerNotice && (
           <div
@@ -544,6 +677,14 @@ export function AdminPortalShell({
                 </p>
               </button>
             </div>
+
+            {/* Executive Analytics Visualizations & Top Prompts Leaderboard */}
+            <AdminAnalyticsPanel
+              lang={lang}
+              analytics={analytics}
+              categoryById={categoryById}
+              onEditCase={openEditModal}
+            />
 
             {/* Category Balance + Recent Audit Log */}
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
@@ -658,7 +799,7 @@ export function AdminPortalShell({
 
             {/* Filters Bar */}
             <div className="p-4 bg-white border border-zinc-200 rounded-xl grid grid-cols-1 md:grid-cols-12 gap-3">
-              <div className="md:col-span-5 relative">
+              <div className="md:col-span-4 relative">
                 <Search
                   className="w-4 h-4 text-zinc-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"
                   aria-hidden="true"
@@ -682,7 +823,7 @@ export function AdminPortalShell({
                   setCasePage(1);
                 }}
                 aria-label={isZh ? '按分类筛选' : 'Filter by category'}
-                className="md:col-span-4 h-9 px-3 text-xs bg-zinc-50 border border-zinc-200 rounded-lg focus:outline-none focus:border-zinc-900"
+                className="md:col-span-3 h-9 px-3 text-xs bg-zinc-50 border border-zinc-200 rounded-lg focus:outline-none focus:border-zinc-900"
               >
                 <option value={0}>{isZh ? '全部 12 大类' : 'All 12 Categories'}</option>
                 {categories.map((cat) => (
@@ -693,29 +834,112 @@ export function AdminPortalShell({
               </select>
 
               <select
+                value={caseModelFilter}
+                onChange={(e) => {
+                  setCaseModelFilter(e.target.value as 'all' | NanoModel);
+                  setCasePage(1);
+                }}
+                aria-label={isZh ? '按模型筛选' : 'Filter by model'}
+                className="md:col-span-3 h-9 px-3 text-xs bg-zinc-50 border border-zinc-200 rounded-lg focus:outline-none focus:border-zinc-900"
+              >
+                <option value="all">{isZh ? '全部模型代际' : 'All Models'}</option>
+                <option value="nano-banana-3">Nano Banana 3</option>
+                <option value="nano-banana-pro">Nano Banana Pro</option>
+                <option value="nano-banana-2.1">Nano Banana 2.1</option>
+              </select>
+
+              <select
                 value={caseStatusFilter}
                 onChange={(e) => {
                   setCaseStatusFilter(e.target.value as 'all' | CaseStatus);
                   setCasePage(1);
                 }}
                 aria-label={isZh ? '按状态筛选' : 'Filter by status'}
-                className="md:col-span-3 h-9 px-3 text-xs bg-zinc-50 border border-zinc-200 rounded-lg focus:outline-none focus:border-zinc-900"
+                className="md:col-span-2 h-9 px-3 text-xs bg-zinc-50 border border-zinc-200 rounded-lg focus:outline-none focus:border-zinc-900"
               >
                 <option value="all">{isZh ? '全部状态' : 'All Statuses'}</option>
-                <option value="published">{isZh ? '已发布 (published)' : 'Published'}</option>
-                <option value="pending">{isZh ? '待审核 (pending)' : 'Pending'}</option>
-                <option value="archived">{isZh ? '已下架 (archived)' : 'Archived'}</option>
+                <option value="published">{isZh ? '已发布' : 'Published'}</option>
+                <option value="pending">{isZh ? '待审核' : 'Pending'}</option>
+                <option value="archived">{isZh ? '已下架' : 'Archived'}</option>
               </select>
             </div>
+
+            {/* Contextual Bulk Selection Action Bar */}
+            {selectedIds.size > 0 && (
+              <div
+                role="region"
+                aria-label={isZh ? '批量操作栏' : 'Bulk actions toolbar'}
+                className="px-4 py-3 bg-zinc-950 text-white rounded-xl flex flex-wrap items-center justify-between gap-3 text-xs"
+              >
+                <div className="flex items-center gap-3">
+                  <span className="font-mono tabular-nums font-semibold text-[#F5C400]">
+                    {isZh ? `已选中 ${selectedIds.size} 条案例` : `${selectedIds.size} selected`}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => handleBulkStatus('published')}
+                    className="h-7 px-3 font-semibold text-zinc-950 bg-[#F5C400] hover:bg-[#E5B800] rounded-lg cursor-pointer"
+                  >
+                    {isZh ? '批量上架' : 'Bulk Publish'}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => handleBulkStatus('archived')}
+                    className="h-7 px-3 font-medium text-zinc-200 bg-zinc-800 hover:bg-zinc-700 rounded-lg cursor-pointer"
+                  >
+                    {isZh ? '批量下架' : 'Bulk Archive'}
+                  </button>
+                </div>
+
+                <div className="flex items-center gap-2 flex-wrap">
+                  <select
+                    value={bulkCategoryTarget}
+                    onChange={(e) => setBulkCategoryTarget(Number(e.target.value))}
+                    aria-label={isZh ? '批量目标分类' : 'Bulk target category'}
+                    className="h-7 px-2 text-xs bg-zinc-900 border border-zinc-700 text-zinc-100 rounded-lg"
+                  >
+                    {categories.map((cat) => (
+                      <option key={cat.id} value={cat.id}>
+                        {isZh ? cat.nameZh : cat.nameEn}
+                      </option>
+                    ))}
+                  </select>
+                  <button
+                    type="button"
+                    onClick={handleBulkMoveCategory}
+                    className="h-7 px-3 font-medium text-white bg-zinc-800 hover:bg-zinc-700 border border-zinc-700 rounded-lg cursor-pointer"
+                  >
+                    {isZh ? '批量改分类' : 'Move Category'}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setSelectedIds(new Set())}
+                    className="h-7 px-2.5 text-zinc-400 hover:text-white cursor-pointer"
+                  >
+                    {isZh ? '取消选择' : 'Clear'}
+                  </button>
+                </div>
+              </div>
+            )}
 
             {/* Catalog Table */}
             <div className="bg-white border border-zinc-200 rounded-xl overflow-x-auto">
               <table className="w-full text-left border-collapse text-xs">
                 <thead>
                   <tr className="border-b border-zinc-200 bg-zinc-50 text-zinc-500">
-                    <th className="py-3 px-4 font-medium">{isZh ? '预览 / 案例' : 'Case'}</th>
+                    <th className="py-3 pl-4 pr-2 w-9">
+                      <input
+                        type="checkbox"
+                        checked={allOnPageSelected}
+                        onChange={toggleSelectPage}
+                        aria-label={isZh ? '全选本页' : 'Select all on page'}
+                        className="rounded border-zinc-300 accent-zinc-950 cursor-pointer"
+                      />
+                    </th>
+                    <th className="py-3 px-3 font-medium">{isZh ? '预览 / 案例' : 'Case'}</th>
                     <th className="py-3 px-3 font-medium">{isZh ? '分类' : 'Category'}</th>
                     <th className="py-3 px-3 font-medium">{isZh ? '模型 / 规格' : 'Model'}</th>
+                    <th className="py-3 px-3 font-medium text-right">{isZh ? '质量 / 复用' : 'Score / Copies'}</th>
                     <th className="py-3 px-3 font-medium">{isZh ? '状态' : 'Status'}</th>
                     <th className="py-3 px-4 font-medium text-right">{isZh ? '管理操作' : 'Actions'}</th>
                   </tr>
@@ -724,11 +948,21 @@ export function AdminPortalShell({
                   {pagedCatalog.map((item) => {
                     const cat = categoryById.get(item.categoryId);
                     const title = isZh ? item.titleZh : item.titleEn;
+                    const checked = selectedIds.has(item.id);
                     return (
-                      <tr key={item.id} className="hover:bg-zinc-50/70">
-                        <td className="py-3 px-4 max-w-md">
+                      <tr key={item.id} className={checked ? 'bg-amber-50/50' : 'hover:bg-zinc-50/70'}>
+                        <td className="py-3 pl-4 pr-2">
+                          <input
+                            type="checkbox"
+                            checked={checked}
+                            onChange={() => toggleSelectRow(item.id)}
+                            aria-label={`${isZh ? '选中案例' : 'Select case'} ${item.id}`}
+                            className="rounded border-zinc-300 accent-zinc-950 cursor-pointer"
+                          />
+                        </td>
+                        <td className="py-3 px-3 max-w-md">
                           <div className="flex items-center gap-3">
-                            <div className="w-12 h-12 rounded-lg overflow-hidden border border-zinc-200 shrink-0 bg-zinc-100">
+                            <div className="w-11 h-11 rounded-lg overflow-hidden border border-zinc-200 shrink-0 bg-zinc-100">
                               <CaseArtwork item={item} alt={title} className="w-full h-full aspect-square" />
                             </div>
                             <div className="min-w-0">
@@ -744,6 +978,10 @@ export function AdminPortalShell({
                         </td>
                         <td className="py-3 px-3 whitespace-nowrap font-mono text-zinc-600">
                           {item.model} · {item.resolution}
+                        </td>
+                        <td className="py-3 px-3 whitespace-nowrap text-right font-mono tabular-nums text-zinc-700">
+                          <span className="font-semibold text-zinc-950">{item.qualityScore}</span>
+                          <span className="text-zinc-400"> · {item.copies.toLocaleString()}</span>
                         </td>
                         <td className="py-3 px-3 whitespace-nowrap">
                           <span
@@ -903,6 +1141,7 @@ export function AdminPortalShell({
               <div className="bg-white border border-zinc-200 rounded-xl divide-y divide-zinc-200">
                 {pendingCases.map((item) => {
                   const title = isZh ? item.titleZh : item.titleEn;
+                  const segments = parsePromptAnatomy(item.promptText.slice(0, 260));
                   return (
                     <div
                       key={item.id}
@@ -912,15 +1151,28 @@ export function AdminPortalShell({
                         <CaseArtwork item={item} alt={title} className="aspect-[4/3]" />
                       </div>
                       <div className="flex-1 min-w-0 space-y-1.5">
-                        <div className="flex items-center gap-2 text-xs text-zinc-500 flex-wrap">
-                          <span className="font-mono text-zinc-800">{item.id}</span>
+                        <div className="flex items-center gap-2 text-xs text-zinc-500 flex-wrap font-mono tabular-nums">
+                          <span className="text-zinc-900 font-semibold">{item.id}</span>
                           <span>·</span>
                           <span>{item.model}</span>
                           <span>·</span>
-                          <span>{item.source.siteName}</span>
+                          <span>Q:{item.qualityScore}/100</span>
+                          <span>·</span>
+                          <span className="text-zinc-400">pHash {item.phash.slice(0, 8)}</span>
+                          <span>·</span>
+                          <span className="font-sans">{item.source.siteName}</span>
                         </div>
                         <h3 className="font-medium text-sm text-zinc-950">{title}</h3>
-                        <p className="text-xs text-zinc-600 line-clamp-2">{item.promptText}</p>
+                        <p className="text-xs leading-6 space-x-1">
+                          {segments.map((seg, i) => (
+                            <span
+                              key={i}
+                              className={`inline px-1 py-0.5 rounded-xs ${MOD_ANATOMY_STYLE[seg.kind]}`}
+                            >
+                              {seg.text}
+                            </span>
+                          ))}
+                        </p>
                       </div>
                       <div className="flex flex-wrap sm:flex-nowrap items-center gap-2 w-full lg:w-auto shrink-0">
                         <select
@@ -969,8 +1221,8 @@ export function AdminPortalShell({
                 </h1>
                 <p className="text-xs text-zinc-600 mt-1">
                   {isZh
-                    ? '管理 GitHub Actions 每 4 小时自动同步流水线与上游开源提示词仓库。'
-                    : 'Manage the 4-hour GitHub Actions ingestion cadence and upstream open-source prompt repos.'}
+                    ? '管理 GitHub Actions 每 4 小时自动同步流水线与 5 大上游开源提示词仓库（当前总库 15,200+）。'
+                    : 'Manage the 4-hour GitHub Actions ingestion cadence across 5 upstream open-source prompt repositories (15,200+ live).'}
                 </p>
               </div>
               <button
@@ -984,25 +1236,37 @@ export function AdminPortalShell({
             </div>
 
             {/* Active Sources */}
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-5 gap-4">
               {[
                 {
                   key: 'youmind',
-                  name: 'YouMind-OpenLab/nano-banana-pro-prompts',
+                  name: 'YouMind-OpenLab/nano-banana-pro',
                   type: 'GitHub Structured Dataset',
-                  yields: '21,311 raw -> 8,500+ selected',
+                  yields: '23,101 raw -> 12,600+ unique',
+                },
+                {
+                  key: 'youmind_ai',
+                  name: 'YouMind-OpenLab/ai-image-prompts-skill',
+                  type: 'Cross-Model Prompt Skill',
+                  yields: '23,100 raw · SimHash merged',
                 },
                 {
                   key: 'jau123',
                   name: 'jau123/nanobanana-trending-prompts',
                   type: 'Trending X / Social Feed',
-                  yields: '1,417 verified trending prompts',
+                  yields: '1,403 verified trending prompts',
+                },
+                {
+                  key: 'songguoxs',
+                  name: 'songguoxs/gpt4o-image-prompts',
+                  type: 'Chinese Visual Prompt Archive',
+                  yields: '988 SFW jsDelivr CDN prompts',
                 },
                 {
                   key: 'glidea',
                   name: 'glidea/banana-prompt-quicker',
                   type: 'Chinese Curated Prompts',
-                  yields: '223 curated Chinese prompts',
+                  yields: '211 curated Chinese prompts',
                 },
               ].map((src) => {
                 const on = enabledSources[src.key];
@@ -1248,6 +1512,7 @@ export function AdminPortalShell({
             </div>
           </div>
         )}
+        </div>
       </div>
 
       {/* CREATE CASE MODAL */}
