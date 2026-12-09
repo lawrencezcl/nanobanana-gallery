@@ -254,3 +254,40 @@ test('hydrateCompactCase converts compact sharded catalog entries to full Prompt
   assert.equal(hydrated.categoryId, 3);
 });
 
+test('buildSeoMetadata sets canonical path, noindex on /admin, and category BreadcrumbList JSON-LD', async () => {
+  const { buildSeoMetadata, buildRouteJsonLd } = await import('./seo');
+
+  const homeMeta = buildSeoMetadata({
+    origin: 'https://nanobananagallery.com',
+    route: 'explore',
+    lang: 'en',
+    totalPublished: 10224,
+    category: null,
+    activeCase: null,
+  });
+  assert.equal(homeMeta.canonicalUrl, 'https://nanobananagallery.com/');
+  assert.ok(homeMeta.title.includes('10,224'));
+  assert.ok(homeMeta.robots.includes('index, follow'));
+
+  const adminMeta = buildSeoMetadata({
+    origin: 'https://nanobananagallery.com',
+    route: 'admin',
+    lang: 'zh',
+    totalPublished: 10224,
+    category: null,
+    activeCase: null,
+  });
+  assert.equal(adminMeta.robots, 'noindex, nofollow');
+
+  const catLd = buildRouteJsonLd({
+    origin: 'https://nanobananagallery.com',
+    route: 'categories',
+    lang: 'en',
+    totalPublished: 10224,
+    category: CATEGORIES[6], // 3d-rendering
+    activeCase: null,
+  });
+  assert.ok(catLd && Array.isArray(catLd['@graph']));
+});
+
+

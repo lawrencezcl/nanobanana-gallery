@@ -18,6 +18,7 @@ import {
   fetchCatalogShard,
   type CatalogManifest,
 } from './lib/catalogLoader';
+import { applySeoToDocument, buildRoutePath } from './lib/seo';
 import { Header, type AppRoute } from './components/Header';
 import { FilterBar } from './components/FilterBar';
 import { MasonryGallery } from './components/MasonryGallery';
@@ -150,28 +151,44 @@ export default function App() {
     };
   }, []);
 
-  // Sync URL hash with route for bookmarkable navigation
+  // Sync clean SEO pathname (with backward-compatible hash fallback) and ?q= SearchAction query
   useEffect(() => {
-    const syncFromHash = () => {
-      const hash = window.location.hash.replace(/^#/, '');
-      if (hash.startsWith('/admin')) {
+    const syncFromLocation = () => {
+      const hashPath = window.location.hash.replace(/^#/, '');
+      const path = hashPath.startsWith('/') ? hashPath : window.location.pathname;
+
+      if (path.startsWith('/admin')) {
         setRoute('admin');
-      } else if (hash.startsWith('/about')) {
+        setSelectedCategorySlug(null);
+      } else if (path.startsWith('/about')) {
         setRoute('about');
-      } else if (hash.startsWith('/category/')) {
-        const slug = hash.replace('/category/', '').split('?')[0];
+        setSelectedCategorySlug(null);
+      } else if (path.startsWith('/category/')) {
+        const slug = path.replace('/category/', '').split(/[/?#]/)[0];
         setRoute('categories');
         setSelectedCategorySlug(slug || null);
-      } else if (hash.startsWith('/categories')) {
+      } else if (path.startsWith('/categories')) {
         setRoute('categories');
         setSelectedCategorySlug(null);
       } else {
         setRoute('explore');
+        setSelectedCategorySlug(null);
+      }
+
+      const params = new URLSearchParams(window.location.search);
+      const q = params.get('q');
+      if (q && q.trim().length > 0) {
+        setFilters((prev) => (prev.query === q ? prev : { ...prev, query: q }));
       }
     };
-    syncFromHash();
-    window.addEventListener('hashchange', syncFromHash);
-    return () => window.removeEventListener('hashchange', syncFromHash);
+
+    syncFromLocation();
+    window.addEventListener('popstate', syncFromLocation);
+    window.addEventListener('hashchange', syncFromLocation);
+    return () => {
+      window.removeEventListener('popstate', syncFromLocation);
+      window.removeEventListener('hashchange', syncFromLocation);
+    };
   }, []);
 
   useEffect(() => {
@@ -290,22 +307,45 @@ export default function App() {
     [cases, activeCaseId],
   );
 
+  const activeCategory = useMemo(
+    () =>
+      selectedCategorySlug
+        ? CATEGORIES.find((c) => c.slug === selectedCategorySlug) || null
+        : null,
+    [selectedCategorySlug],
+  );
+
+  // Dynamically update document title, meta description, canonical URL, OG/Twitter cards & JSON-LD
+  useEffect(() => {
+    applySeoToDocument({
+      origin: window.location.origin,
+      route,
+      lang,
+      totalPublished: totalPublishedDisplay,
+      category: activeCategory,
+      activeCase,
+    });
+  }, [route, lang, totalPublishedDisplay, activeCategory, activeCase]);
+
+  const pushCleanUrl = (nextPath: string) => {
+    if (window.location.pathname !== nextPath || window.location.hash) {
+      window.history.pushState({}, '', nextPath);
+    }
+  };
+
   const handleNavigate = (nextRoute: AppRoute) => {
     setRoute(nextRoute);
     if (nextRoute !== 'categories') {
       setSelectedCategorySlug(null);
     }
-    const targetHash = nextRoute === 'explore' ? '#/' : `#/${nextRoute}`;
-    if (window.location.hash !== targetHash) {
-      window.location.hash = targetHash;
-    }
+    pushCleanUrl(buildRoutePath(nextRoute, null));
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
   const handleSelectCategorySlug = (slug: string | null) => {
     setSelectedCategorySlug(slug);
     setVisibleLimit(PAGE_STEP);
-    window.location.hash = slug ? `#/category/${slug}` : '#/categories';
+    pushCleanUrl(buildRoutePath('categories', slug));
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 

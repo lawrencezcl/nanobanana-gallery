@@ -14,10 +14,10 @@ export function Header({ lang, route, onNavigate, onToggleLang }: HeaderProps) {
   const t = TRANSLATIONS[lang];
 
   const navItems: { id: AppRoute; label: string; shortLabel: string; href: string }[] = [
-    { id: 'explore', label: t.nav.explore, shortLabel: lang === 'zh' ? '灵感' : 'Explore', href: '#/' },
-    { id: 'categories', label: t.nav.categories, shortLabel: lang === 'zh' ? '分类' : 'Topics', href: '#/categories' },
-    { id: 'admin', label: t.nav.admin, shortLabel: lang === 'zh' ? '后台' : 'Admin', href: '#/admin' },
-    { id: 'about', label: t.nav.about, shortLabel: lang === 'zh' ? '合规' : 'About', href: '#/about' },
+    { id: 'explore', label: t.nav.explore, shortLabel: lang === 'zh' ? '灵感' : 'Explore', href: '/' },
+    { id: 'categories', label: t.nav.categories, shortLabel: lang === 'zh' ? '分类' : 'Topics', href: '/categories' },
+    { id: 'admin', label: t.nav.admin, shortLabel: lang === 'zh' ? '后台' : 'Admin', href: '/admin' },
+    { id: 'about', label: t.nav.about, shortLabel: lang === 'zh' ? '合规' : 'About', href: '/about' },
   ];
 
   return (
@@ -25,7 +25,7 @@ export function Header({ lang, route, onNavigate, onToggleLang }: HeaderProps) {
       <div className="max-w-[1440px] mx-auto h-full px-3 sm:px-6 lg:px-8 flex items-center justify-between gap-3 sm:gap-8">
         {/* Zone 1: Single-line Brand Wordmark */}
         <a
-          href="#/"
+          href="/"
           onClick={(e) => {
             e.preventDefault();
             onNavigate('explore');
