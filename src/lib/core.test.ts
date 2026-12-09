@@ -254,7 +254,7 @@ test('hydrateCompactCase converts compact sharded catalog entries to full Prompt
   assert.equal(hydrated.categoryId, 3);
 });
 
-test('buildSeoMetadata sets bananagallery.art canonical, noindex on /admin, and category BreadcrumbList JSON-LD', async () => {
+test('buildSeoMetadata sets bananagallery.art canonical, hreflang, /prompt/:id permalinks, noindex on /admin, and rich JSON-LD', async () => {
   const { buildSeoMetadata, buildRouteJsonLd, DEFAULT_SITE_URL } = await import('./seo');
   assert.equal(DEFAULT_SITE_URL, 'https://bananagallery.art');
 
@@ -262,19 +262,62 @@ test('buildSeoMetadata sets bananagallery.art canonical, noindex on /admin, and 
     origin: 'https://bananagallery.art',
     route: 'explore',
     lang: 'en',
-    totalPublished: 10224,
+    totalPublished: 15224,
     category: null,
     activeCase: null,
   });
   assert.equal(homeMeta.canonicalUrl, 'https://bananagallery.art/');
-  assert.ok(homeMeta.title.includes('10,224'));
+  assert.equal(homeMeta.hreflangZh, 'https://bananagallery.art/?lang=zh');
+  assert.equal(homeMeta.hreflangEn, 'https://bananagallery.art/?lang=en');
+  assert.equal(homeMeta.hreflangDefault, 'https://bananagallery.art/');
+  assert.ok(homeMeta.title.includes('15,224'));
   assert.ok(homeMeta.robots.includes('index, follow'));
+
+  const homeLd = buildRouteJsonLd({
+    origin: 'https://bananagallery.art',
+    route: 'explore',
+    lang: 'en',
+    totalPublished: 15224,
+    category: null,
+    activeCase: null,
+  });
+  assert.equal(homeLd?.['@type'], 'Dataset');
+
+  const promptCase = mockCase({
+    id: 'nb-2026-001',
+    titleEn: '90s Shinjuku Rainy Alley Portrait',
+    categoryId: 1,
+    imageUrl: 'https://cdn.example.com/shinjuku.jpg',
+  });
+  const promptMeta = buildSeoMetadata({
+    origin: 'https://bananagallery.art',
+    route: 'explore',
+    lang: 'en',
+    totalPublished: 15224,
+    category: CATEGORIES[0],
+    activeCase: promptCase,
+  });
+  assert.equal(promptMeta.canonicalUrl, 'https://bananagallery.art/prompt/nb-2026-001');
+  assert.equal(promptMeta.ogType, 'article');
+  assert.equal(promptMeta.ogImage, 'https://cdn.example.com/shinjuku.jpg');
+
+  const promptLd = buildRouteJsonLd({
+    origin: 'https://bananagallery.art',
+    route: 'explore',
+    lang: 'en',
+    totalPublished: 15224,
+    category: CATEGORIES[0],
+    activeCase: promptCase,
+  });
+  assert.ok(promptLd && Array.isArray(promptLd['@graph']));
+  assert.equal((promptLd['@graph'] as Array<Record<string, unknown>>)[0]['@type'], 'ImageObject');
+  assert.equal((promptLd['@graph'] as Array<Record<string, unknown>>)[1]['@type'], 'BreadcrumbList');
 
   const adminMeta = buildSeoMetadata({
     origin: 'https://bananagallery.art',
     route: 'admin',
     lang: 'zh',
-    totalPublished: 10224,
+    totalPublished: 15224,
     category: null,
     activeCase: null,
   });
@@ -284,7 +327,7 @@ test('buildSeoMetadata sets bananagallery.art canonical, noindex on /admin, and 
     origin: 'https://bananagallery.art',
     route: 'categories',
     lang: 'en',
-    totalPublished: 10224,
+    totalPublished: 15224,
     category: CATEGORIES[6], // 3d-rendering
     activeCase: null,
   });

@@ -1,96 +1,23 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
-        xmlns:xhtml="http://www.w3.org/1999/xhtml">
-  <url>
-    <loc>https://bananagallery.art/</loc>
-    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://bananagallery.art/" />
-    <xhtml:link rel="alternate" hreflang="en" href="https://bananagallery.art/" />
+<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <sitemap>
+    <loc>https://bananagallery.art/sitemap-core.xml</loc>
     <lastmod>2026-12-09</lastmod>
-    <changefreq>daily</changefreq>
-    <priority>1.0</priority>
-  </url>
-  <url>
-    <loc>https://bananagallery.art/categories</loc>
+  </sitemap>
+  <sitemap>
+    <loc>https://bananagallery.art/sitemap-prompts-1.xml</loc>
     <lastmod>2026-12-09</lastmod>
-    <changefreq>daily</changefreq>
-    <priority>0.9</priority>
-  </url>
-  <url>
-    <loc>https://bananagallery.art/category/portraits-selfies</loc>
+  </sitemap>
+  <sitemap>
+    <loc>https://bananagallery.art/sitemap-prompts-2.xml</loc>
     <lastmod>2026-12-09</lastmod>
-    <changefreq>daily</changefreq>
-    <priority>0.85</priority>
-  </url>
-  <url>
-    <loc>https://bananagallery.art/category/product-ecommerce</loc>
+  </sitemap>
+  <sitemap>
+    <loc>https://bananagallery.art/sitemap-prompts-3.xml</loc>
     <lastmod>2026-12-09</lastmod>
-    <changefreq>daily</changefreq>
-    <priority>0.85</priority>
-  </url>
-  <url>
-    <loc>https://bananagallery.art/category/posters-layout</loc>
+  </sitemap>
+  <sitemap>
+    <loc>https://bananagallery.art/sitemap-prompts-4.xml</loc>
     <lastmod>2026-12-09</lastmod>
-    <changefreq>daily</changefreq>
-    <priority>0.85</priority>
-  </url>
-  <url>
-    <loc>https://bananagallery.art/category/illustration-art</loc>
-    <lastmod>2026-12-09</lastmod>
-    <changefreq>daily</changefreq>
-    <priority>0.85</priority>
-  </url>
-  <url>
-    <loc>https://bananagallery.art/category/photography</loc>
-    <lastmod>2026-12-09</lastmod>
-    <changefreq>daily</changefreq>
-    <priority>0.85</priority>
-  </url>
-  <url>
-    <loc>https://bananagallery.art/category/characters-ip</loc>
-    <lastmod>2026-12-09</lastmod>
-    <changefreq>daily</changefreq>
-    <priority>0.85</priority>
-  </url>
-  <url>
-    <loc>https://bananagallery.art/category/3d-rendering</loc>
-    <lastmod>2026-12-09</lastmod>
-    <changefreq>daily</changefreq>
-    <priority>0.85</priority>
-  </url>
-  <url>
-    <loc>https://bananagallery.art/category/typography</loc>
-    <lastmod>2026-12-09</lastmod>
-    <changefreq>daily</changefreq>
-    <priority>0.85</priority>
-  </url>
-  <url>
-    <loc>https://bananagallery.art/category/stickers-assets</loc>
-    <lastmod>2026-12-09</lastmod>
-    <changefreq>daily</changefreq>
-    <priority>0.85</priority>
-  </url>
-  <url>
-    <loc>https://bananagallery.art/category/scenes-environments</loc>
-    <lastmod>2026-12-09</lastmod>
-    <changefreq>daily</changefreq>
-    <priority>0.85</priority>
-  </url>
-  <url>
-    <loc>https://bananagallery.art/category/memes-fun</loc>
-    <lastmod>2026-12-09</lastmod>
-    <changefreq>daily</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://bananagallery.art/category/scifi-fantasy</loc>
-    <lastmod>2026-12-09</lastmod>
-    <changefreq>daily</changefreq>
-    <priority>0.85</priority>
-  </url>
-  <url>
-    <loc>https://bananagallery.art/about</loc>
-    <lastmod>2026-12-09</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.6</priority>
-  </url>
-</urlset>
+  </sitemap>
+</sitemapindex>

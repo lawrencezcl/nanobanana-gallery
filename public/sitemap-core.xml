@@ -1,0 +1,139 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
+        xmlns:xhtml="http://www.w3.org/1999/xhtml">
+  <url>
+    <loc>https://bananagallery.art/</loc>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://bananagallery.art/?lang=zh" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://bananagallery.art/?lang=en" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://bananagallery.art/" />
+    <lastmod>2026-12-09</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>1.0</priority>
+  </url>
+  <url>
+    <loc>https://bananagallery.art/categories</loc>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://bananagallery.art/categories?lang=zh" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://bananagallery.art/categories?lang=en" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://bananagallery.art/categories" />
+    <lastmod>2026-12-09</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>https://bananagallery.art/category/portraits-selfies</loc>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://bananagallery.art/category/portraits-selfies?lang=zh" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://bananagallery.art/category/portraits-selfies?lang=en" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://bananagallery.art/category/portraits-selfies" />
+    <lastmod>2026-12-09</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.85</priority>
+  </url>
+  <url>
+    <loc>https://bananagallery.art/category/product-ecommerce</loc>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://bananagallery.art/category/product-ecommerce?lang=zh" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://bananagallery.art/category/product-ecommerce?lang=en" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://bananagallery.art/category/product-ecommerce" />
+    <lastmod>2026-12-09</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.85</priority>
+  </url>
+  <url>
+    <loc>https://bananagallery.art/category/posters-layout</loc>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://bananagallery.art/category/posters-layout?lang=zh" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://bananagallery.art/category/posters-layout?lang=en" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://bananagallery.art/category/posters-layout" />
+    <lastmod>2026-12-09</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.85</priority>
+  </url>
+  <url>
+    <loc>https://bananagallery.art/category/illustration-art</loc>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://bananagallery.art/category/illustration-art?lang=zh" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://bananagallery.art/category/illustration-art?lang=en" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://bananagallery.art/category/illustration-art" />
+    <lastmod>2026-12-09</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.85</priority>
+  </url>
+  <url>
+    <loc>https://bananagallery.art/category/photography</loc>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://bananagallery.art/category/photography?lang=zh" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://bananagallery.art/category/photography?lang=en" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://bananagallery.art/category/photography" />
+    <lastmod>2026-12-09</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.85</priority>
+  </url>
+  <url>
+    <loc>https://bananagallery.art/category/characters-ip</loc>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://bananagallery.art/category/characters-ip?lang=zh" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://bananagallery.art/category/characters-ip?lang=en" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://bananagallery.art/category/characters-ip" />
+    <lastmod>2026-12-09</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.85</priority>
+  </url>
+  <url>
+    <loc>https://bananagallery.art/category/3d-rendering</loc>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://bananagallery.art/category/3d-rendering?lang=zh" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://bananagallery.art/category/3d-rendering?lang=en" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://bananagallery.art/category/3d-rendering" />
+    <lastmod>2026-12-09</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.85</priority>
+  </url>
+  <url>
+    <loc>https://bananagallery.art/category/typography</loc>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://bananagallery.art/category/typography?lang=zh" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://bananagallery.art/category/typography?lang=en" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://bananagallery.art/category/typography" />
+    <lastmod>2026-12-09</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.85</priority>
+  </url>
+  <url>
+    <loc>https://bananagallery.art/category/stickers-assets</loc>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://bananagallery.art/category/stickers-assets?lang=zh" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://bananagallery.art/category/stickers-assets?lang=en" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://bananagallery.art/category/stickers-assets" />
+    <lastmod>2026-12-09</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.85</priority>
+  </url>
+  <url>
+    <loc>https://bananagallery.art/category/scenes-environments</loc>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://bananagallery.art/category/scenes-environments?lang=zh" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://bananagallery.art/category/scenes-environments?lang=en" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://bananagallery.art/category/scenes-environments" />
+    <lastmod>2026-12-09</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.85</priority>
+  </url>
+  <url>
+    <loc>https://bananagallery.art/category/memes-fun</loc>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://bananagallery.art/category/memes-fun?lang=zh" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://bananagallery.art/category/memes-fun?lang=en" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://bananagallery.art/category/memes-fun" />
+    <lastmod>2026-12-09</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.85</priority>
+  </url>
+  <url>
+    <loc>https://bananagallery.art/category/scifi-fantasy</loc>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://bananagallery.art/category/scifi-fantasy?lang=zh" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://bananagallery.art/category/scifi-fantasy?lang=en" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://bananagallery.art/category/scifi-fantasy" />
+    <lastmod>2026-12-09</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.85</priority>
+  </url>
+  <url>
+    <loc>https://bananagallery.art/about</loc>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://bananagallery.art/about?lang=zh" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://bananagallery.art/about?lang=en" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://bananagallery.art/about" />
+    <lastmod>2026-12-09</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.6</priority>
+  </url>
+</urlset>

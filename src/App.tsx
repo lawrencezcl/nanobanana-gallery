@@ -190,7 +190,7 @@ export default function App() {
     };
   }, []);
 
-  // Sync clean SEO pathname (with backward-compatible hash fallback) and ?q= SearchAction query
+  // Sync clean SEO pathname (/prompt/:id, /category/:slug, /categories, /about, /admin), ?q=, and ?lang=
   useEffect(() => {
     const syncFromLocation = () => {
       const hashPath = window.location.hash.replace(/^#/, '');
@@ -199,25 +199,39 @@ export default function App() {
       if (path.startsWith('/admin')) {
         setRoute('admin');
         setSelectedCategorySlug(null);
+        setActiveCaseId(null);
+      } else if (path.startsWith('/prompt/')) {
+        const rawId = decodeURIComponent(path.slice('/prompt/'.length).split(/[/?#]/)[0] || '');
+        setRoute('explore');
+        setSelectedCategorySlug(null);
+        setActiveCaseId(rawId || null);
       } else if (path.startsWith('/about')) {
         setRoute('about');
         setSelectedCategorySlug(null);
+        setActiveCaseId(null);
       } else if (path.startsWith('/category/')) {
         const slug = path.replace('/category/', '').split(/[/?#]/)[0];
         setRoute('categories');
         setSelectedCategorySlug(slug || null);
+        setActiveCaseId(null);
       } else if (path.startsWith('/categories')) {
         setRoute('categories');
         setSelectedCategorySlug(null);
+        setActiveCaseId(null);
       } else {
         setRoute('explore');
         setSelectedCategorySlug(null);
+        setActiveCaseId(null);
       }
 
       const params = new URLSearchParams(window.location.search);
       const q = params.get('q');
       if (q && q.trim().length > 0) {
         setFilters((prev) => (prev.query === q ? prev : { ...prev, query: q }));
+      }
+      const langParam = params.get('lang');
+      if (langParam === 'en' || langParam === 'zh') {
+        setLang(langParam);
       }
     };
 
@@ -396,14 +410,18 @@ export default function App() {
     [selectedCategorySlug],
   );
 
-  // Dynamically update document title, meta description, canonical URL, OG/Twitter cards & JSON-LD
+  // Dynamically update document title, meta description, canonical URL, hreflang, OG/Twitter cards & JSON-LD
   useEffect(() => {
+    const seoCategory =
+      route !== 'admin' && activeCase
+        ? CATEGORIES.find((c) => c.id === activeCase.categoryId) || activeCategory
+        : activeCategory;
     applySeoToDocument({
       origin: window.location.origin,
       route,
       lang,
       totalPublished: totalPublishedDisplay,
-      category: activeCategory,
+      category: seoCategory,
       activeCase: route === 'admin' ? null : activeCase,
     });
   }, [route, lang, totalPublishedDisplay, activeCategory, activeCase]);
@@ -416,6 +434,7 @@ export default function App() {
 
   const handleNavigate = (nextRoute: AppRoute) => {
     setRoute(nextRoute);
+    setActiveCaseId(null);
     if (nextRoute !== 'categories') {
       setSelectedCategorySlug(null);
     }
@@ -425,6 +444,7 @@ export default function App() {
 
   const handleSelectCategorySlug = (slug: string | null) => {
     setSelectedCategorySlug(slug);
+    setActiveCaseId(null);
     setVisibleLimit(PAGE_STEP);
     pushCleanUrl(buildRoutePath('categories', slug));
     window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -432,6 +452,7 @@ export default function App() {
 
   const handleSelectCase = (item: PromptCase) => {
     setActiveCaseId(item.id);
+    pushCleanUrl(buildRoutePath(route, selectedCategorySlug, item.id));
     setOverrides((prev) => ({
       ...prev,
       viewsDelta: {
@@ -439,6 +460,11 @@ export default function App() {
         [item.id]: (prev.viewsDelta[item.id] || 0) + 1,
       },
     }));
+  };
+
+  const handleCloseCase = () => {
+    setActiveCaseId(null);
+    pushCleanUrl(buildRoutePath(route, selectedCategorySlug));
   };
 
   const handleCopyPrompt = (item: PromptCase) => {
@@ -920,6 +946,64 @@ export default function App() {
                 ))}
               </div>
             </section>
+
+            {/* Editorial FAQ Section matching FAQPage Schema.org structured data */}
+            <section
+              aria-label={lang === 'zh' ? '常见问题与使用说明' : 'Frequently Asked Questions'}
+              className="mt-8 p-6 sm:p-8 bg-white border border-zinc-200 rounded-2xl space-y-4"
+            >
+              <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
+                <h2 className="font-display text-lg sm:text-xl font-bold text-zinc-950">
+                  {lang === 'zh' ? '关于 BananaGallery.art 的常见问题' : 'Frequently Asked Questions'}
+                </h2>
+                <span className="text-xs font-mono text-zinc-400">FAQ · NANO BANANA PROMPT ARCHIVE</span>
+              </div>
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                {[
+                  {
+                    q:
+                      lang === 'zh'
+                        ? 'BananaGallery.art 是什么网站？提供哪些 Nano Banana 提示词？'
+                        : 'What is BananaGallery.art and which models are covered?',
+                    a:
+                      lang === 'zh'
+                        ? 'BananaGallery.art 是面向全球创作者的免费中英双语 AI 视觉提示词灵感库，目前已去重收录 15,200+ 条 Nano Banana 3、Nano Banana Pro 与 Nano Banana 2.1 高清实测图例与原始 Prompt，覆盖人像、电商产品、海报版式、3D 渲染、字体设计等 12 大创作分类。'
+                        : 'BananaGallery.art is a free bilingual (Chinese & English) AI prompt gallery indexing over 15,200 curated Nano Banana 3, Pro, and 2.1 text-to-image examples across 12 creative categories.',
+                  },
+                  {
+                    q:
+                      lang === 'zh'
+                        ? '如何高效检索、拆解并复用这里的提示词？'
+                        : 'How can I search, dissect, and reuse prompts?',
+                    a:
+                      lang === 'zh'
+                        ? '支持中英文全文搜索（按 / 快捷聚焦）、按模型代际/画幅比例/分辨率筛选，以及本地收藏夹。点击任意作品卡片即可打开高清灯箱，查看主体、场景、风格、镜头、光照与文字的结构拆解，并一键复制完整 Prompt。'
+                        : 'Use bilingual full-text search (press / to focus), filter by model generation, aspect ratio, or resolution, and open any artwork to inspect its color-coded Prompt Anatomy breakdown or copy with one click.',
+                  },
+                  {
+                    q:
+                      lang === 'zh'
+                        ? '图库内容多久更新一次？如何保障数据质量与版权合规？'
+                        : 'How often is the library synced and how is provenance handled?',
+                    a:
+                      lang === 'zh'
+                        ? '开源自动化流水线每 4 小时同步 5 大开源提示词仓库，经过 pHash 与 64-bit SimHash 双层去重及双语安全过滤后入库；每条作品均保留原始作者署名、出处链接与 C2PA 内容凭证标识，并提供 24 小时版权下架通道。'
+                        : 'Our open-source pipeline syncs 5 GitHub repositories every 4 hours with pHash + 64-bit SimHash deduplication, bilingual SFW screening, author attribution, C2PA markers, and a 24-hour takedown channel.',
+                  },
+                ].map((faq) => (
+                  <details
+                    key={faq.q}
+                    open
+                    className="p-4 bg-zinc-50 border border-zinc-200/80 rounded-xl group"
+                  >
+                    <summary className="text-xs sm:text-sm font-semibold text-zinc-950 cursor-pointer list-none flex items-start justify-between gap-2">
+                      <span>{faq.q}</span>
+                    </summary>
+                    <p className="mt-2.5 text-xs text-zinc-600 leading-relaxed">{faq.a}</p>
+                  </details>
+                ))}
+              </div>
+            </section>
           </div>
         )}
 
@@ -958,32 +1042,104 @@ export default function App() {
         )}
       </main>
 
-      {/* Quiet Editorial Footer (Public links only) */}
+      {/* Semantic Editorial Footer with Crawlable 12-Category Internal Links & Feeds (Public Only) */}
       <footer className="border-t border-zinc-200 bg-white mt-16">
-        <div className="max-w-[1760px] mx-auto px-4 sm:px-6 lg:px-10 py-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 text-xs text-zinc-500">
-          <p>{t.footer.disclaimer}</p>
-          <div className="flex items-center gap-4">
-            <a
-              href="/categories"
-              onClick={(e) => {
-                e.preventDefault();
-                handleNavigate('categories');
-              }}
-              className="hover:text-zinc-950 underline underline-offset-4 cursor-pointer"
+        <div className="max-w-[1760px] mx-auto px-4 sm:px-6 lg:px-10 py-10 space-y-8">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
+            <div className="lg:col-span-4 space-y-2.5">
+              <p className="font-display text-base font-bold text-zinc-950">BananaGallery.art</p>
+              <p className="text-xs text-zinc-500 leading-relaxed max-w-sm">
+                {lang === 'zh'
+                  ? '面向设计师、摄影师与 AI 创作者的 15,200+ 条 Nano Banana 3 / Pro / 2.1 中英双语提示词视觉档案库。'
+                  : 'Curated bilingual archive of 15,200+ Nano Banana 3, Pro & 2.1 text-to-image prompts for designers, photographers, and AI creators.'}
+              </p>
+              <div className="flex flex-wrap items-center gap-3 pt-1 text-xs text-zinc-500">
+                <a
+                  href="/rss.xml"
+                  className="hover:text-zinc-950 underline underline-offset-4"
+                >
+                  RSS Feed
+                </a>
+                <a
+                  href="/sitemap.xml"
+                  className="hover:text-zinc-950 underline underline-offset-4"
+                >
+                  Sitemap
+                </a>
+                <a
+                  href="/llms.txt"
+                  className="hover:text-zinc-950 underline underline-offset-4"
+                >
+                  llms.txt
+                </a>
+                <a
+                  href="/about"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    handleNavigate('about');
+                  }}
+                  className="hover:text-zinc-950 underline underline-offset-4 cursor-pointer"
+                >
+                  {t.nav.about}
+                </a>
+              </div>
+            </div>
+
+            <nav
+              aria-label={lang === 'zh' ? '12 大分类导航' : '12 Prompt Categories'}
+              className="lg:col-span-8"
             >
-              {t.nav.categories}
-            </a>
-            <a
-              href="/about"
-              onClick={(e) => {
-                e.preventDefault();
-                handleNavigate('about');
-              }}
-              className="hover:text-zinc-950 underline underline-offset-4 cursor-pointer"
-            >
-              {t.nav.about}
-            </a>
-            <span>BananaGallery.art</span>
+              <p className="text-[11px] font-mono uppercase tracking-wider text-zinc-400 mb-3">
+                {lang === 'zh' ? '12 大提示词专题目录' : '12 CURATED PROMPT CATEGORIES'}
+              </p>
+              <ul className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-x-4 gap-y-2 text-xs">
+                {CATEGORIES.map((cat) => (
+                  <li key={cat.slug}>
+                    <a
+                      href={`/category/${cat.slug}`}
+                      onClick={(e) => {
+                        e.preventDefault();
+                        setRoute('categories');
+                        handleSelectCategorySlug(cat.slug);
+                      }}
+                      className="text-zinc-600 hover:text-zinc-950 transition-colors inline-flex items-center gap-1.5"
+                    >
+                      <span>{lang === 'zh' ? cat.nameZh : cat.nameEn}</span>
+                      <span className="font-mono text-[10px] text-zinc-400 tabular-nums">
+                        {(categoryCounts[cat.slug] || 0).toLocaleString()}
+                      </span>
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </nav>
+          </div>
+
+          <div className="pt-5 border-t border-zinc-100 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2 text-xs text-zinc-400">
+            <p>{t.footer.disclaimer}</p>
+            <div className="flex items-center gap-4">
+              <a
+                href="/?lang=zh"
+                onClick={(e) => {
+                  e.preventDefault();
+                  setLang('zh');
+                }}
+                className="hover:text-zinc-800 cursor-pointer"
+              >
+                中文版
+              </a>
+              <a
+                href="/?lang=en"
+                onClick={(e) => {
+                  e.preventDefault();
+                  setLang('en');
+                }}
+                className="hover:text-zinc-800 cursor-pointer"
+              >
+                English
+              </a>
+              <span>© {new Date().getFullYear()} BananaGallery.art</span>
+            </div>
           </div>
         </div>
       </footer>
@@ -998,7 +1154,7 @@ export default function App() {
         copiedId={copiedId}
         isSaved={activeCase ? savedIds.has(activeCase.id) : false}
         onToggleSave={handleToggleSave}
-        onClose={() => setActiveCaseId(null)}
+        onClose={handleCloseCase}
         onCopyPrompt={handleCopyPrompt}
         onSelectCase={handleSelectCase}
         onSelectTag={handleSelectTagFromModal}

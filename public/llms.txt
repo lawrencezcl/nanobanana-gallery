@@ -1,11 +1,28 @@
 # BananaGallery.art (NanoBanana Gallery)
 
-> Bilingual (Chinese & English) AI image prompt inspiration gallery indexing 15,200+ reusable Nano Banana 3, Nano Banana Pro, and Nano Banana 2.1 text-to-image examples across 12 curated categories.
+> Bilingual (Chinese & English) AI image prompt inspiration archive indexing 15,224+ reusable Nano Banana 3, Nano Banana Pro, and Nano Banana 2.1 text-to-image examples across 12 curated categories.
 
-## Key Sections
-- [Explore Gallery](https://bananagallery.art/): Full-text bilingual search, model/aspect/resolution filters, and masonry waterfall.
-- [12 Prompt Categories](https://bananagallery.art/categories): Structured index covering Portraits & Selfies, Product & E-Commerce, Posters & Layout, Illustration & Art, Photography, Characters & IP, 3D & Rendering, Typography Design, Stickers & Assets, Scenes & Environments, Memes & Fun, and Sci-Fi & Fantasy.
-- [About & Compliance](https://bananagallery.art/about): Open-source attribution, C2PA provenance transparency, and rights takedown process.
+## Core Navigation
+- [Explore Gallery](https://bananagallery.art/): Full-text bilingual search, curated collections, model/aspect/resolution filters, and widescreen masonry showcase.
+- [12 Prompt Categories](https://bananagallery.art/categories): Complete taxonomy directory covering all creative disciplines.
+- [About, Provenance & Compliance](https://bananagallery.art/about): Open-source attribution across 5 repositories, C2PA provenance transparency, and 24-hour takedown workflow.
 
-## Machine-Readable Catalog
-- [Catalog Manifest (JSON)](https://bananagallery.art/data/catalog-manifest.json): Total counts, 12-category distribution, source attribution, and sharded JSON index.
+## 12 Curated Categories
+- [Portraits & Selfies / 人像与自拍](https://bananagallery.art/category/portraits-selfies): 5,130 prompts — Editorial portraits, cinematic film lighting, street photography, and expressive selfies.
+- [Product & E-Commerce / 产品与电商](https://bananagallery.art/category/product-ecommerce): 2,418 prompts — Commercial studio lighting, cosmetics, packaging mockups, and conversion-ready hero shots.
+- [Posters & Layout / 海报与版式](https://bananagallery.art/category/posters-layout): 1,180 prompts — Swiss grids, magazine covers, exhibition posters, and native text-in-image graphic layouts.
+- [Illustration & Art / 插画与艺术](https://bananagallery.art/category/illustration-art): 907 prompts — Gouache storybooks, editorial vector art, watercolor, and expressive painterly worlds.
+- [Photography / 摄影风格](https://bananagallery.art/category/photography): 545 prompts — Analog 35mm film, medium format, architectural dusk, macro, and documentary photography.
+- [Characters & IP / 角色与 IP](https://bananagallery.art/category/characters-ip): 521 prompts — Original character sheets, blind-box mascots, game turnarounds, and stylized avatars.
+- [3D & Rendering / 3D 与渲染](https://bananagallery.art/category/3d-rendering): 1,094 prompts — Isometric architectural worlds, Octane/Blender PBR materials, clay dioramas, and glass renders.
+- [Typography Design / 文字设计](https://bananagallery.art/category/typography): 930 prompts — Bilingual Chinese & English lettering, 3D sculpted type, editorial specimens, and logo marks.
+- [Stickers & Assets / 贴纸与素材](https://bananagallery.art/category/stickers-assets): 301 prompts — Die-cut sticker packs, UI icon sets, transparent assets, and reusable brand elements.
+- [Scenes & Environments / 场景与环境](https://bananagallery.art/category/scenes-environments): 358 prompts — Atmospheric architecture, serene interiors, natural landscapes, and world-building plates.
+- [Memes & Fun / 梗图与趣味](https://bananagallery.art/category/memes-fun): 715 prompts — Playful visual gags, comic strips, surreal juxtapositions, and viral social creatives.
+- [Sci-Fi & Fantasy / 科幻与奇幻](https://bananagallery.art/category/scifi-fantasy): 1,125 prompts — Cyberpunk megacities, orbital habitats, mecha concepts, and mythical realms.
+
+## Feeds, Sitemaps & Machine-Readable Data
+- [XML Sitemap Index](https://bananagallery.art/sitemap.xml): Indexes core landing pages plus 2,000 top verified prompt detail pages with Google Image Sitemap metadata.
+- [RSS 2.0 Feed](https://bananagallery.art/rss.xml): Latest 60 curated Nano Banana prompts.
+- [Catalog Manifest (JSON)](https://bananagallery.art/data/catalog-manifest.json): Live totals, 12-category distribution, and 16 sharded JSON bundles.
+- [Extended AI Context](https://bananagallery.art/llms-full.txt): Detailed taxonomy, sample prompts, and citation guidelines.

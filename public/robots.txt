@@ -4,4 +4,41 @@ Disallow: /admin
 Disallow: /admin/
 Disallow: /api/admin/
 
+# Explicit welcome for major search & AI discovery crawlers (public pages only)
+User-agent: Googlebot
+Allow: /
+Disallow: /admin
+Disallow: /api/admin/
+
+User-agent: Googlebot-Image
+Allow: /
+Disallow: /admin
+
+User-agent: Bingbot
+Allow: /
+Disallow: /admin
+Disallow: /api/admin/
+
+User-agent: Baiduspider
+Allow: /
+Disallow: /admin
+Disallow: /api/admin/
+
+User-agent: OAI-SearchBot
+Allow: /
+Disallow: /admin
+
+User-agent: PerplexityBot
+Allow: /
+Disallow: /admin
+
+User-agent: ClaudeBot
+Allow: /
+Disallow: /admin
+
 Sitemap: https://bananagallery.art/sitemap.xml
+Sitemap: https://bananagallery.art/sitemap-core.xml
+Sitemap: https://bananagallery.art/sitemap-prompts-1.xml
+Sitemap: https://bananagallery.art/sitemap-prompts-2.xml
+Sitemap: https://bananagallery.art/sitemap-prompts-3.xml
+Sitemap: https://bananagallery.art/sitemap-prompts-4.xml

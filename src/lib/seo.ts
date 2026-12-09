@@ -13,6 +13,9 @@ export interface SeoMetadata {
   ogType: 'website' | 'article';
   locale: string;
   alternateLocale: string;
+  hreflangZh: string;
+  hreflangEn: string;
+  hreflangDefault: string;
 }
 
 export interface SeoContext {
@@ -24,8 +27,13 @@ export interface SeoContext {
   activeCase: PromptCase | null;
 }
 
-export function buildRoutePath(route: AppRoute, categorySlug: string | null): string {
+export function buildRoutePath(
+  route: AppRoute,
+  categorySlug: string | null,
+  promptId?: string | null,
+): string {
   if (route === 'admin') return '/admin';
+  if (promptId) return `/prompt/${encodeURIComponent(promptId)}`;
   if (route === 'about') return '/about';
   if (route === 'categories') {
     return categorySlug ? `/category/${categorySlug}` : '/categories';
@@ -33,13 +41,36 @@ export function buildRoutePath(route: AppRoute, categorySlug: string | null): st
   return '/';
 }
 
+function normalizeOrigin(origin: string): string {
+  if (!origin) return DEFAULT_SITE_URL;
+  return origin.replace(/\/+$/, '');
+}
+
+function buildHreflangs(canonicalUrl: string): {
+  hreflangZh: string;
+  hreflangEn: string;
+  hreflangDefault: string;
+} {
+  const sep = canonicalUrl.includes('?') ? '&' : '?';
+  return {
+    hreflangZh: `${canonicalUrl}${sep}lang=zh`,
+    hreflangEn: `${canonicalUrl}${sep}lang=en`,
+    hreflangDefault: canonicalUrl,
+  };
+}
+
 export function buildSeoMetadata(ctx: SeoContext): SeoMetadata {
-  const origin = ctx.origin || DEFAULT_SITE_URL;
-  const path = buildRoutePath(ctx.route, ctx.category?.slug ?? null);
+  const origin = normalizeOrigin(ctx.origin);
+  const path = buildRoutePath(
+    ctx.route,
+    ctx.category?.slug ?? null,
+    ctx.route === 'admin' ? null : ctx.activeCase?.id ?? null,
+  );
   const canonicalUrl = `${origin}${path}`;
   const defaultOgImage = `${origin}/og-cover.jpg`;
   const countLabel = ctx.totalPublished.toLocaleString();
   const isZh = ctx.lang === 'zh';
+  const hreflangs = buildHreflangs(canonicalUrl);
 
   if (ctx.route === 'admin') {
     return {
@@ -53,13 +84,14 @@ export function buildSeoMetadata(ctx: SeoContext): SeoMetadata {
       ogType: 'website',
       locale: isZh ? 'zh_CN' : 'en_US',
       alternateLocale: isZh ? 'en_US' : 'zh_CN',
+      ...hreflangs,
     };
   }
 
   if (ctx.activeCase) {
-    const caseTitle = isZh ? ctx.activeCase.titleZh : ctx.activeCase.titleEn;
+    const caseTitle = (isZh ? ctx.activeCase.titleZh : ctx.activeCase.titleEn).trim();
     const rawDesc = ctx.activeCase.promptZhSummary || ctx.activeCase.promptText;
-    const cleanDesc = rawDesc.replace(/\s+/g, ' ').trim().slice(0, 150);
+    const cleanDesc = rawDesc.replace(/\s+/g, ' ').trim().slice(0, 152);
     const ogImage =
       ctx.activeCase.imageUrl && ctx.activeCase.imageUrl.startsWith('http')
         ? ctx.activeCase.imageUrl
@@ -68,14 +100,20 @@ export function buildSeoMetadata(ctx: SeoContext): SeoMetadata {
           : defaultOgImage;
 
     return {
-      title: `${caseTitle} — ${SITE_NAME}`,
-      description: cleanDesc,
+      title: `${caseTitle} | ${SITE_NAME}`,
+      description:
+        cleanDesc.length >= 60
+          ? cleanDesc
+          : isZh
+            ? `${caseTitle} — Nano Banana 原始提示词、构图参数与一键复制模板，收录于 ${SITE_NAME}。`
+            : `${caseTitle} — Reusable Nano Banana AI image prompt, model parameters, and anatomy breakdown on ${SITE_NAME}.`,
       canonicalUrl,
-      robots: 'index, follow, max-image-preview:large',
+      robots: 'index, follow, max-image-preview:large, max-snippet:-1',
       ogImage,
       ogType: 'article',
       locale: isZh ? 'zh_CN' : 'en_US',
       alternateLocale: isZh ? 'en_US' : 'zh_CN',
+      ...hreflangs,
     };
   }
 
@@ -84,91 +122,134 @@ export function buildSeoMetadata(ctx: SeoContext): SeoMetadata {
     const catDesc = isZh ? ctx.category.descZh : ctx.category.descEn;
     return {
       title: isZh
-        ? `${catName} Nano Banana 提示词与图例 — ${SITE_NAME}`
-        : `${catName} Nano Banana Prompts & Gallery — ${SITE_NAME}`,
+        ? `${catName} Nano Banana 提示词库 — ${SITE_NAME}`
+        : `${catName} Nano Banana Prompts — ${SITE_NAME}`,
       description: isZh
-        ? `浏览精选${catName} Nano Banana 3 / Pro 文生图案例与原始提示词：${catDesc}支持一键复制与结构拆解。`
-        : `Explore curated ${catName} prompts for Nano Banana 3 & Pro: ${catDesc} One-click prompt copy and anatomy breakdown.`,
+        ? `浏览精选${catName} Nano Banana 3 / Pro 文生图案例与原始提示词：${catDesc}支持中英文筛选、结构拆解与一键复制。`
+        : `Explore curated ${catName} prompts for Nano Banana 3 & Pro: ${catDesc} Bilingual search, prompt anatomy breakdown, and one-click copy.`,
       canonicalUrl,
-      robots: 'index, follow, max-image-preview:large',
+      robots: 'index, follow, max-image-preview:large, max-snippet:-1',
       ogImage: defaultOgImage,
       ogType: 'website',
       locale: isZh ? 'zh_CN' : 'en_US',
       alternateLocale: isZh ? 'en_US' : 'zh_CN',
+      ...hreflangs,
     };
   }
 
   if (ctx.route === 'categories') {
     return {
       title: isZh
-        ? `12 大类提示词目录 — ${SITE_NAME}`
-        : `12 Prompt Categories Directory — ${SITE_NAME}`,
+        ? `12 大类 Nano Banana 提示词目录 — ${SITE_NAME}`
+        : `12 Nano Banana Prompt Categories — ${SITE_NAME}`,
       description: isZh
-        ? `按人像自拍、产品电商、海报版式、3D 渲染、文字设计等 12 大类浏览 ${countLabel} 条 Nano Banana 提示词灵感。`
-        : `Browse ${countLabel} Nano Banana prompts across 12 curated categories including portraits, product photography, posters, 3D renders, and typography.`,
+        ? `按人像自拍、产品电商、海报版式、3D 渲染、文字设计等 12 大创作分类浏览 ${countLabel}+ 条 Nano Banana 提示词与实测图例。`
+        : `Browse ${countLabel}+ curated Nano Banana prompts across 12 disciplines including portraits, e-commerce, posters, 3D renders, and typography.`,
       canonicalUrl,
-      robots: 'index, follow, max-image-preview:large',
+      robots: 'index, follow, max-image-preview:large, max-snippet:-1',
       ogImage: defaultOgImage,
       ogType: 'website',
       locale: isZh ? 'zh_CN' : 'en_US',
       alternateLocale: isZh ? 'en_US' : 'zh_CN',
+      ...hreflangs,
     };
   }
 
   if (ctx.route === 'about') {
     return {
       title: isZh
-        ? `关于与版权合规 — ${SITE_NAME}`
+        ? `关于、数据溯源与版权合规 — ${SITE_NAME}`
         : `About, Provenance & Takedown — ${SITE_NAME}`,
       description: isZh
-        ? '了解 NanoBanana Gallery 的开源提示词采集规范、C2PA 溯源元数据标注与 24 小时版权下架响应通道。'
-        : 'Learn about NanoBanana Gallery open-source prompt curation, C2PA provenance metadata, and 24-hour rights takedown policy.',
+        ? '了解 BananaGallery.art 的 5 大开源提示词信源、pHash/SimHash 双层去重标准、C2PA 凭证标注与 24 小时版权下架通道。'
+        : 'Learn about BananaGallery.art open-source curation across 5 repositories, dual-layer deduplication, C2PA provenance, and 24-hour takedown policy.',
       canonicalUrl,
       robots: 'index, follow, max-image-preview:large',
       ogImage: defaultOgImage,
       ogType: 'website',
       locale: isZh ? 'zh_CN' : 'en_US',
       alternateLocale: isZh ? 'en_US' : 'zh_CN',
+      ...hreflangs,
     };
   }
 
   return {
     title: isZh
-      ? `${SITE_NAME} — ${countLabel} 条 Nano Banana 图文提示词灵感库`
+      ? `${SITE_NAME} — ${countLabel} 条 Nano Banana 提示词灵感库`
       : `${SITE_NAME} — ${countLabel} Nano Banana Image Prompts`,
     description: isZh
-      ? `探索 ${countLabel} 条 Nano Banana 3 / Pro / 2.1 高清文生图案例与原始提示词，覆盖 12 大类创作场景，支持中英文全文检索、提示词结构解析与一键复制。`
-      : `Discover ${countLabel} reusable Nano Banana 3, Pro & 2.1 AI image prompts across 12 curated categories with full-text search, anatomy breakdown, and one-click copy.`,
+      ? `探索 ${countLabel} 条 Nano Banana 3 / Pro / 2.1 高清文生图案例与原始提示词，覆盖 12 大创作分类，支持中英文全文检索、语法拆解与一键复制。`
+      : `Explore ${countLabel} curated Nano Banana 3, Pro & 2.1 AI image prompts across 12 categories with bilingual search, anatomy breakdown, and one-click copy.`,
     canonicalUrl,
-    robots: 'index, follow, max-image-preview:large, max-snippet:-1',
+    robots: 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1',
     ogImage: defaultOgImage,
     ogType: 'website',
     locale: isZh ? 'zh_CN' : 'en_US',
     alternateLocale: isZh ? 'en_US' : 'zh_CN',
+    ...hreflangs,
   };
 }
 
 export function buildRouteJsonLd(ctx: SeoContext): Record<string, unknown> | null {
-  const origin = ctx.origin || DEFAULT_SITE_URL;
+  const origin = normalizeOrigin(ctx.origin);
   const isZh = ctx.lang === 'zh';
 
   if (ctx.route === 'admin') return null;
 
   if (ctx.activeCase) {
+    const promptUrl = `${origin}/prompt/${encodeURIComponent(ctx.activeCase.id)}`;
+    const title = isZh ? ctx.activeCase.titleZh : ctx.activeCase.titleEn;
+    const breadcrumbItems: Array<Record<string, unknown>> = [
+      {
+        '@type': 'ListItem',
+        position: 1,
+        name: SITE_NAME,
+        item: `${origin}/`,
+      },
+    ];
+    if (ctx.category) {
+      breadcrumbItems.push({
+        '@type': 'ListItem',
+        position: 2,
+        name: isZh ? ctx.category.nameZh : ctx.category.nameEn,
+        item: `${origin}/category/${ctx.category.slug}`,
+      });
+    }
+    breadcrumbItems.push({
+      '@type': 'ListItem',
+      position: breadcrumbItems.length + 1,
+      name: title,
+      item: promptUrl,
+    });
+
     return {
       '@context': 'https://schema.org',
-      '@type': 'ImageObject',
-      name: isZh ? ctx.activeCase.titleZh : ctx.activeCase.titleEn,
-      description: ctx.activeCase.promptText,
-      contentUrl: ctx.activeCase.imageUrl || `${origin}/og-cover.jpg`,
-      width: ctx.activeCase.width,
-      height: ctx.activeCase.height,
-      creator: {
-        '@type': 'Person',
-        name: ctx.activeCase.source.author,
-      },
-      datePublished: ctx.activeCase.publishedAt,
-      keywords: ctx.activeCase.styleTags.join(', '),
+      '@graph': [
+        {
+          '@type': 'ImageObject',
+          '@id': `${promptUrl}#image`,
+          name: title,
+          headline: title,
+          description: ctx.activeCase.promptText,
+          contentUrl: ctx.activeCase.imageUrl || `${origin}/og-cover.jpg`,
+          url: promptUrl,
+          width: ctx.activeCase.width,
+          height: ctx.activeCase.height,
+          encodingFormat: 'image/jpeg',
+          inLanguage: isZh ? 'zh-CN' : 'en',
+          creator: {
+            '@type': 'Person',
+            name: ctx.activeCase.source.author || 'Community Creator',
+          },
+          datePublished: ctx.activeCase.publishedAt,
+          keywords: [ctx.activeCase.modelVersion, ...ctx.activeCase.styleTags].join(', '),
+          creditText: `${ctx.activeCase.source.siteName} · ${ctx.activeCase.source.author}`,
+        },
+        {
+          '@type': 'BreadcrumbList',
+          itemListElement: breadcrumbItems,
+        },
+      ],
     };
   }
 
@@ -183,6 +264,7 @@ export function buildRouteJsonLd(ctx: SeoContext): Record<string, unknown> | nul
           description: isZh ? ctx.category.descZh : ctx.category.descEn,
           url: `${origin}/category/${ctx.category.slug}`,
           inLanguage: isZh ? 'zh-CN' : 'en',
+          isPartOf: { '@id': `${origin}/#website` },
         },
         {
           '@type': 'BreadcrumbList',
@@ -211,7 +293,47 @@ export function buildRouteJsonLd(ctx: SeoContext): Record<string, unknown> | nul
     };
   }
 
-  return null;
+  if (ctx.route === 'about') {
+    return {
+      '@context': 'https://schema.org',
+      '@type': 'AboutPage',
+      name: isZh ? `关于与版权合规 — ${SITE_NAME}` : `About & Compliance — ${SITE_NAME}`,
+      url: `${origin}/about`,
+      inLanguage: isZh ? 'zh-CN' : 'en',
+      isPartOf: { '@id': `${origin}/#website` },
+    };
+  }
+
+  // Homepage Dataset JSON-LD for Google Dataset Search
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'Dataset',
+    name: 'BananaGallery.art Open-Source Nano Banana Prompt Dataset',
+    description: `Curated bilingual dataset of ${ctx.totalPublished.toLocaleString()}+ verified Nano Banana 3, Pro, and 2.1 text-to-image prompts across 12 creative categories with pHash/SimHash deduplication.`,
+    url: `${origin}/`,
+    identifier: `${origin}/data/catalog-manifest.json`,
+    inLanguage: ['zh-CN', 'en'],
+    keywords: [
+      'Nano Banana prompts',
+      'AI image prompts',
+      'Gemini image generation',
+      'text-to-image dataset',
+      '文生图提示词',
+    ],
+    creator: {
+      '@type': 'Organization',
+      name: SITE_NAME,
+      url: `${origin}/`,
+    },
+    distribution: [
+      {
+        '@type': 'DataDownload',
+        encodingFormat: 'application/json',
+        contentUrl: `${origin}/data/catalog-manifest.json`,
+      },
+    ],
+    isAccessibleForFree: true,
+  };
 }
 
 function upsertMeta(attr: 'name' | 'property', key: string, content: string): void {
@@ -224,11 +346,15 @@ function upsertMeta(attr: 'name' | 'property', key: string, content: string): vo
   el.setAttribute('content', content);
 }
 
-function upsertLink(rel: string, href: string): void {
-  let el = document.head.querySelector<HTMLLinkElement>(`link[rel="${rel}"]`);
+function upsertLink(rel: string, href: string, hreflang?: string): void {
+  const selector = hreflang
+    ? `link[rel="${rel}"][hreflang="${hreflang}"]`
+    : `link[rel="${rel}"]:not([hreflang])`;
+  let el = document.head.querySelector<HTMLLinkElement>(selector);
   if (!el) {
     el = document.createElement('link');
     el.setAttribute('rel', rel);
+    if (hreflang) el.setAttribute('hreflang', hreflang);
     document.head.appendChild(el);
   }
   el.setAttribute('href', href);
@@ -238,10 +364,14 @@ export function applySeoToDocument(ctx: SeoContext): void {
   if (typeof document === 'undefined') return;
   const meta = buildSeoMetadata(ctx);
 
+  document.documentElement.lang = ctx.lang === 'zh' ? 'zh-CN' : 'en';
   document.title = meta.title;
   upsertMeta('name', 'description', meta.description);
   upsertMeta('name', 'robots', meta.robots);
   upsertLink('canonical', meta.canonicalUrl);
+  upsertLink('alternate', meta.hreflangZh, 'zh-CN');
+  upsertLink('alternate', meta.hreflangEn, 'en');
+  upsertLink('alternate', meta.hreflangDefault, 'x-default');
 
   upsertMeta('property', 'og:type', meta.ogType);
   upsertMeta('property', 'og:site_name', SITE_NAME);
