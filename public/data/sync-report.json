@@ -1,8 +1,8 @@
 {
-  "id": "run-202612090759",
+  "id": "run-202612091741",
   "trigger": "cold_start",
-  "startedAt": "2026-12-09T07:59:22.096Z",
-  "durationSec": 10,
+  "startedAt": "2026-12-09T17:41:03.684Z",
+  "durationSec": 14,
   "casesNew": 15200,
   "casesVariant": 0,
   "casesDup": 24921,
