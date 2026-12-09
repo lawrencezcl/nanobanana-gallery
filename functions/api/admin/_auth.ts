@@ -15,10 +15,8 @@ interface ClaimedRecord {
   hashHex: string;
 }
 
-// Per-isolate CSPRNG fallback when ADMIN_SESSION_SECRET is unset
-const FALLBACK_SECRET_BYTES = new Uint8Array(32);
-crypto.getRandomValues(FALLBACK_SECRET_BYTES);
-const FALLBACK_SECRET_HEX = Array.from(FALLBACK_SECRET_BYTES, (b) => b.toString(16).padStart(2, '0')).join('');
+// Lazily initialized inside request handlers (Cloudflare Workers disallows CSPRNG in global scope)
+let fallbackSecretHex: string | null = null;
 
 let claimedEdgeAdmin: ClaimedRecord | null = null;
 const revokedEdgeJtis = new Set<string>();
@@ -132,7 +130,15 @@ async function hmacSign(data: string, secret: string): Promise<string> {
 }
 
 function getSigningSecret(env: AdminEnv): string {
-  return (env.ADMIN_SESSION_SECRET && env.ADMIN_SESSION_SECRET.trim()) || FALLBACK_SECRET_HEX;
+  if (env.ADMIN_SESSION_SECRET && env.ADMIN_SESSION_SECRET.trim()) {
+    return env.ADMIN_SESSION_SECRET.trim();
+  }
+  if (!fallbackSecretHex) {
+    const bytes = new Uint8Array(32);
+    crypto.getRandomValues(bytes);
+    fallbackSecretHex = toHex(bytes);
+  }
+  return fallbackSecretHex;
 }
 
 export async function signEdgeToken(
