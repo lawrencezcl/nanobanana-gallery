@@ -1132,7 +1132,7 @@ export function AdminPortalShell({
                       </div>
                       <p className="text-xs text-zinc-800">{tk.reason}</p>
                       <p className="text-[11px] text-zinc-500 font-mono truncate">
-                        {tk.requesterName} ({tk.contactEmail}) · {tk.originalUrl}
+                        {tk.reporterName} ({tk.reporterEmail}) · {tk.sourceUrl}
                       </p>
                     </div>
                     <div className="flex flex-wrap items-center gap-2 shrink-0">

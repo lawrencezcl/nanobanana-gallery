@@ -540,7 +540,7 @@ export default function App() {
       titleZh: payload.titleZh,
       titleEn: payload.titleEn,
       imageUrl: payload.imageUrl || undefined,
-      artworkKey: payload.imageUrl ? undefined : 'nb3-typography',
+      artworkPreset: payload.imageUrl ? undefined : 'typography-specimen',
       width: 1024,
       height: payload.aspectRatio === '3:4' ? 1365 : payload.aspectRatio === '16:9' ? 576 : 1024,
       aspectRatio: payload.aspectRatio,
@@ -553,7 +553,7 @@ export default function App() {
       styleTags: payload.styleTags,
       model: payload.model,
       source: {
-        type: 'community',
+        type: 'prompt_site',
         siteName: 'BananaGallery.art Editorial',
         url: payload.sourceUrl,
         author: payload.author,
