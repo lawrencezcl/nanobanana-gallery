@@ -1,0 +1,6 @@
+{
+  "name": "NanoBanana Gallery",
+  "description": "Nano Banana 图文生图灵感库 — 12大类文生图案例瀑布流、提示词一键复制与结构解析、每4小时自动采集与运维管理台。",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

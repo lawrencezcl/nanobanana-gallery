@@ -1,0 +1,37 @@
+name: 4h Incremental Case Sync & Deploy
+
+on:
+  schedule:
+    # Runs every 4 hours (Spec §4.3)
+    - cron: '0 */4 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  collect-and-report:
+    runs-on: ubuntu-latest
+    timeout-minutes: 55
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Run incremental collector
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: node scripts/collect.mjs
+
+      - name: Commit updated sync report
+        run: |
+          git config user.name "nanobanana-bot"
+          git config user.email "bot@nanobanana.gallery"
+          git add public/data/sync-report.json
+          git diff --staged --quiet || git commit -m "chore(sync): 4h incremental collector report"
+          git push

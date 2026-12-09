@@ -1,0 +1,221 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {
+  hammingDistanceHex,
+  computeSimHash64,
+  evaluateQualityGate,
+  checkDuplicate,
+} from './dedup';
+import { parsePromptAnatomy, summarizeAnatomy } from './promptAnatomy';
+import {
+  filterAndSortCases,
+  findSimilarCases,
+  computeCategoryDistribution,
+} from './searchAndFilter';
+import { CATEGORIES } from '../data/categories';
+import type { PromptCase } from '../types/case';
+
+const mockCase = (overrides: Partial<PromptCase>): PromptCase => ({
+  id: 'case-1',
+  titleZh: '京都猫咖啡馆水粉插画',
+  titleEn: 'Kyoto Cat Cafe Gouache',
+  width: 1024,
+  height: 1024,
+  aspectRatio: '1:1',
+  resolution: '2K',
+  phash: 'a5f0c3918b72e410',
+  promptText:
+    'Editorial gouache illustration of a sunlit Kyoto cat cafe interior, ginger cat napping by matcha latte, warm afternoon lighting',
+  promptLang: 'en',
+  categoryId: 4,
+  styleTags: ['gouache', 'storybook', 'cat-cafe'],
+  model: 'nano-banana-3',
+  source: {
+    type: 'github',
+    siteName: 'Awesome-Nano-Banana-images',
+    url: 'https://github.com/example/case-1',
+    author: 'kuro_art',
+    capturedAt: '2026-12-09T02:00:00Z',
+  },
+  qualityScore: 95,
+  status: 'published',
+  hasC2pa: true,
+  views: 420,
+  copies: 88,
+  publishedAt: '2026-12-09T03:00:00Z',
+  createdAt: '2026-12-09T02:30:00Z',
+  ...overrides,
+});
+
+test('hammingDistanceHex computes exact bit differences across 64-bit hex strings', () => {
+  assert.equal(hammingDistanceHex('0000000000000000', '0000000000000000'), 0);
+  assert.equal(hammingDistanceHex('0000000000000000', '000000000000000f'), 4);
+  assert.equal(hammingDistanceHex('ffffffffffffffff', '0000000000000000'), 64);
+});
+
+test('computeSimHash64 is deterministic and sensitive to prompt similarity', () => {
+  const h1 = computeSimHash64('Swiss exhibition poster with bold geometric typography in red and black');
+  const h2 = computeSimHash64('Swiss exhibition poster with bold geometric typography in red and black');
+  const h3 = computeSimHash64('京都猫咖啡馆里的橘猫趴在抹茶拿铁旁打盹，温暖午后光线');
+  assert.equal(h1, h2);
+  assert.equal(h1.length, 16);
+  assert.ok(hammingDistanceHex(h1, h3) > 8);
+});
+
+test('evaluateQualityGate enforces prompt presence, >=768px resolution, and NSFW blocklist', () => {
+  assert.equal(
+    evaluateQualityGate({
+      promptText: 'Minimalist glass perfume bottle on travertine stone',
+      width: 1024,
+      height: 768,
+      phash: '1234567890abcdef',
+    }).passed,
+    true,
+  );
+
+  const lowRes = evaluateQualityGate({
+    promptText: 'Minimalist glass perfume bottle on travertine stone',
+    width: 512,
+    height: 512,
+    phash: '1234567890abcdef',
+  });
+  assert.equal(lowRes.passed, false);
+  assert.ok(lowRes.reasons.some((r) => r.includes('768px')));
+
+  const noPrompt = evaluateQualityGate({
+    promptText: 'short',
+    width: 1024,
+    height: 1024,
+    phash: '1234567890abcdef',
+  });
+  assert.equal(noPrompt.passed, false);
+
+  const nsfw = evaluateQualityGate({
+    promptText: 'explicit gore scene in dark corridor',
+    width: 1024,
+    height: 1024,
+    phash: '1234567890abcdef',
+  });
+  assert.equal(nsfw.passed, false);
+});
+
+test('checkDuplicate skips exact/near duplicates and marks visual-only matches as variants', () => {
+  const existing = [mockCase({})];
+
+  const exactDup = checkDuplicate(
+    {
+      promptText: existing[0].promptText,
+      width: 1024,
+      height: 1024,
+      phash: existing[0].phash,
+    },
+    existing,
+  );
+  assert.equal(exactDup.action, 'skip');
+
+  const visualVariant = checkDuplicate(
+    {
+      promptText: 'Completely different prompt describing neon cyberpunk rain architecture at midnight',
+      width: 1024,
+      height: 1024,
+      phash: 'a5f0c3918b72e411', // 1 bit away (<= 6)
+    },
+    existing,
+  );
+  assert.equal(visualVariant.action, 'variant');
+  assert.equal(visualVariant.variantOf, 'case-1');
+
+  const fresh = checkDuplicate(
+    {
+      promptText: 'Brutalist concrete pavilion cantilevered over alpine lake at blue hour, 8k architectural render',
+      width: 1920,
+      height: 1080,
+      phash: '0f0f0f0f0f0f0f0f',
+    },
+    existing,
+  );
+  assert.equal(fresh.action, 'accept');
+});
+
+test('parsePromptAnatomy classifies subject, scene, style, camera, lighting, and typography', () => {
+  const segments = parsePromptAnatomy(
+    'Amber glass perfume bottle, resting on a travertine plinth in a sunlit studio, Leica 35mm shallow depth of field, golden hour shadows, minimalist black typography label',
+  );
+  const summary = summarizeAnatomy(segments);
+  assert.ok(summary.subject >= 1);
+  assert.ok(summary.lighting >= 1 || summary.scene >= 1);
+  assert.ok(summary.camera >= 1);
+  assert.ok(summary.typography >= 1);
+});
+
+test('filterAndSortCases filters by bilingual query, category, model, and sorts by popularity', () => {
+  const cases = [
+    mockCase({ id: 'c1', categoryId: 4, model: 'nano-banana-3', views: 100, copies: 10 }),
+    mockCase({
+      id: 'c2',
+      titleZh: '包豪斯瑞士海报',
+      titleEn: 'Bauhaus Swiss Poster',
+      promptText: 'Swiss exhibition poster with crisp typography',
+      categoryId: 3,
+      model: 'nano-banana-pro',
+      styleTags: ['swiss', 'poster'],
+      views: 900,
+      copies: 250,
+    }),
+    mockCase({ id: 'c3', status: 'pending', categoryId: 3 }),
+  ];
+
+  const searchHit = filterAndSortCases(
+    cases,
+    {
+      query: '猫咖啡',
+      categorySlug: null,
+      models: [],
+      aspectRatios: [],
+      resolutions: [],
+      styleTags: [],
+      sort: 'latest',
+    },
+    CATEGORIES,
+  );
+  assert.equal(searchHit.length, 1);
+  assert.equal(searchHit[0].id, 'c1');
+
+  const popular = filterAndSortCases(
+    cases,
+    {
+      query: '',
+      categorySlug: null,
+      models: [],
+      aspectRatios: [],
+      resolutions: [],
+      styleTags: [],
+      sort: 'popular',
+    },
+    CATEGORIES,
+  );
+  assert.equal(popular.length, 2); // pending excluded
+  assert.equal(popular[0].id, 'c2');
+});
+
+test('findSimilarCases ranks same-category and shared-tag cases highest', () => {
+  const target = mockCase({ id: 't1', categoryId: 4, styleTags: ['gouache', 'kyoto'], phash: 'a5f0c3918b72e410' });
+  const close = mockCase({ id: 'c-close', categoryId: 4, styleTags: ['gouache', 'kyoto'], phash: 'a5f0c3918b72e413' });
+  const far = mockCase({ id: 'c-far', categoryId: 12, styleTags: ['cyberpunk'], phash: '0000000000000000', model: 'nano-banana-2.1' });
+
+  const similar = findSimilarCases(target, [target, far, close], 2);
+  assert.equal(similar[0].id, 'c-close');
+});
+
+test('computeCategoryDistribution flags categories above 40% share', () => {
+  const cases = [
+    mockCase({ id: '1', categoryId: 1 }),
+    mockCase({ id: '2', categoryId: 1 }),
+    mockCase({ id: '3', categoryId: 2 }),
+  ];
+  const dist = computeCategoryDistribution(cases, CATEGORIES);
+  const cat1 = dist.find((d) => d.category.id === 1)!;
+  const cat2 = dist.find((d) => d.category.id === 2)!;
+  assert.equal(cat1.overweight, true);
+  assert.equal(cat2.overweight, false);
+});
