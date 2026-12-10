@@ -74,6 +74,7 @@ export function HeroShowcase({
   const [activeArtworkIndex, setActiveArtworkIndex] = useState(0);
   const [isPaused, setIsPaused] = useState(false);
   const [isHovered, setIsHovered] = useState(false);
+  const [parallaxOffset, setParallaxOffset] = useState(0);
 
   const safeSlideIndex =
     slides.length > 0 ? Math.min(activeSlideIndex, slides.length - 1) : 0;
@@ -83,7 +84,31 @@ export function HeroShowcase({
     slideArtworks.length > 0 ? Math.min(activeArtworkIndex, slideArtworks.length - 1) : 0;
   const heroArtwork = slideArtworks[safeArtworkIndex] || slideArtworks[0];
 
-  // Auto-rotate curated themes smoothly every 5.5s (respecting hover, pause, and prefers-reduced-motion)
+  // Scroll World: Subtle clamped parallax depth on hero stage (compositor-only, honors reduced-motion)
+  useEffect(() => {
+    if (
+      typeof window === 'undefined' ||
+      (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches)
+    ) {
+      return;
+    }
+    let rafId = 0;
+    const onScroll = () => {
+      if (rafId) return;
+      rafId = window.requestAnimationFrame(() => {
+        rafId = 0;
+        const clamped = Math.min(20, Math.max(0, window.scrollY * 0.04));
+        setParallaxOffset(clamped);
+      });
+    };
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => {
+      window.removeEventListener('scroll', onScroll);
+      if (rafId) window.cancelAnimationFrame(rafId);
+    };
+  }, []);
+
+  // Auto-rotate curated themes smoothly every 6.5s (respecting hover, pause, and prefers-reduced-motion)
   useEffect(() => {
     if (isPaused || isHovered || slides.length <= 1) return;
     if (
@@ -130,16 +155,10 @@ export function HeroShowcase({
     >
       {/* Widescreen 12-Column Asymmetric Hero Split */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-stretch">
-        {/* Left Column: Editorial Authority + Command Search + Quick Topics */}
+        {/* Left Column: Hallmark Anti-Eyebrow Editorial Authority + Command Search + Quick Topics */}
         <div className="lg:col-span-5 flex flex-col justify-center gap-5 py-1">
-          <div className="space-y-3">
-            <p className="text-xs font-mono tracking-wide text-zinc-500 dark:text-zinc-400">
-              {isZh
-                ? 'Nano Banana 3 · Pro · 2.1 开源视觉提示词库'
-                : 'Nano Banana 3 · Pro · 2.1 Open Prompt Archive'}
-            </p>
-
-            <h1 className="font-display text-[2rem] sm:text-4xl xl:text-[3rem] font-bold tracking-tight text-zinc-950 dark:text-zinc-50 leading-[1.12] text-balance">
+          <div className="space-y-3.5">
+            <h1 className="font-display text-[2.1rem] sm:text-4xl xl:text-[3.05rem] font-bold tracking-tight text-zinc-950 dark:text-zinc-50 leading-[1.1] text-balance">
               {isZh ? (
                 <>
                   <span className="whitespace-nowrap">Nano Banana</span> 专业提示词视觉灵感库
@@ -153,12 +172,12 @@ export function HeroShowcase({
 
             <p className="text-sm sm:text-[15px] text-zinc-600 dark:text-zinc-400 leading-relaxed max-w-xl">
               {isZh
-                ? `汇聚全球 15 大开源仓库与一线创作者的 ${totalPublished.toLocaleString()}+ 条实测高质文生图样本（含 ${nb3Count.toLocaleString()}+ 条 Nano Banana 3 新发布主图与提示词），支持中英全文检索与一键复用。`
+                ? `汇聚全球 15 大开源仓库与一线创作者的 ${totalPublished.toLocaleString()}+ 条实测文生图样本（含 ${nb3Count.toLocaleString()}+ 条 Nano Banana 3 旗舰主图与提示词），支持中英全文检索与一键复用。`
                 : `Search ${totalPublished.toLocaleString()}+ verified open-source AI image prompts across 15 repositories—including ${nb3Count.toLocaleString()}+ Nano Banana 3 flagship prompts—with instant syntax inspection and one-click copy.`}
             </p>
           </div>
 
-          {/* Integrated Command Search Bar */}
+          {/* Integrated Command Search Bar (16px mobile input font prevents iOS zoom) */}
           <div className="space-y-3 pt-1">
             <form
               onSubmit={(e) => {
@@ -182,7 +201,7 @@ export function HeroShowcase({
                       ? '搜索风格、主体或 NB3 能力，如「透明 PNG」「香水广告」「3D 微缩」...'
                       : 'Search style, lens, or NB3 capability (e.g. "isometric", "perfume")...'
                   }
-                  className="w-full h-11 pl-11 pr-12 bg-white dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700 rounded-xl text-sm text-zinc-950 dark:text-zinc-50 placeholder:text-zinc-400 dark:placeholder:text-zinc-500 focus:outline-none focus:border-zinc-950 dark:focus:border-[#F5C400] focus:ring-2 focus:ring-zinc-950/10 dark:focus:ring-[#F5C400]/20 transition-colors"
+                  className="w-full h-11 pl-11 pr-12 bg-[var(--surface-card)] border border-zinc-300 dark:border-zinc-700 rounded-xl text-base sm:text-sm text-zinc-950 dark:text-zinc-50 placeholder:text-zinc-400 dark:placeholder:text-zinc-500 focus:outline-none focus:border-zinc-950 dark:focus:border-[#F5C400] focus:ring-2 focus:ring-zinc-950/10 dark:focus:ring-[#F5C400]/20 transition-colors"
                 />
                 <kbd
                   aria-hidden="true"
@@ -193,7 +212,7 @@ export function HeroShowcase({
               </div>
               <button
                 type="submit"
-                className="h-11 px-5 text-sm font-semibold text-zinc-950 bg-[#F5C400] hover:bg-[#E5B800] rounded-xl transition-colors whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-950 dark:focus-visible:ring-[#F5C400] focus-visible:ring-offset-2 dark:focus-visible:ring-offset-zinc-950"
+                className="btn-tactile h-11 px-5 text-sm font-semibold text-zinc-950 bg-[#F5C400] hover:bg-[#E5B800] rounded-xl whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-950 dark:focus-visible:ring-[#F5C400] focus-visible:ring-offset-2 dark:focus-visible:ring-offset-zinc-950"
               >
                 {isZh ? '立即检索' : 'Search Index'}
               </button>
@@ -235,26 +254,45 @@ export function HeroShowcase({
           className="lg:col-span-7 grid grid-cols-12 gap-3 h-auto sm:h-[450px] xl:h-[470px]"
           onMouseEnter={() => setIsHovered(true)}
           onMouseLeave={() => setIsHovered(false)}
+          onKeyDown={(e) => {
+            if (e.key === 'ArrowLeft') {
+              e.preventDefault();
+              handleStepSlide(-1);
+            } else if (e.key === 'ArrowRight') {
+              e.preventDefault();
+              handleStepSlide(1);
+            }
+          }}
           role="region"
           aria-roledescription="carousel"
           aria-label={isZh ? '首页精选主题大片轮播' : 'Featured Editorial Theme Carousel'}
           data-testid="hero-carousel"
           data-active-theme={activeTheme?.id || ''}
         >
-          {/* Main Hero Blockbuster Stage */}
-          <div className="col-span-12 sm:col-span-9 relative rounded-2xl overflow-hidden bg-zinc-950 border border-zinc-200 dark:border-zinc-800 min-h-[360px] sm:min-h-0 sm:h-full">
+          {/* Main Hero Blockbuster Stage (Jakub layered elevation shadow + Scroll World clamped parallax) */}
+          <div className="col-span-12 sm:col-span-9 relative rounded-2xl overflow-hidden bg-zinc-950 border border-[var(--border-hairline)] shadow-[var(--shadow-stage)] min-h-[360px] sm:min-h-0 sm:h-full">
             {heroArtwork && (
               <div
                 key={`${activeTheme?.id}-${heroArtwork.id}`}
                 className="absolute inset-0 hero-stage-enter"
               >
-                <CaseArtwork
-                  item={heroArtwork}
-                  alt={isZh ? heroArtwork.titleZh : heroArtwork.titleEn}
-                  priority
-                  fill
-                  className="absolute inset-0"
-                />
+                <div
+                  className="absolute inset-0 will-change-transform"
+                  style={{
+                    transform:
+                      parallaxOffset > 0
+                        ? `translate3d(0, ${parallaxOffset.toFixed(1)}px, 0) scale(1.04)`
+                        : undefined,
+                  }}
+                >
+                  <CaseArtwork
+                    item={heroArtwork}
+                    alt={isZh ? heroArtwork.titleZh : heroArtwork.titleEn}
+                    priority
+                    fill
+                    className="absolute inset-0"
+                  />
+                </div>
               </div>
             )}
 
@@ -385,7 +423,7 @@ export function HeroShowcase({
                   aria-label={
                     isZh ? `切换主图 ${idx + 1}: ${label}` : `Show hero image ${idx + 1}: ${label}`
                   }
-                  className={`relative rounded-xl overflow-hidden bg-zinc-900 text-left cursor-pointer h-full min-h-0 transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F5C400] ${
+                  className={`btn-tactile relative rounded-xl overflow-hidden bg-zinc-900 text-left cursor-pointer h-full min-h-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F5C400] ${
                     selected
                       ? 'ring-2 ring-[#F5C400] border border-[#F5C400]'
                       : 'border border-zinc-200 dark:border-zinc-800 opacity-75 hover:opacity-100'

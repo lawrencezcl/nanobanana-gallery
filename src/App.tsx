@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { ArrowUp, Check, ShieldCheck } from 'lucide-react';
+import { ArrowUp, Check } from 'lucide-react';
 import type {
   CaseStatus,
   FilterState,
@@ -26,6 +26,7 @@ import { HeroShowcase } from './components/HeroShowcase';
 import { FilterBar } from './components/FilterBar';
 import { MasonryGallery } from './components/MasonryGallery';
 import { CaseDetailModal } from './components/CaseDetailModal';
+import { ProvenanceDiagram } from './components/ProvenanceDiagram';
 import { CategoryDirectoryView } from './components/CategoryDirectoryView';
 import { AboutComplianceView } from './components/AboutComplianceView';
 import { AdminLoginGate } from './components/AdminLoginGate';
@@ -858,7 +859,7 @@ export default function App() {
 
   // PUBLIC GALLERY APPLICATION (Zero links or references to /admin)
   return (
-    <div className="min-h-screen flex flex-col bg-[#FAFAFA] dark:bg-[#09090B] text-zinc-950 dark:text-zinc-50 transition-colors">
+    <div className="min-h-screen flex flex-col bg-[var(--surface-canvas)] text-zinc-950 dark:text-zinc-50 transition-colors">
       <a
         href="#main-gallery"
         className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:px-4 focus:py-2 focus:bg-[#F5C400] focus:text-zinc-950 focus:text-xs focus:font-semibold focus:rounded-lg"
@@ -967,108 +968,17 @@ export default function App() {
               />
             </div>
 
-            {/* Open-Source Provenance & Trust Authority Band */}
-            <section
-              aria-label={lang === 'zh' ? '数据溯源与合规说明' : 'Data Provenance & Standards'}
-              className="mt-12 p-6 sm:p-8 bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-2xl space-y-5"
-            >
-              <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-3">
-                <div className="space-y-1.5 max-w-3xl">
-                  <div className="inline-flex items-center gap-2 text-xs font-mono text-zinc-500 dark:text-zinc-400">
-                    <ShieldCheck className="w-4 h-4 text-zinc-900 dark:text-[#F5C400]" aria-hidden="true" />
-                    <span>Open-Source Provenance · C2PA / SynthID</span>
-                  </div>
-                  <h2 className="font-display text-lg sm:text-xl font-bold text-zinc-950 dark:text-zinc-50">
-                    {lang === 'zh'
-                      ? '15 大透明开源信源与双层去重标准'
-                      : '15 Open-Source Datasets & Dual-Layer Dedup'}
-                  </h2>
-                  <p className="text-xs sm:text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed">
-                    {lang === 'zh'
-                      ? 'BananaGallery.art 实时同步 15 大开源社区提示词库（总计 35,200+ 条精选入库，含 15,600+ 条 Nano Banana 3 新发布主图与提示词），通过 pHash 与 64-bit SimHash 双层去重、双语 SFW 过滤及 12 分类均衡控制，保留每条提示词的原始作者署名与 C2PA 内容凭证状态。'
-                      : 'Synced every 4 hours across 15 curated GitHub prompt datasets (35,200+ live indexed, including 15,600+ Nano Banana 3 prompts) with perceptual + SimHash deduplication, bilingual SFW safety screening, full author attribution, and C2PA transparency.'}
-                  </p>
-                </div>
-              </div>
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
-                {[
-                  {
-                    repo: 'EvoLinkAI/Awesome-Nano-Banana-3-prompt-library',
-                    desc:
-                      lang === 'zh'
-                        ? 'Nano Banana 3 首发实测主图与原始提示词'
-                        : 'Nano Banana 3 launch verified visual prompts',
-                  },
-                  {
-                    repo: 'RaphaelAI-OpenLab/awesome-nano-banana-3-prompts',
-                    desc:
-                      lang === 'zh'
-                        ? 'NB3 图层拆解、海报排版与多图一致案例'
-                        : 'NB3 layer splits, posters & consistency cases',
-                  },
-                  {
-                    repo: 'xianyu110 & ailingqu / awesome-nano-banana-3',
-                    desc:
-                      lang === 'zh'
-                        ? '中英双语 NB3 透明底 PNG 与商业设计样本'
-                        : 'Bilingual NB3 RGBA PNG & commercial templates',
-                  },
-                  {
-                    repo: 'jqy-yo/awesome-gpt-image-2-prompts',
-                    desc:
-                      lang === 'zh'
-                        ? '2026 双语结构化 3D/电商/信息图提示词集'
-                        : '2026 bilingual structured 3D & studio dataset',
-                  },
-                  {
-                    repo: 'YouMind-OpenLab/gpt-image-2-prompts-search',
-                    desc:
-                      lang === 'zh'
-                        ? '27,300+ 跨模态高清视觉提示词检索库'
-                        : '27,300+ high-res visual prompt search index',
-                  },
-                  {
-                    repo: 'YouMind-OpenLab/nano-banana-pro',
-                    desc:
-                      lang === 'zh'
-                        ? '23,100+ 结构化 Nano Banana Pro 样本库'
-                        : '23,100+ structured Nano Banana Pro prompts',
-                  },
-                  {
-                    repo: 'yukkcat & ych-chen / ai-image-prompts',
-                    desc:
-                      lang === 'zh'
-                        ? '2,600+ 多平台高赞视觉提示词精选注册表'
-                        : '2,600+ multi-source curated prompt registries',
-                  },
-                  {
-                    repo: 'jau123 · songguoxs · freestylefly · glidea · davidwuw',
-                    desc:
-                      lang === 'zh'
-                        ? '4,000+ X 平台爆款与中文 Prompt-as-Code 样板'
-                        : '4,000+ trending X & Chinese studio templates',
-                  },
-                ].map((src) => (
-                  <div
-                    key={src.repo}
-                    className="p-3.5 bg-zinc-50 dark:bg-zinc-950 border border-zinc-200/80 dark:border-zinc-800 rounded-xl space-y-1"
-                  >
-                    <p
-                      className="font-mono font-semibold text-zinc-900 dark:text-zinc-100 truncate"
-                      title={src.repo}
-                    >
-                      {src.repo}
-                    </p>
-                    <p className="text-zinc-500 dark:text-zinc-400">{src.desc}</p>
-                  </div>
-                ))}
-              </div>
-            </section>
+            {/* Interactive Publication-Grade Provenance & Pipeline Architecture Diagram (Archify + Diagram Design) */}
+            <ProvenanceDiagram
+              lang={lang}
+              totalPublished={totalPublishedDisplay}
+              nb3Count={nb3CountDisplay}
+            />
 
             {/* Editorial FAQ Section matching FAQPage Schema.org structured data */}
             <section
               aria-label={lang === 'zh' ? '常见问题与使用说明' : 'Frequently Asked Questions'}
-              className="mt-8 p-6 sm:p-8 bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-2xl space-y-4"
+              className="mt-8 p-6 sm:p-8 bg-[var(--surface-card)] border border-[var(--border-hairline)] shadow-[var(--shadow-card)] rounded-2xl space-y-4"
             >
               <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
                 <h2 className="font-display text-lg sm:text-xl font-bold text-zinc-950 dark:text-zinc-50">

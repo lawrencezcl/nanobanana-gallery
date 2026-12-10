@@ -13,9 +13,23 @@ import {
 } from 'lucide-react';
 import type { Category, Language, PromptCase } from '../types/case';
 import { TRANSLATIONS } from '../i18n/translations';
-import { parsePromptAnatomy, type AnatomyKind } from '../lib/promptAnatomy';
+import {
+  computeAnatomyComposition,
+  parsePromptAnatomy,
+  type AnatomyKind,
+} from '../lib/promptAnatomy';
 import { findSimilarCases } from '../lib/searchAndFilter';
 import { CaseArtwork } from './CaseArtwork';
+
+const ANATOMY_BAR_BG: Record<AnatomyKind, string> = {
+  subject: 'bg-amber-500',
+  scene: 'bg-sky-500',
+  style: 'bg-violet-500',
+  camera: 'bg-emerald-500',
+  lighting: 'bg-orange-500',
+  typography: 'bg-rose-500',
+  other: 'bg-zinc-400 dark:bg-zinc-600',
+};
 
 const ANATOMY_COLORS: Record<AnatomyKind, string> = {
   subject:
@@ -74,6 +88,7 @@ export function CaseDetailModal({
   const t = TRANSLATIONS[lang];
   const isZh = lang === 'zh';
   const [showAnatomy, setShowAnatomy] = useState(true);
+  const [focusedKind, setFocusedKind] = useState<AnatomyKind | null>(null);
   const [linkCopied, setLinkCopied] = useState(false);
 
   const navPool = navigationList && navigationList.length > 0 ? navigationList : allCases;
@@ -84,6 +99,7 @@ export function CaseDetailModal({
 
   useEffect(() => {
     setLinkCopied(false);
+    setFocusedKind(null);
   }, [item?.id]);
 
   useEffect(() => {
@@ -104,6 +120,7 @@ export function CaseDetailModal({
   const catName = cat ? (isZh ? cat.nameZh : cat.nameEn) : '';
   const isCopied = copiedId === item.id;
   const segments = parsePromptAnatomy(item.promptText);
+  const composition = computeAnatomyComposition(segments);
   const similarCases = findSimilarCases(item, allCases, 4);
 
   const handleCopyPermalink = () => {
@@ -125,7 +142,7 @@ export function CaseDetailModal({
       onClick={onClose}
     >
       <div
-        className="w-full max-w-6xl bg-white dark:bg-zinc-900 rounded-2xl border border-zinc-200 dark:border-zinc-800 overflow-hidden my-auto"
+        className="modal-enter w-full max-w-6xl bg-[var(--surface-card)] rounded-2xl border border-[var(--border-hairline)] shadow-[var(--shadow-modal)] overflow-hidden my-auto"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Modal Header */}
@@ -280,43 +297,91 @@ export function CaseDetailModal({
                 </button>
               </div>
 
-              <div className="p-4 bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 rounded-xl text-sm leading-7 text-zinc-900 dark:text-zinc-100 break-words">
+              <div className="p-4 bg-[var(--surface-subtle)] border border-[var(--border-hairline)] rounded-xl text-sm leading-7 text-zinc-900 dark:text-zinc-100 break-words">
                 {showAnatomy ? (
                   <p className="space-x-1">
-                    {segments.map((seg, i) => (
-                      <span
-                        key={i}
-                        className={`inline px-1 py-0.5 rounded-xs ${ANATOMY_COLORS[seg.kind]}`}
-                      >
-                        {seg.text}
-                      </span>
-                    ))}
+                    {segments.map((seg, i) => {
+                      const dimmed = focusedKind !== null && seg.kind !== focusedKind;
+                      return (
+                        <span
+                          key={i}
+                          className={`inline px-1 py-0.5 rounded-xs transition-opacity duration-150 ${ANATOMY_COLORS[seg.kind]} ${
+                            dimmed ? 'opacity-25' : 'opacity-100'
+                          }`}
+                        >
+                          {seg.text}
+                        </span>
+                      );
+                    })}
                   </p>
                 ) : (
                   <p>{item.promptText}</p>
                 )}
               </div>
 
-              {showAnatomy && (
-                <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 text-[11px] text-zinc-600 dark:text-zinc-400">
-                  {(['subject', 'scene', 'style', 'camera', 'lighting', 'typography'] as AnatomyKind[]).map(
-                    (kind) => (
-                      <span key={kind} className="inline-flex items-center gap-1">
-                        <span
-                          className={`inline-block w-2.5 h-2.5 rounded-xs ${ANATOMY_COLORS[kind]}`}
-                          aria-hidden="true"
+              {/* Diagram Design: Proportional Prompt Composition Bar + Click-to-Spotlight Legend */}
+              {showAnatomy && composition.length > 0 && (
+                <div className="space-y-2" data-testid="prompt-composition-bar">
+                  <div
+                    className="h-2 w-full rounded-full overflow-hidden flex gap-0.5 bg-zinc-200/80 dark:bg-zinc-800"
+                    aria-label={isZh ? '提示词结构占比条' : 'Prompt structure composition bar'}
+                  >
+                    {composition.map((share) => {
+                      const isDim = focusedKind !== null && focusedKind !== share.kind;
+                      return (
+                        <button
+                          key={share.kind}
+                          type="button"
+                          onClick={() =>
+                            setFocusedKind((prev) => (prev === share.kind ? null : share.kind))
+                          }
+                          style={{ width: `${share.percent}%` }}
+                          aria-label={`${t.detail.anatomyLegend[share.kind]} ${share.percent}%`}
+                          title={`${t.detail.anatomyLegend[share.kind]} · ${share.percent}%`}
+                          className={`h-full transition-opacity duration-150 cursor-pointer ${ANATOMY_BAR_BG[share.kind]} ${
+                            isDim ? 'opacity-30' : 'opacity-100'
+                          }`}
                         />
-                        {t.detail.anatomyLegend[kind]}
-                      </span>
-                    ),
-                  )}
+                      );
+                    })}
+                  </div>
+
+                  <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1.5 text-[11px] text-zinc-600 dark:text-zinc-400">
+                    {composition.map((share) => {
+                      const active = focusedKind === share.kind;
+                      return (
+                        <button
+                          key={share.kind}
+                          type="button"
+                          aria-pressed={active}
+                          onClick={() =>
+                            setFocusedKind((prev) => (prev === share.kind ? null : share.kind))
+                          }
+                          className={`inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md transition-colors cursor-pointer ${
+                            active
+                              ? 'bg-zinc-950 dark:bg-zinc-100 text-white dark:text-zinc-950 font-semibold'
+                              : 'hover:text-zinc-950 dark:hover:text-zinc-100'
+                          }`}
+                        >
+                          <span
+                            className={`inline-block w-2 h-2 rounded-xs ${ANATOMY_BAR_BG[share.kind]}`}
+                            aria-hidden="true"
+                          />
+                          <span>{t.detail.anatomyLegend[share.kind]}</span>
+                          <span className="font-mono tabular-nums opacity-75">
+                            {share.percent}%
+                          </span>
+                        </button>
+                      );
+                    })}
+                  </div>
                 </div>
               )}
 
               <button
                 type="button"
                 onClick={() => onCopyPrompt(item)}
-                className={`w-full min-h-[44px] py-3 px-4 rounded-xl text-sm font-semibold inline-flex items-center justify-center gap-2 transition-colors cursor-pointer ${
+                className={`btn-tactile w-full min-h-[44px] py-3 px-4 rounded-xl text-sm font-semibold inline-flex items-center justify-center gap-2 cursor-pointer ${
                   isCopied
                     ? 'bg-emerald-600 text-white'
                     : 'bg-[#F5C400] hover:bg-[#E5B800] text-zinc-950'

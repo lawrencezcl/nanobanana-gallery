@@ -93,3 +93,40 @@ export function summarizeAnatomy(segments: AnatomySegment[]): Record<AnatomyKind
   }
   return counts;
 }
+
+export interface AnatomyShare {
+  kind: AnatomyKind;
+  count: number;
+  percent: number;
+}
+
+const ORDERED_KINDS: AnatomyKind[] = [
+  'subject',
+  'scene',
+  'style',
+  'camera',
+  'lighting',
+  'typography',
+  'other',
+];
+
+/**
+ * Computes proportional composition shares (summing to 100%) across active prompt anatomy dimensions.
+ */
+export function computeAnatomyComposition(segments: AnatomySegment[]): AnatomyShare[] {
+  if (segments.length === 0) return [];
+  const counts = summarizeAnatomy(segments);
+  const total = segments.length;
+  const active = ORDERED_KINDS.filter((kind) => counts[kind] > 0).map((kind) => ({
+    kind,
+    count: counts[kind],
+    percent: Math.round((counts[kind] / total) * 100),
+  }));
+
+  const sum = active.reduce((acc, item) => acc + item.percent, 0);
+  if (active.length > 0 && sum !== 100) {
+    active[0] = { ...active[0], percent: Math.max(1, active[0].percent + (100 - sum)) };
+  }
+  return active;
+}
+

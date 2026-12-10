@@ -1,3 +1,4 @@
+import { useEffect, useState } from 'react';
 import type { Language } from '../types/case';
 import { TRANSLATIONS } from '../i18n/translations';
 
@@ -12,6 +13,28 @@ interface HeaderProps {
 
 export function Header({ lang, route, onNavigate, onToggleLang }: HeaderProps) {
   const t = TRANSLATIONS[lang];
+  const [scrollProgress, setScrollProgress] = useState(0);
+
+  // Scroll-linked reading progress hairline (compositor scaleX only, zero layout reads per frame)
+  useEffect(() => {
+    let rafId = 0;
+    const update = () => {
+      rafId = 0;
+      const doc = document.documentElement;
+      const maxScroll = Math.max(1, doc.scrollHeight - window.innerHeight);
+      const ratio = Math.min(1, Math.max(0, window.scrollY / maxScroll));
+      setScrollProgress(ratio);
+    };
+    const onScroll = () => {
+      if (!rafId) rafId = window.requestAnimationFrame(update);
+    };
+    window.addEventListener('scroll', onScroll, { passive: true });
+    update();
+    return () => {
+      window.removeEventListener('scroll', onScroll);
+      if (rafId) window.cancelAnimationFrame(rafId);
+    };
+  }, [route]);
 
   // Public navigation strictly excludes /admin so end-users never see or access backend management
   const navItems: { id: AppRoute; label: string; shortLabel: string; href: string }[] = [
@@ -21,7 +44,7 @@ export function Header({ lang, route, onNavigate, onToggleLang }: HeaderProps) {
   ];
 
   return (
-    <header className="sticky top-0 z-40 h-15 bg-[#FAFAFA]/95 dark:bg-[#09090B]/95 backdrop-blur-md border-b border-zinc-200/90 dark:border-zinc-800/90 transition-colors">
+    <header className="sticky top-0 z-40 h-15 bg-[var(--surface-canvas)]/92 backdrop-blur-md border-b border-[var(--border-hairline)] transition-colors">
       <div className="max-w-[1760px] mx-auto h-full px-4 sm:px-6 lg:px-10 flex items-center justify-between gap-3 sm:gap-8">
         {/* Zone 1: Single-line Brand Wordmark */}
         <a
@@ -48,7 +71,7 @@ export function Header({ lang, route, onNavigate, onToggleLang }: HeaderProps) {
                   onNavigate(item.id);
                 }}
                 aria-current={active ? 'page' : undefined}
-                className={`min-h-[44px] sm:min-h-[40px] px-1.5 inline-flex items-center text-xs sm:text-sm font-medium whitespace-nowrap shrink-0 border-b-2 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-900 dark:focus-visible:ring-[#F5C400] ${
+                className={`min-h-[44px] sm:min-h-[40px] px-1.5 inline-flex items-center text-xs sm:text-sm font-medium whitespace-nowrap shrink-0 border-b-2 transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-900 dark:focus-visible:ring-[#F5C400] ${
                   active
                     ? 'text-zinc-950 dark:text-zinc-50 border-[#EAB308]'
                     : 'text-zinc-600 dark:text-zinc-400 border-transparent hover:text-zinc-950 dark:hover:text-zinc-100 hover:border-zinc-300 dark:hover:border-zinc-700'
@@ -67,11 +90,22 @@ export function Header({ lang, route, onNavigate, onToggleLang }: HeaderProps) {
             type="button"
             onClick={onToggleLang}
             aria-label={lang === 'zh' ? 'Switch interface to English' : '切换界面为中文'}
-            className="min-h-[40px] px-4 text-xs font-semibold text-zinc-950 bg-[#F5C400] hover:bg-[#E5B800] rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-950 dark:focus-visible:ring-[#F5C400] focus-visible:ring-offset-2 dark:focus-visible:ring-offset-zinc-950"
+            className="btn-tactile min-h-[40px] px-4 text-xs font-semibold text-zinc-950 bg-[#F5C400] hover:bg-[#E5B800] rounded-lg whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-950 dark:focus-visible:ring-[#F5C400] focus-visible:ring-offset-2 dark:focus-visible:ring-offset-zinc-950"
           >
             {t.nav.langToggle}
           </button>
         </div>
+      </div>
+
+      {/* Scroll-Linked Editorial Hairline Indicator (compositor-only transform: scaleX) */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-x-0 bottom-0 h-[2px] bg-transparent overflow-hidden"
+      >
+        <div
+          className="h-full w-full bg-[#F5C400] origin-left will-change-transform"
+          style={{ transform: `scaleX(${scrollProgress.toFixed(4)})` }}
+        />
       </div>
     </header>
   );

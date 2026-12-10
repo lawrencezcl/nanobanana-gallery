@@ -117,7 +117,7 @@ export function FilterBar({
             value={filters.query}
             onChange={(e) => onChange({ ...filters, query: e.target.value })}
             placeholder={t.hero.searchPlaceholder}
-            className="w-full h-11 pl-10 pr-10 bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-xl text-sm text-zinc-950 dark:text-zinc-50 placeholder:text-zinc-400 dark:placeholder:text-zinc-500 focus:outline-none focus:border-zinc-900 dark:focus:border-[#F5C400] focus:ring-2 focus:ring-zinc-900/10 dark:focus:ring-[#F5C400]/20 transition-colors"
+            className="w-full h-11 pl-10 pr-10 bg-[var(--surface-card)] border border-zinc-200 dark:border-zinc-800 rounded-xl text-base sm:text-sm text-zinc-950 dark:text-zinc-50 placeholder:text-zinc-400 dark:placeholder:text-zinc-500 focus:outline-none focus:border-zinc-900 dark:focus:border-[#F5C400] focus:ring-2 focus:ring-zinc-900/10 dark:focus:ring-[#F5C400]/20 transition-colors"
           />
           {filters.query && (
             <button

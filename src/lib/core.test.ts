@@ -486,3 +486,28 @@ test('buildThemeSlides resolves 6 curated themes with 4 unique non-overlapping a
   assert.ok(slides[3].artworks.every((a) => a.categoryId === 7));
 });
 
+test('computeAnatomyComposition produces proportional percentages summing to 100%', async () => {
+  const { computeAnatomyComposition } = await import('./promptAnatomy');
+  const segs = parsePromptAnatomy(
+    'Amber glass perfume bottle, resting on travertine stone in a sunlit studio, Leica 35mm shallow depth of field, golden hour shadows, minimalist black typography label',
+  );
+  const shares = computeAnatomyComposition(segs);
+  assert.ok(shares.length >= 3);
+  const totalPct = shares.reduce((sum, s) => sum + s.percent, 0);
+  assert.equal(totalPct, 100);
+  assert.deepEqual(computeAnatomyComposition([]), []);
+});
+
+test('buildProvenancePipelineStages outputs 4 structured stages with live catalog counts', async () => {
+  const { buildProvenancePipelineStages } = await import('./provenancePipeline');
+  const stages = buildProvenancePipelineStages(35224, 15701);
+  assert.equal(stages.length, 4);
+  assert.deepEqual(
+    stages.map((s) => s.id),
+    ['harvest', 'dedup', 'curate', 'deliver'],
+  );
+  assert.equal(stages[3].metrics[0].value, '35,224');
+  assert.equal(stages[2].metrics[1].value, '15,701+');
+});
+
+

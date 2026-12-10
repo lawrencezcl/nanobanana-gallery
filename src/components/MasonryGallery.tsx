@@ -132,7 +132,7 @@ export function MasonryGallery({
               return (
                 <article
                   key={item.id}
-                  className="group bg-white dark:bg-zinc-900 border border-zinc-200/90 dark:border-zinc-800 hover:border-zinc-300 dark:hover:border-zinc-700 rounded-2xl overflow-hidden transition-all duration-200 hover:-translate-y-0.5"
+                  className="group gallery-card rounded-2xl overflow-hidden"
                 >
                   {/* Artwork surface + Hover quick-copy & bookmark overlay */}
                   <div className="relative overflow-hidden">
@@ -284,7 +284,7 @@ export function MasonryGallery({
           <button
             type="button"
             onClick={onLoadMore}
-            className="min-h-[44px] px-6 text-sm font-semibold text-zinc-950 dark:text-zinc-100 bg-white dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700 hover:border-zinc-950 dark:hover:border-[#F5C400] rounded-xl transition-colors cursor-pointer"
+            className="btn-tactile min-h-[44px] px-6 text-sm font-semibold text-zinc-950 dark:text-zinc-100 bg-[var(--surface-card)] border border-zinc-300 dark:border-zinc-700 hover:border-zinc-950 dark:hover:border-[#F5C400] rounded-xl cursor-pointer"
           >
             {t.card.loadMore} ({(cases.length - visibleLimit).toLocaleString()})
           </button>
