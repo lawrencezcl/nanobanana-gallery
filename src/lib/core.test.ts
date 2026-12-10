@@ -252,6 +252,34 @@ test('hydrateCompactCase converts compact sharded catalog entries to full Prompt
   assert.equal(hydrated.hasC2pa, true);
   assert.equal(hydrated.source.siteName, 'glidea/banana-prompt-quicker');
   assert.equal(hydrated.categoryId, 3);
+
+  // Regression guard: handle object-shaped { name, handle } author metadata from harvested shards
+  const hydratedObjAuthor = hydrateCompactCase({
+    id: 'gh-00002',
+    tZh: '测试对象作者',
+    tEn: 'Object Author Case',
+    img: 'https://cdn.jsdelivr.net/gh/example/test.png',
+    w: 1024,
+    h: 1024,
+    ar: '1:1',
+    res: '2K',
+    ph: 'a1b2c3d4e5f60719',
+    p: 'Studio portrait test prompt',
+    lang: 'en',
+    cat: 1,
+    tags: ['portrait'],
+    m: 'nano-banana-3',
+    st: 'github',
+    sn: 'example/repo',
+    su: 'https://github.com/example/repo',
+    au: { name: 'Kuro Studio', handle: '@kuro' } as unknown as string,
+    q: 94,
+    c2pa: 1,
+    v: 100,
+    cp: 10,
+    pub: '2026-12-09',
+  });
+  assert.equal(hydratedObjAuthor.source.author, 'Kuro Studio');
 });
 
 test('buildSeoMetadata sets bananagallery.art canonical, hreflang, /prompt/:id permalinks, noindex on /admin, and rich JSON-LD', async () => {
@@ -509,5 +537,193 @@ test('buildProvenancePipelineStages outputs 4 structured stages with live catalo
   assert.equal(stages[3].metrics[0].value, '35,224');
   assert.equal(stages[2].metrics[1].value, '15,701+');
 });
+
+test('computePavilionSlots computes grounded, finite transforms across rotunda, helix, and atelier modes', async () => {
+  const {
+    computePavilionSlots,
+    computeArtworkFocusTarget,
+    computeCameraPresetTarget,
+    dampNumber,
+  } = await import('./pavilionMath');
+
+  for (const mode of ['rotunda', 'helix', 'atelier'] as const) {
+    const slots = computePavilionSlots(mode, 6);
+    assert.equal(slots.length, 6);
+    for (const slot of slots) {
+      assert.ok(Number.isFinite(slot.position.x));
+      assert.ok(Number.isFinite(slot.position.y));
+      assert.ok(Number.isFinite(slot.position.z));
+      assert.ok(slot.position.y >= 0);
+      assert.ok(Number.isFinite(slot.rotationY));
+      const focus = computeArtworkFocusTarget(slot);
+      const dist = Math.hypot(
+        focus.position.x - slot.position.x,
+        focus.position.z - slot.position.z,
+      );
+      assert.ok(dist > 4.0 && dist < 5.5, `Expected curator viewing distance ~4.65, got ${dist}`);
+    }
+    const overview = computeCameraPresetTarget(mode, 'overview');
+    assert.ok(overview.position.y > 2.5);
+  }
+
+  // Exponential damping converges monotonically toward target
+  const step1 = dampNumber(0, 10, 6, 0.05);
+  const step2 = dampNumber(step1, 10, 6, 0.05);
+  assert.ok(step1 > 0 && step2 > step1 && step2 < 10);
+});
+
+test('computeSculptureLayerOffsets expands all 10 sculpture parts monotonically while keeping plinth grounded', async () => {
+  const { computeSculptureLayerOffsets } = await import('./pavilionMath');
+  const closed = computeSculptureLayerOffsets(0);
+  const exploded = computeSculptureLayerOffsets(1);
+  assert.equal(closed.plinthY, 0);
+  assert.equal(exploded.plinthY, 0);
+  assert.ok(exploded.collarY > closed.collarY);
+  assert.ok(exploded.ribsY > closed.ribsY);
+  assert.ok(exploded.prismY > closed.prismY);
+  assert.ok(exploded.finialY > exploded.crownY);
+  assert.ok(exploded.crownY > exploded.coreHaloY);
+});
+
+test('buildSeoMetadata & buildRoutePath support the /3d architectural pavilion route', async () => {
+  const { buildRoutePath, buildSeoMetadata } = await import('./seo');
+  assert.equal(buildRoutePath('pavilion', null), '/3d');
+  const meta = buildSeoMetadata({
+    origin: 'https://bananagallery.art',
+    route: 'pavilion',
+    lang: 'en',
+    totalPublished: 35224,
+    category: null,
+    activeCase: null,
+  });
+  assert.equal(meta.canonicalUrl, 'https://bananagallery.art/3d');
+  assert.ok(meta.title.includes('3D Architectural Pavilion'));
+  assert.ok(meta.robots.includes('index, follow'));
+});
+
+test('rankThemesForVisitor & recordTasteSignal deliver unique per-visitor ordering and lift interacted themes', async () => {
+  const { CURATED_HERO_THEMES } = await import('./heroThemes');
+  const { createDefaultTasteProfile, rankThemesForVisitor, recordTasteSignal } = await import(
+    './personalization'
+  );
+
+  const visitorA = createDefaultTasteProfile(10001);
+  const visitorB = createDefaultTasteProfile(999983);
+  const orderA = rankThemesForVisitor(CURATED_HERO_THEMES, visitorA, 0).map((t) => t.id);
+  const orderB = rankThemesForVisitor(CURATED_HERO_THEMES, visitorB, 0).map((t) => t.id);
+  assert.equal(orderA.length, CURATED_HERO_THEMES.length);
+  assert.notDeepEqual(orderA, orderB);
+
+  let boosted = visitorA;
+  for (let i = 0; i < 4; i++) {
+    boosted = recordTasteSignal(boosted, {
+      themeId: 'scifi-fantasy',
+      categoryId: 12,
+      caseId: `sci-${i}`,
+      weight: 6,
+    });
+  }
+  const boostedOrder = rankThemesForVisitor(CURATED_HERO_THEMES, boosted, 0);
+  assert.equal(boostedOrder[0].id, 'scifi-fantasy');
+  assert.equal(boosted.recentCaseIds[0], 'sci-3');
+});
+
+test('buildPersonalizedThemeSlides rotates fresh artworks across waves while preserving uniqueness', async () => {
+  const { CURATED_HERO_THEMES } = await import('./heroThemes');
+  const { buildPersonalizedThemeSlides, createDefaultTasteProfile } = await import(
+    './personalization'
+  );
+
+  const pool: PromptCase[] = [];
+  const catIds = [1, 2, 3, 7, 12, 4];
+  let idx = 1;
+  for (const catId of catIds) {
+    for (let k = 0; k < 12; k++) {
+      pool.push(
+        mockCase({
+          id: `pers-${idx}`,
+          categoryId: catId,
+          model: k < 4 ? 'nano-banana-3' : 'nano-banana-pro',
+          imageUrl: `https://cdn.example.com/pers-${idx}.webp`,
+          qualityScore: 88 + (k % 10),
+          views: 1200 + idx,
+        }),
+      );
+      idx += 1;
+    }
+  }
+
+  const profile = createDefaultTasteProfile(424242);
+  const wave0 = buildPersonalizedThemeSlides(CURATED_HERO_THEMES, pool, profile, 0, 4);
+  const wave1 = buildPersonalizedThemeSlides(CURATED_HERO_THEMES, pool, profile, 1, 4);
+
+  assert.equal(wave0.length, 6);
+  assert.equal(wave1.length, 6);
+
+  const wave0Ids = new Set(wave0.flatMap((s) => s.artworks.map((a) => a.id)));
+  const wave1Ids = new Set(wave1.flatMap((s) => s.artworks.map((a) => a.id)));
+  assert.equal(wave0Ids.size, 24);
+  assert.equal(wave1Ids.size, 24);
+
+  // Wave 1 must surface genuinely new artworks compared to Wave 0
+  let diffCount = 0;
+  for (const id of wave1Ids) {
+    if (!wave0Ids.has(id)) diffCount += 1;
+  }
+  assert.ok(diffCount >= 12, `Expected wave 1 to introduce fresh artworks, got diff=${diffCount}`);
+});
+
+test('selectPavilionWaveCases & formatCountdownMMSS support theme switching and 2-minute exhibition waves', async () => {
+  const {
+    PAVILION_ROTATION_SECONDS,
+    createDefaultTasteProfile,
+    formatCountdownMMSS,
+    selectPavilionWaveCases,
+  } = await import('./personalization');
+
+  assert.equal(PAVILION_ROTATION_SECONDS, 120);
+  assert.equal(formatCountdownMMSS(120), '02:00');
+  assert.equal(formatCountdownMMSS(65), '01:05');
+  assert.equal(formatCountdownMMSS(0), '00:00');
+
+  const pool: PromptCase[] = [];
+  for (let i = 1; i <= 18; i++) {
+    pool.push(
+      mockCase({
+        id: `poster-${i}`,
+        categoryId: 3,
+        model: 'nano-banana-3',
+        imageUrl: `https://cdn.example.com/poster-${i}.webp`,
+        qualityScore: 92,
+      }),
+    );
+  }
+  for (let i = 1; i <= 12; i++) {
+    pool.push(
+      mockCase({
+        id: `product-${i}`,
+        categoryId: 2,
+        model: 'nano-banana-pro',
+        imageUrl: `https://cdn.example.com/product-${i}.webp`,
+        qualityScore: 91,
+      }),
+    );
+  }
+
+  const profile = createDefaultTasteProfile(7777);
+  const postersWave0 = selectPavilionWaveCases(pool, 'posters-layout', profile, 0, 6);
+  const postersWave1 = selectPavilionWaveCases(pool, 'posters-layout', profile, 1, 6);
+
+  assert.equal(postersWave0.length, 6);
+  assert.equal(postersWave1.length, 6);
+  assert.ok(postersWave0.every((c) => c.categoryId === 3));
+  assert.ok(postersWave1.every((c) => c.categoryId === 3));
+  assert.notDeepEqual(
+    postersWave0.map((c) => c.id),
+    postersWave1.map((c) => c.id),
+  );
+});
+
+
 
 

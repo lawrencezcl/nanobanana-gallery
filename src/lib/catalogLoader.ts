@@ -47,30 +47,46 @@ export interface CatalogManifest {
   latestSyncRun?: SyncRun;
 }
 
+function normalizeText(val: unknown, fallback = ''): string {
+  if (typeof val === 'string') return val;
+  if (typeof val === 'number' || typeof val === 'boolean') return String(val);
+  if (val && typeof val === 'object') {
+    const rec = val as Record<string, unknown>;
+    if (typeof rec.name === 'string' && rec.name.trim()) return rec.name.trim();
+    if (typeof rec.handle === 'string' && rec.handle.trim()) return rec.handle.trim();
+    if (typeof rec.text === 'string' && rec.text.trim()) return rec.text.trim();
+  }
+  return fallback;
+}
+
 export function hydrateCompactCase(raw: CompactCase): PromptCase {
-  const isoDate = raw.pub.includes('T') ? raw.pub : `${raw.pub}T08:00:00Z`;
+  const pubRaw = normalizeText(raw.pub, '2026-12-09');
+  const isoDate = pubRaw.includes('T') ? pubRaw : `${pubRaw}T08:00:00Z`;
   return {
-    id: raw.id,
-    titleZh: raw.tZh,
-    titleEn: raw.tEn,
-    imageUrl: raw.img,
+    id: normalizeText(raw.id, 'unknown-case'),
+    titleZh: normalizeText(raw.tZh, '精选视觉提示词'),
+    titleEn: normalizeText(raw.tEn, 'Curated Visual Prompt'),
+    imageUrl: typeof raw.img === 'string' ? raw.img : '',
     width: raw.w || 1024,
     height: raw.h || 1024,
     aspectRatio: raw.ar || '1:1',
     resolution: raw.res || '2K',
-    phash: raw.ph || '0000000000000000',
-    simhash: raw.sh,
-    promptText: raw.p,
-    promptZhSummary: raw.sum,
+    phash: normalizeText(raw.ph, '0000000000000000'),
+    simhash: raw.sh ? normalizeText(raw.sh) : undefined,
+    promptText: normalizeText(raw.p, ''),
+    promptZhSummary: raw.sum ? normalizeText(raw.sum) : undefined,
     promptLang: raw.lang || 'en',
     categoryId: raw.cat || 1,
-    styleTags: Array.isArray(raw.tags) && raw.tags.length > 0 ? raw.tags : ['nano-banana'],
+    styleTags:
+      Array.isArray(raw.tags) && raw.tags.length > 0
+        ? raw.tags.map((t) => normalizeText(t)).filter(Boolean)
+        : ['nano-banana'],
     model: raw.m || 'nano-banana-pro',
     source: {
       type: raw.st || 'github',
-      siteName: raw.sn || 'GitHub',
-      url: raw.su || 'https://github.com',
-      author: raw.au || 'community',
+      siteName: normalizeText(raw.sn, 'GitHub'),
+      url: normalizeText(raw.su, 'https://github.com'),
+      author: normalizeText(raw.au, 'community'),
       capturedAt: isoDate,
     },
     qualityScore: raw.q ?? 90,

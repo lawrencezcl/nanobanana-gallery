@@ -5,6 +5,7 @@ export const TRANSLATIONS: Record<
   {
     nav: {
       explore: string;
+      pavilion: string;
       categories: string;
       admin: string;
       about: string;
@@ -140,6 +141,7 @@ export const TRANSLATIONS: Record<
   zh: {
     nav: {
       explore: '探索灵感',
+      pavilion: '3D 展馆',
       categories: '分类目录',
       admin: '管理后台',
       about: '关于与合规',
@@ -282,6 +284,7 @@ export const TRANSLATIONS: Record<
   en: {
     nav: {
       explore: 'Explore',
+      pavilion: '3D Pavilion',
       categories: 'Categories',
       admin: 'Admin',
       about: 'About',

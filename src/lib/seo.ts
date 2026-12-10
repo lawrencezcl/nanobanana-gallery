@@ -34,6 +34,7 @@ export function buildRoutePath(
 ): string {
   if (route === 'admin') return '/admin';
   if (promptId) return `/prompt/${encodeURIComponent(promptId)}`;
+  if (route === 'pavilion') return '/3d';
   if (route === 'about') return '/about';
   if (route === 'categories') {
     return categorySlug ? `/category/${categorySlug}` : '/categories';
@@ -147,6 +148,24 @@ export function buildSeoMetadata(ctx: SeoContext): SeoMetadata {
         : `Browse ${countLabel}+ curated Nano Banana prompts across 12 disciplines including portraits, e-commerce, posters, 3D renders, and typography.`,
       canonicalUrl,
       robots: 'index, follow, max-image-preview:large, max-snippet:-1',
+      ogImage: defaultOgImage,
+      ogType: 'website',
+      locale: isZh ? 'zh_CN' : 'en_US',
+      alternateLocale: isZh ? 'en_US' : 'zh_CN',
+      ...hreflangs,
+    };
+  }
+
+  if (ctx.route === 'pavilion') {
+    return {
+      title: isZh
+        ? `3D 建筑空间展馆 — ${SITE_NAME}`
+        : `3D Architectural Pavilion — ${SITE_NAME}`,
+      description: isZh
+        ? `步入 BananaGallery.art 实时 Three.js 3D 建筑空间展馆：穹顶回廊、双螺旋星环与全景导演剖析台三大沉浸场景，近距离赏析 Nano Banana 旗舰大片与提示词拆解。`
+        : `Step inside the interactive Three.js 3D Architectural Pavilion on BananaGallery.art featuring Rotunda, Helix, and Atelier scenes with live studio lighting and prompt inspection.`,
+      canonicalUrl,
+      robots: 'index, follow, max-image-preview:large',
       ogImage: defaultOgImage,
       ogType: 'website',
       locale: isZh ? 'zh_CN' : 'en_US',
@@ -290,6 +309,17 @@ export function buildRouteJsonLd(ctx: SeoContext): Record<string, unknown> | nul
           ],
         },
       ],
+    };
+  }
+
+  if (ctx.route === 'pavilion') {
+    return {
+      '@context': 'https://schema.org',
+      '@type': 'WebPage',
+      name: isZh ? `3D 建筑空间展馆 — ${SITE_NAME}` : `3D Architectural Pavilion — ${SITE_NAME}`,
+      url: `${origin}/3d`,
+      inLanguage: isZh ? 'zh-CN' : 'en',
+      isPartOf: { '@id': `${origin}/#website` },
     };
   }
 

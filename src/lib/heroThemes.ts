@@ -89,11 +89,12 @@ export const CURATED_HERO_THEMES: CuratedHeroTheme[] = [
 
 // Exclude technical screenshots, spreadsheets, pixel sprite grids, and benchmark comparison sheets from hero blockbuster slots
 const NON_BLOCKBUSTER_RE =
-  /\b(screenshot|spreadsheet|excel|valuation|dcf|benchmark|compare|comparison|sprite|spectrogram|grid of|wireframe|flowchart|cheat sheet|terminal|dashboard|ui mockup|invoice|receipt)\b|评测|对比|比较|屏幕|表格|声谱|精灵帧|像素|拆层|对照|界面截图|财务|估值|报表|流程图|白底图/i;
+  /\b(screenshot|spreadsheet|excel|valuation|dcf|benchmark|compare|comparison|sprite|spectrogram|grid of|wireframe|flowchart|cheat sheet|terminal|dashboard|ui mockup|invoice|receipt|tweet|twitter|resume|slide deck|whiteboard)\b|评测|对比|比较|屏幕|表格|声谱|精灵帧|像素|拆层|对照|界面截图|文档设计|UI与界面|UI 与界面|网页截图|财务|估值|报表|流程图|白底图/i;
 
 export function isBlockbusterCandidate(item: PromptCase): boolean {
   if (!item.imageUrl) return false;
   if (item.imageUrl.startsWith('/images/')) return true;
+  if (/^https?:\/\/pbs\.twimg\.com\//i.test(item.imageUrl)) return false;
   const text = `${item.titleZh} ${item.titleEn} ${item.promptText.slice(0, 260)}`;
   return !NON_BLOCKBUSTER_RE.test(text);
 }

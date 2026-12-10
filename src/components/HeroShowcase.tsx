@@ -6,15 +6,20 @@ import {
   Pause,
   Play,
   Search,
+  Shuffle,
   Sparkles,
 } from 'lucide-react';
 import type { Category, Language, NanoModel, PromptCase } from '../types/case';
 import { formatReadablePromptPreview } from '../lib/promptPreview';
 import {
-  buildThemeSlides,
   CURATED_HERO_THEMES,
   getNextSlideIndex,
 } from '../lib/heroThemes';
+import {
+  buildPersonalizedThemeSlides,
+  type TasteSignal,
+  type VisitorTasteProfile,
+} from '../lib/personalization';
 import { CaseArtwork } from './CaseArtwork';
 
 interface HeroShowcaseProps {
@@ -24,6 +29,8 @@ interface HeroShowcaseProps {
   featuredCases: PromptCase[];
   categories: Category[];
   categoryCounts: Map<number, number>;
+  tasteProfile: VisitorTasteProfile;
+  onRecordTaste: (signal: TasteSignal) => void;
   searchQuery: string;
   activeCategorySlug: string | null;
   activeModels: NanoModel[];
@@ -46,7 +53,7 @@ const TRENDING_TOPICS = [
   { zh: '赛博朋克概念', en: 'Cyberpunk', query: 'cyberpunk', model: null },
 ];
 
-const AUTOPLAY_INTERVAL_MS = 6500;
+const SUBFRAME_INTERVAL_MS = 2800;
 
 export function HeroShowcase({
   lang,
@@ -54,6 +61,8 @@ export function HeroShowcase({
   nb3Count,
   featuredCases,
   categoryCounts,
+  tasteProfile,
+  onRecordTaste,
   searchQuery,
   activeCategorySlug,
   activeModels,
@@ -64,17 +73,18 @@ export function HeroShowcase({
 }: HeroShowcaseProps) {
   const isZh = lang === 'zh';
 
-  // Resolve 6 curated editorial themes, each paired with 4 unique verified artworks
-  const slides = useMemo(
-    () => buildThemeSlides(CURATED_HERO_THEMES, featuredCases, 4),
-    [featuredCases],
-  );
-
+  const [waveIndex, setWaveIndex] = useState(0);
   const [activeSlideIndex, setActiveSlideIndex] = useState(0);
   const [activeArtworkIndex, setActiveArtworkIndex] = useState(0);
   const [isPaused, setIsPaused] = useState(false);
   const [isHovered, setIsHovered] = useState(false);
   const [parallaxOffset, setParallaxOffset] = useState(0);
+
+  // Personalized ("千人千面") wave-rotating themes: each visitor & each wave gets fresh rankings and artworks
+  const slides = useMemo(
+    () => buildPersonalizedThemeSlides(CURATED_HERO_THEMES, featuredCases, tasteProfile, waveIndex, 4),
+    [featuredCases, tasteProfile, waveIndex],
+  );
 
   const safeSlideIndex =
     slides.length > 0 ? Math.min(activeSlideIndex, slides.length - 1) : 0;
@@ -108,9 +118,12 @@ export function HeroShowcase({
     };
   }, []);
 
-  // Auto-rotate curated themes smoothly every 6.5s (respecting hover, pause, and prefers-reduced-motion)
+  // Dual-level automatic rotation:
+  // 1) Rotates through the 4 detail artworks inside the current theme every 2.8s
+  // 2) Advances to the next curated theme after showing all 4 frames
+  // 3) Advances waveIndex after a full 6-theme cycle to pull fresh personalized works
   useEffect(() => {
-    if (isPaused || isHovered || slides.length <= 1) return;
+    if (isPaused || isHovered || slides.length === 0) return;
     if (
       typeof window !== 'undefined' &&
       window.matchMedia &&
@@ -119,21 +132,48 @@ export function HeroShowcase({
       return;
     }
 
+    const frameCount = Math.max(1, slideArtworks.length);
     const timer = window.setInterval(() => {
-      setActiveSlideIndex((prev) => getNextSlideIndex(prev, slides.length, 1));
-      setActiveArtworkIndex(0);
-    }, AUTOPLAY_INTERVAL_MS);
+      setActiveArtworkIndex((prevArt) => {
+        if (prevArt + 1 < frameCount) {
+          return prevArt + 1;
+        }
+        // Finished all 4 detail frames of this theme -> advance to next theme (and bump wave on full loop)
+        setActiveSlideIndex((prevSlide) => {
+          const nextSlide = getNextSlideIndex(prevSlide, slides.length, 1);
+          if (nextSlide === 0 && slides.length > 1) {
+            setWaveIndex((w) => w + 1);
+          }
+          return nextSlide;
+        });
+        return 0;
+      });
+    }, SUBFRAME_INTERVAL_MS);
 
     return () => window.clearInterval(timer);
-  }, [isPaused, isHovered, slides.length]);
+  }, [isPaused, isHovered, slides.length, slideArtworks.length]);
 
   const handleGoToSlide = (nextIdx: number) => {
     setActiveSlideIndex(nextIdx);
     setActiveArtworkIndex(0);
+    const targetTheme = slides[nextIdx]?.theme;
+    if (targetTheme) {
+      onRecordTaste({
+        themeId: targetTheme.id,
+        categoryId: targetTheme.categoryId,
+        model: targetTheme.modelFilter,
+        weight: 3,
+      });
+    }
   };
 
   const handleStepSlide = (delta: number) => {
     setActiveSlideIndex((prev) => getNextSlideIndex(prev, slides.length, delta));
+    setActiveArtworkIndex(0);
+  };
+
+  const handleRemixWave = () => {
+    setWaveIndex((w) => w + 1);
     setActiveArtworkIndex(0);
   };
 
@@ -268,6 +308,8 @@ export function HeroShowcase({
           aria-label={isZh ? '首页精选主题大片轮播' : 'Featured Editorial Theme Carousel'}
           data-testid="hero-carousel"
           data-active-theme={activeTheme?.id || ''}
+          data-active-artwork-index={String(safeArtworkIndex)}
+          data-wave-index={String(waveIndex)}
         >
           {/* Main Hero Blockbuster Stage (Jakub layered elevation shadow + Scroll World clamped parallax) */}
           <div className="col-span-12 sm:col-span-9 relative rounded-2xl overflow-hidden bg-zinc-950 border border-[var(--border-hairline)] shadow-[var(--shadow-stage)] min-h-[360px] sm:min-h-0 sm:h-full">
@@ -351,9 +393,9 @@ export function HeroShowcase({
 
             {/* Bottom Measured AAA Scrim: Hero Artwork Title, Prompt Excerpt & Dual Actions */}
             {heroArtwork && activeTheme && (
-              <div className="absolute inset-x-0 bottom-0 p-4 sm:p-5 pt-24 bg-gradient-to-t from-black/98 via-black/82 to-transparent text-white z-10 space-y-3">
+              <div className="absolute inset-x-0 bottom-0 p-4 sm:p-5 pt-28 bg-gradient-to-t from-black via-black/88 to-transparent text-white z-10 space-y-3">
                 <div className="space-y-1">
-                  <div className="flex items-center gap-2 text-[11px] font-mono text-zinc-200">
+                  <div className="flex items-center gap-2 text-[11px] font-mono text-zinc-100 drop-shadow-xs">
                     <span className="text-[#F5C400]">{heroArtwork.model}</span>
                     <span aria-hidden="true">·</span>
                     <span>{heroArtwork.resolution}</span>
@@ -442,6 +484,15 @@ export function HeroShowcase({
                       {String(idx + 1).padStart(2, '0')} · {item.aspectRatio}
                     </p>
                   </div>
+                  {selected && (
+                    <span
+                      key={`sub-${safeSlideIndex}-${safeArtworkIndex}-${waveIndex}-${isPaused ? 'p' : 'r'}-${isHovered ? 'h' : 'n'}`}
+                      aria-hidden="true"
+                      className={`absolute inset-x-0 bottom-0 h-[2.5px] bg-[#F5C400] ${
+                        !isPaused && !isHovered ? 'hero-subframe-bar' : ''
+                      }`}
+                    />
+                  )}
                 </button>
               );
             })}
@@ -494,17 +545,28 @@ export function HeroShowcase({
         </div>
       </div>
 
-      {/* 6-Theme Curated Blockbuster Switcher Rail (Click to rotate Hero Stage) */}
+      {/* 6-Theme Personalized ("千人千面") Blockbuster Switcher Rail */}
       <div className="space-y-3">
-        <div className="flex items-center justify-between gap-2">
-          <h2 className="font-display text-sm sm:text-base font-semibold text-zinc-950 dark:text-zinc-50">
-            {isZh ? '精选主题大片轮播' : 'Curated Editorial Themes'}
-          </h2>
-          <span className="text-xs text-zinc-500 dark:text-zinc-400 hidden sm:inline">
-            {isZh
-              ? '点击任意主题切换上方大片主图，或在主图区直达该专题全量样本'
-              : 'Select any theme to preview its flagship hero set above'}
-          </span>
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="flex items-center gap-2.5 flex-wrap">
+            <h2 className="font-display text-sm sm:text-base font-semibold text-zinc-950 dark:text-zinc-50">
+              {isZh ? '精选主题大片轮播' : 'Curated Editorial Themes'}
+            </h2>
+            <span className="text-xs font-mono tabular-nums text-zinc-500 dark:text-zinc-400">
+              {isZh
+                ? `千人千面策展 · 第 ${waveIndex + 1} 轮 · 子图自动轮换`
+                : `Tailored Mix · Wave ${waveIndex + 1} · Auto-Cycling Frames`}
+            </span>
+          </div>
+          <button
+            type="button"
+            onClick={handleRemixWave}
+            data-testid="hero-remix-button"
+            className="btn-tactile min-h-[36px] px-3 text-xs font-medium text-zinc-700 dark:text-zinc-200 bg-[var(--surface-card)] border border-[var(--border-hairline)] hover:border-zinc-900 dark:hover:border-[#F5C400] rounded-lg inline-flex items-center gap-1.5 whitespace-nowrap cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F5C400]"
+          >
+            <Shuffle className="w-3.5 h-3.5" aria-hidden="true" />
+            <span>{isZh ? '换一批推荐' : 'Remix Wave'}</span>
+          </button>
         </div>
 
         <div

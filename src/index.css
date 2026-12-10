@@ -152,7 +152,12 @@
 
 .hero-progress-bar {
   transform-origin: left center;
-  animation: heroProgressFill 6500ms linear both;
+  animation: heroProgressFill 11200ms linear both;
+}
+
+.hero-subframe-bar {
+  transform-origin: left center;
+  animation: heroProgressFill 2800ms linear both;
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { ArrowUp, Check } from 'lucide-react';
+import { ArrowRight, ArrowUp, Box, Check } from 'lucide-react';
 import type {
   CaseStatus,
   FilterState,
@@ -21,12 +21,20 @@ import {
 } from './lib/catalogLoader';
 import { applySeoToDocument, buildRoutePath } from './lib/seo';
 import { logoutAdmin, type AdminSession } from './lib/adminAuth';
+import {
+  loadOrCreateTasteProfile,
+  recordTasteSignal,
+  saveTasteProfile,
+  type TasteSignal,
+  type VisitorTasteProfile,
+} from './lib/personalization';
 import { Header, type AppRoute } from './components/Header';
 import { HeroShowcase } from './components/HeroShowcase';
 import { FilterBar } from './components/FilterBar';
 import { MasonryGallery } from './components/MasonryGallery';
 import { CaseDetailModal } from './components/CaseDetailModal';
 import { ProvenanceDiagram } from './components/ProvenanceDiagram';
+import { Pavilion3DView } from './components/Pavilion3DView';
 import { CategoryDirectoryView } from './components/CategoryDirectoryView';
 import { AboutComplianceView } from './components/AboutComplianceView';
 import { AdminLoginGate } from './components/AdminLoginGate';
@@ -130,6 +138,9 @@ export default function App() {
   const [theme, setTheme] = useState<'light' | 'dark'>(() =>
     loadJson<'light' | 'dark'>(STORAGE_KEYS.theme, 'light'),
   );
+  const [tasteProfile, setTasteProfile] = useState<VisitorTasteProfile>(() =>
+    loadOrCreateTasteProfile(),
+  );
   const [showBackToTop, setShowBackToTop] = useState(false);
 
   const searchInputRef = useRef<HTMLInputElement | null>(null);
@@ -206,6 +217,10 @@ export default function App() {
 
       if (path.startsWith('/admin')) {
         setRoute('admin');
+        setSelectedCategorySlug(null);
+        setActiveCaseId(null);
+      } else if (path.startsWith('/3d')) {
+        setRoute('pavilion');
         setSelectedCategorySlug(null);
         setActiveCaseId(null);
       } else if (path.startsWith('/prompt/')) {
@@ -436,10 +451,30 @@ export default function App() {
     return base;
   }, [cases, effectiveFilters, savedOnly, savedIds, route]);
 
+  const handleRecordTaste = (signal: TasteSignal) => {
+    setTasteProfile((prev) => {
+      const next = recordTasteSignal(prev, signal);
+      saveTasteProfile(next);
+      return next;
+    });
+  };
+
   const handleToggleSave = (caseId: string) => {
+    const isAlreadySaved = savedIds.has(caseId);
     setSavedIdList((prev) =>
       prev.includes(caseId) ? prev.filter((id) => id !== caseId) : [caseId, ...prev],
     );
+    if (!isAlreadySaved) {
+      const target = cases.find((c) => c.id === caseId);
+      if (target) {
+        handleRecordTaste({
+          categoryId: target.categoryId,
+          model: target.model,
+          caseId: target.id,
+          weight: 5,
+        });
+      }
+    }
   };
 
   const activeCase = useMemo(
@@ -491,6 +526,10 @@ export default function App() {
     setSelectedCategorySlug(slug);
     setActiveCaseId(null);
     setVisibleLimit(PAGE_STEP);
+    if (slug) {
+      const cat = CATEGORIES.find((c) => c.slug === slug);
+      if (cat) handleRecordTaste({ categoryId: cat.id, weight: 3 });
+    }
     pushCleanUrl(buildRoutePath('categories', slug));
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
@@ -498,6 +537,12 @@ export default function App() {
   const handleSelectCase = (item: PromptCase) => {
     setActiveCaseId(item.id);
     pushCleanUrl(buildRoutePath(route, selectedCategorySlug, item.id));
+    handleRecordTaste({
+      categoryId: item.categoryId,
+      model: item.model,
+      caseId: item.id,
+      weight: 4,
+    });
     setOverrides((prev) => ({
       ...prev,
       viewsDelta: {
@@ -526,6 +571,12 @@ export default function App() {
     }
     setCopiedId(item.id);
     triggerToast(lang === 'zh' ? '提示词已复制到剪贴板' : 'Prompt copied to clipboard');
+    handleRecordTaste({
+      categoryId: item.categoryId,
+      model: item.model,
+      caseId: item.id,
+      weight: 6,
+    });
     setOverrides((prev) => ({
       ...prev,
       copiesDelta: {
@@ -857,6 +908,53 @@ export default function App() {
     );
   }
 
+  // FULL-VIEWPORT INTERACTIVE 3D ARCHITECTURAL PAVILION (/3d)
+  if (route === 'pavilion') {
+    return (
+      <>
+        <Pavilion3DView
+          lang={lang}
+          allCases={publishedCases}
+          copiedId={copiedId}
+          tasteProfile={tasteProfile}
+          initialLighting={theme === 'dark' ? 'darkroom' : 'daylight'}
+          onExitToGallery={() => handleNavigate('explore')}
+          onToggleLang={() => setLang((prev) => (prev === 'zh' ? 'en' : 'zh'))}
+          onInspectCase={handleSelectCase}
+          onCopyPrompt={handleCopyPrompt}
+          onRecordTaste={handleRecordTaste}
+        />
+
+        <CaseDetailModal
+          lang={lang}
+          item={activeCase}
+          allCases={cases}
+          navigationList={publishedCases.slice(0, 24)}
+          categories={CATEGORIES}
+          copiedId={copiedId}
+          isSaved={activeCase ? savedIds.has(activeCase.id) : false}
+          onToggleSave={handleToggleSave}
+          onShareLink={handleShareLink}
+          onClose={handleCloseCase}
+          onCopyPrompt={handleCopyPrompt}
+          onSelectCase={handleSelectCase}
+          onSelectTag={handleSelectTagFromModal}
+        />
+
+        {toastMessage && (
+          <div
+            role="status"
+            aria-live="polite"
+            className="fixed top-20 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 bg-zinc-950 text-white text-xs font-medium rounded-xl shadow-lg border border-zinc-800 inline-flex items-center gap-2 whitespace-nowrap"
+          >
+            <Check className="w-4 h-4 text-[#F5C400]" aria-hidden="true" />
+            <span>{toastMessage}</span>
+          </div>
+        )}
+      </>
+    );
+  }
+
   // PUBLIC GALLERY APPLICATION (Zero links or references to /admin)
   return (
     <div className="min-h-screen flex flex-col bg-[var(--surface-canvas)] text-zinc-950 dark:text-zinc-50 transition-colors">
@@ -885,9 +983,10 @@ export default function App() {
               lang={lang}
               totalPublished={totalPublishedDisplay}
               nb3Count={nb3CountDisplay}
-              featuredCases={publishedCases.slice(0, 420)}
+              featuredCases={publishedCases.slice(0, 1400)}
               categories={CATEGORIES}
               categoryCounts={categoryCounts}
+              tasteProfile={tasteProfile}
               searchQuery={filters.query}
               activeCategorySlug={filters.categorySlug}
               activeModels={filters.models}
@@ -899,6 +998,7 @@ export default function App() {
                 gallerySectionRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
               }}
               onSelectCase={handleSelectCase}
+              onRecordTaste={handleRecordTaste}
               onSelectCollection={(categorySlug, query, modelFilter) => {
                 setSavedOnly(false);
                 setFilters((prev) => ({
@@ -967,6 +1067,44 @@ export default function App() {
                 }}
               />
             </div>
+
+            {/* Editorial Invitation to the Full-Viewport Three.js 3D Architectural Pavilion */}
+            <section
+              aria-label={lang === 'zh' ? '3D 建筑空间展馆入口' : '3D Architectural Pavilion Entrance'}
+              className="mt-10 p-6 sm:p-8 bg-zinc-950 text-zinc-50 border border-zinc-800 rounded-2xl flex flex-col lg:flex-row lg:items-center justify-between gap-6"
+            >
+              <div className="space-y-2 max-w-2xl">
+                <p className="text-xs font-mono text-[#F5C400]">
+                  {lang === 'zh'
+                    ? 'Three.js 实时 PBR 展厅 · 穹顶回廊 · 双螺旋星环 · 导演剖析台'
+                    : 'Interactive Three.js PBR Exhibition · Rotunda · Helix · Atelier'}
+                </p>
+                <h2 className="font-display text-xl sm:text-2xl font-bold text-white">
+                  {lang === 'zh'
+                    ? '步入 BananaGallery 3D 建筑空间展馆'
+                    : 'Step Inside the 3D Architectural Pavilion'}
+                </h2>
+                <p className="text-xs sm:text-sm text-zinc-400 leading-relaxed">
+                  {lang === 'zh'
+                    ? '在 360° 实时渲染的洞石穹顶展厅中自由环绕、切换三套影棚布光、分层拆解中心黄金动态星盘，并点击任意旗舰作品立碑直达提示词拆解灯箱。'
+                    : 'Orbit freely through a honed-travertine museum rotunda, switch three studio lighting moods, explode the 10-part brushed-gold kinetic sculpture, and click any monolith to inspect its prompt.'}
+                </p>
+              </div>
+              <div className="shrink-0">
+                <a
+                  href="/3d"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    handleNavigate('pavilion');
+                  }}
+                  className="btn-tactile min-h-[44px] px-5 py-3 bg-[#F5C400] hover:bg-[#E5B800] text-zinc-950 text-xs sm:text-sm font-semibold rounded-xl inline-flex items-center gap-2 whitespace-nowrap cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F5C400] focus-visible:ring-offset-2 focus-visible:ring-offset-zinc-950"
+                >
+                  <Box className="w-4 h-4" aria-hidden="true" />
+                  <span>{lang === 'zh' ? '进入 3D 空间展馆' : 'Enter 3D Pavilion'}</span>
+                  <ArrowRight className="w-4 h-4" aria-hidden="true" />
+                </a>
+              </div>
+            </section>
 
             {/* Interactive Publication-Grade Provenance & Pipeline Architecture Diagram (Archify + Diagram Design) */}
             <ProvenanceDiagram

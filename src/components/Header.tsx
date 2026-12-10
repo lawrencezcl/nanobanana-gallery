@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import type { Language } from '../types/case';
 import { TRANSLATIONS } from '../i18n/translations';
 
-export type AppRoute = 'explore' | 'categories' | 'admin' | 'about';
+export type AppRoute = 'explore' | 'pavilion' | 'categories' | 'admin' | 'about';
 
 interface HeaderProps {
   lang: Language;
@@ -39,6 +39,7 @@ export function Header({ lang, route, onNavigate, onToggleLang }: HeaderProps) {
   // Public navigation strictly excludes /admin so end-users never see or access backend management
   const navItems: { id: AppRoute; label: string; shortLabel: string; href: string }[] = [
     { id: 'explore', label: t.nav.explore, shortLabel: lang === 'zh' ? '灵感' : 'Explore', href: '/' },
+    { id: 'pavilion', label: t.nav.pavilion, shortLabel: '3D', href: '/3d' },
     { id: 'categories', label: t.nav.categories, shortLabel: lang === 'zh' ? '分类' : 'Topics', href: '/categories' },
     { id: 'about', label: t.nav.about, shortLabel: lang === 'zh' ? '合规' : 'About', href: '/about' },
   ];
