@@ -359,8 +359,8 @@ export async function onRequest(context: PagesMiddlewareContext): Promise<Respon
         ? `12 Nano Banana Prompt Categories — ${SITE_NAME}`
         : `12 大类 Nano Banana 提示词目录 — ${SITE_NAME}`,
       description: isEn
-        ? 'Browse 15,200+ curated Nano Banana 3 & Pro AI image prompts across 12 disciplines from portraits and e-commerce to 3D renders and typography.'
-        : '按人像自拍、产品电商、海报版式、3D 渲染、文字设计等 12 大创作分类浏览 15,200+ 条 Nano Banana 提示词与实测图例。',
+        ? 'Browse 25,200+ curated Nano Banana 3 & Pro AI image prompts across 12 disciplines from portraits and e-commerce to 3D renders and typography.'
+        : '按人像自拍、产品电商、海报版式、3D 渲染、文字设计等 12 大创作分类浏览 25,200+ 条 Nano Banana 提示词与实测图例。',
       canonical: urlStr,
       robots: isPreviewHost ? 'noindex, nofollow' : 'index, follow, max-image-preview:large, max-snippet:-1',
       ogType: 'website',
@@ -383,8 +383,8 @@ export async function onRequest(context: PagesMiddlewareContext): Promise<Respon
         ? `About, Provenance & Takedown — ${SITE_NAME}`
         : `关于、数据溯源与版权合规 — ${SITE_NAME}`,
       description: isEn
-        ? 'Learn about BananaGallery.art open-source curation across 5 repositories, dual-layer deduplication, C2PA provenance, and 24-hour takedown policy.'
-        : '了解 BananaGallery.art 的 5 大开源提示词信源、pHash/SimHash 双层去重标准、C2PA 凭证标注与 24 小时版权下架通道。',
+        ? 'Learn about BananaGallery.art open-source curation across 7 repositories, dual-layer deduplication, C2PA provenance, and 24-hour takedown policy.'
+        : '了解 BananaGallery.art 的 7 大开源提示词信源、pHash/SimHash 双层去重标准、C2PA 凭证标注与 24 小时版权下架通道。',
       canonical: urlStr,
       robots: isPreviewHost ? 'noindex, nofollow' : 'index, follow, max-image-preview:large',
       ogType: 'website',
@@ -403,11 +403,11 @@ export async function onRequest(context: PagesMiddlewareContext): Promise<Respon
     seo = {
       langAttr: isEn ? 'en' : 'zh-CN',
       title: isEn
-        ? `${SITE_NAME} — 15,200+ Nano Banana Image Prompts`
-        : `${SITE_NAME} — 15,200+ Nano Banana 提示词灵感库`,
+        ? `${SITE_NAME} — 25,200+ Nano Banana Image Prompts`
+        : `${SITE_NAME} — 25,200+ Nano Banana 提示词灵感库`,
       description: isEn
-        ? 'Explore 15,200+ curated Nano Banana 3, Pro & 2.1 AI image prompts across 12 categories with bilingual search, prompt anatomy breakdown, and one-click copy.'
-        : 'BananaGallery.art 聚合 15,200+ 条 Nano Banana 3 / Pro / 2.1 高清文生图案例与原始提示词，覆盖人像、电商、海报、3D、字体等 12 大类，支持中英文检索与一键复制。',
+        ? 'Explore 25,200+ curated Nano Banana 3, Pro & 2.1 AI image prompts across 12 categories with bilingual search, prompt anatomy breakdown, and one-click copy.'
+        : 'BananaGallery.art 聚合 25,200+ 条 Nano Banana 3 / Pro / 2.1 高清文生图案例与原始提示词，覆盖人像、电商、海报、3D、字体等 12 大类，支持中英文检索与一键复制。',
       canonical: `${SITE_URL}/`,
       robots: isPreviewHost
         ? 'noindex, nofollow'

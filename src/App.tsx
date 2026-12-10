@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Check, ShieldCheck } from 'lucide-react';
+import { ArrowUp, Check, ShieldCheck } from 'lucide-react';
 import type {
   CaseStatus,
   FilterState,
@@ -42,6 +42,7 @@ const STORAGE_KEYS = {
   tickets: 'nanobanana_takedowns_v1',
   lang: 'nanobanana_lang_v1',
   saved: 'nanobanana_saved_v1',
+  theme: 'nanobanana_theme_v1',
 };
 
 interface AdminOverrides {
@@ -119,14 +120,20 @@ export default function App() {
   const [visibleLimit, setVisibleLimit] = useState(PAGE_STEP);
   const [activeCaseId, setActiveCaseId] = useState<string | null>(null);
   const [copiedId, setCopiedId] = useState<string | null>(null);
+  const [toastMessage, setToastMessage] = useState<string | null>(null);
   const [savedIdList, setSavedIdList] = useState<string[]>(() =>
     loadJson<string[]>(STORAGE_KEYS.saved, []),
   );
   const [savedOnly, setSavedOnly] = useState(false);
   const [desktopCols, setDesktopCols] = useState<4 | 5>(5);
+  const [theme, setTheme] = useState<'light' | 'dark'>(() =>
+    loadJson<'light' | 'dark'>(STORAGE_KEYS.theme, 'light'),
+  );
+  const [showBackToTop, setShowBackToTop] = useState(false);
 
   const searchInputRef = useRef<HTMLInputElement | null>(null);
   const gallerySectionRef = useRef<HTMLDivElement | null>(null);
+  const toastTimerRef = useRef<number | null>(null);
 
   const savedIds = useMemo(() => new Set(savedIdList), [savedIdList]);
 
@@ -284,6 +291,33 @@ export default function App() {
       // Ignore storage quota issues
     }
   }, [savedIdList]);
+
+  useEffect(() => {
+    try {
+      window.localStorage.setItem(STORAGE_KEYS.theme, JSON.stringify(theme));
+      const root = document.documentElement;
+      if (theme === 'dark') {
+        root.classList.add('dark');
+      } else {
+        root.classList.remove('dark');
+      }
+      const themeColorMeta = document.querySelector('meta[name="theme-color"]');
+      if (themeColorMeta) {
+        themeColorMeta.setAttribute('content', theme === 'dark' ? '#09090B' : '#FAFAFA');
+      }
+    } catch {
+      // Ignore storage quota issues
+    }
+  }, [theme]);
+
+  useEffect(() => {
+    const onScroll = () => {
+      setShowBackToTop(window.scrollY > 900);
+    };
+    window.addEventListener('scroll', onScroll, { passive: true });
+    onScroll();
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
 
   // Global '/' shortcut to focus the gallery search input on public routes
   useEffect(() => {
@@ -467,11 +501,20 @@ export default function App() {
     pushCleanUrl(buildRoutePath(route, selectedCategorySlug));
   };
 
+  const triggerToast = (msg: string) => {
+    setToastMessage(msg);
+    if (toastTimerRef.current) window.clearTimeout(toastTimerRef.current);
+    toastTimerRef.current = window.setTimeout(() => {
+      setToastMessage(null);
+    }, 2000);
+  };
+
   const handleCopyPrompt = (item: PromptCase) => {
     if (navigator.clipboard && navigator.clipboard.writeText) {
       navigator.clipboard.writeText(item.promptText).catch(() => {});
     }
     setCopiedId(item.id);
+    triggerToast(lang === 'zh' ? '提示词已复制到剪贴板' : 'Prompt copied to clipboard');
     setOverrides((prev) => ({
       ...prev,
       copiesDelta: {
@@ -482,6 +525,10 @@ export default function App() {
     window.setTimeout(() => {
       setCopiedId((current) => (current === item.id ? null : current));
     }, 1800);
+  };
+
+  const handleShareLink = () => {
+    triggerToast(lang === 'zh' ? '作品直达链接已复制' : 'Shareable permalink copied');
   };
 
   const handleSelectTagFromModal = (tag: string) => {
@@ -801,7 +848,14 @@ export default function App() {
 
   // PUBLIC GALLERY APPLICATION (Zero links or references to /admin)
   return (
-    <div className="min-h-screen flex flex-col bg-[#FAFAFA] text-zinc-950">
+    <div className="min-h-screen flex flex-col bg-[#FAFAFA] dark:bg-[#09090B] text-zinc-950 dark:text-zinc-50 transition-colors">
+      <a
+        href="#main-gallery"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:px-4 focus:py-2 focus:bg-[#F5C400] focus:text-zinc-950 focus:text-xs focus:font-semibold focus:rounded-lg"
+      >
+        {lang === 'zh' ? '跳至主内容' : 'Skip to main content'}
+      </a>
+
       <Header
         lang={lang}
         route={route}
@@ -809,7 +863,10 @@ export default function App() {
         onToggleLang={() => setLang((prev) => (prev === 'zh' ? 'en' : 'zh'))}
       />
 
-      <main className="flex-1 max-w-[1760px] w-full mx-auto px-4 sm:px-6 lg:px-10 py-6 sm:py-9">
+      <main
+        id="main-gallery"
+        className="flex-1 max-w-[1760px] w-full mx-auto px-4 sm:px-6 lg:px-10 py-6 sm:py-9"
+      >
         {route === 'explore' && (
           <div className="space-y-8">
             {/* Flagship Widescreen Asymmetric Hero + Featured Mosaic + Curated Collections */}
@@ -841,7 +898,7 @@ export default function App() {
               }}
             />
 
-            {/* Search + 12 Categories + Multi-Facet Filters + Saved & Density Controls */}
+            {/* Search + 12 Categories + Multi-Facet Filters + Saved, Density & Studio Darkroom Controls */}
             <div ref={gallerySectionRef} className="scroll-mt-20 space-y-6">
               <FilterBar
                 lang={lang}
@@ -857,6 +914,8 @@ export default function App() {
                 }}
                 desktopCols={desktopCols}
                 onChangeDesktopCols={setDesktopCols}
+                theme={theme}
+                onToggleTheme={() => setTheme((prev) => (prev === 'dark' ? 'light' : 'dark'))}
                 searchInputRef={searchInputRef}
                 onChange={(next) => {
                   setFilters(next);
@@ -893,55 +952,89 @@ export default function App() {
             {/* Open-Source Provenance & Trust Authority Band */}
             <section
               aria-label={lang === 'zh' ? '数据溯源与合规说明' : 'Data Provenance & Standards'}
-              className="mt-12 p-6 sm:p-8 bg-white border border-zinc-200 rounded-2xl space-y-5"
+              className="mt-12 p-6 sm:p-8 bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-2xl space-y-5"
             >
               <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-3">
                 <div className="space-y-1.5 max-w-3xl">
-                  <div className="inline-flex items-center gap-2 text-xs font-mono text-zinc-500">
-                    <ShieldCheck className="w-4 h-4 text-zinc-900" aria-hidden="true" />
-                    <span>OPEN-SOURCE PROVENANCE · C2PA / SYNTHID</span>
+                  <div className="inline-flex items-center gap-2 text-xs font-mono text-zinc-500 dark:text-zinc-400">
+                    <ShieldCheck className="w-4 h-4 text-zinc-900 dark:text-[#F5C400]" aria-hidden="true" />
+                    <span>Open-Source Provenance · C2PA / SynthID</span>
                   </div>
-                  <h2 className="font-display text-lg sm:text-xl font-bold text-zinc-950">
+                  <h2 className="font-display text-lg sm:text-xl font-bold text-zinc-950 dark:text-zinc-50">
                     {lang === 'zh'
-                      ? '5 大透明开源信源与双层去重标准'
-                      : '5 Open-Source Datasets & Dual-Layer Dedup'}
+                      ? '7 大透明开源信源与双层去重标准'
+                      : '7 Open-Source Datasets & Dual-Layer Dedup'}
                   </h2>
-                  <p className="text-xs sm:text-sm text-zinc-600 leading-relaxed">
+                  <p className="text-xs sm:text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed">
                     {lang === 'zh'
-                      ? 'BananaGallery.art 实时同步 5 大开源社区提示词库，通过 pHash 与 64-bit SimHash 双层去重、双语 SFW 过滤及 12 分类均衡控制，保留每条提示词的原始作者署名与 C2PA 内容凭证状态。'
-                      : 'Synced every 4 hours across 5 curated GitHub prompt datasets with perceptual + SimHash deduplication, bilingual SFW safety screening, full author attribution, and C2PA transparency.'}
+                      ? 'BananaGallery.art 实时同步 7 大开源社区提示词库（总计 25,200+ 条精选入库），通过 pHash 与 64-bit SimHash 双层去重、双语 SFW 过滤及 12 分类均衡控制，保留每条提示词的原始作者署名与 C2PA 内容凭证状态。'
+                      : 'Synced every 4 hours across 7 curated GitHub prompt datasets (25,200+ live indexed) with perceptual + SimHash deduplication, bilingual SFW safety screening, full author attribution, and C2PA transparency.'}
                   </p>
                 </div>
               </div>
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 text-xs">
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
                 {[
                   {
                     repo: 'YouMind-OpenLab/nano-banana-pro',
-                    desc: lang === 'zh' ? '23,100+ 结构化 Nano Banana Pro 样本库' : '23,100+ structured Nano Banana Pro prompts',
+                    desc:
+                      lang === 'zh'
+                        ? '23,100+ 结构化 Nano Banana Pro 样本库'
+                        : '23,100+ structured Nano Banana Pro prompts',
+                  },
+                  {
+                    repo: 'YouMind-OpenLab/gpt-image-2-prompts-search',
+                    desc:
+                      lang === 'zh'
+                        ? '27,300+ 跨模态高清视觉提示词检索库'
+                        : '27,300+ high-res visual prompt search index',
                   },
                   {
                     repo: 'YouMind-OpenLab/ai-image-prompts-skill',
-                    desc: lang === 'zh' ? '跨模型通用高质视觉提示词合集' : 'Cross-model visual prompt skill index',
+                    desc:
+                      lang === 'zh'
+                        ? '跨模型通用高质视觉提示词合集'
+                        : 'Cross-model visual prompt skill index',
                   },
                   {
                     repo: 'jau123/nanobanana-trending-prompts',
-                    desc: lang === 'zh' ? '1,400+ X 平台高互动爆款实测案例' : '1,400+ trending creator prompts',
+                    desc:
+                      lang === 'zh'
+                        ? '1,400+ X 平台高互动爆款实测案例'
+                        : '1,400+ trending creator prompts',
                   },
                   {
                     repo: 'songguoxs/gpt4o-image-prompts',
-                    desc: lang === 'zh' ? '1,050+ 中文精选视觉与海报样板' : '1,050+ Chinese curated visual prompts',
+                    desc:
+                      lang === 'zh'
+                        ? '1,050+ 中文精选视觉与海报样板'
+                        : '1,050+ Chinese curated visual prompts',
+                  },
+                  {
+                    repo: 'freestylefly/awesome-gpt-image-2',
+                    desc:
+                      lang === 'zh'
+                        ? '520+ 精选构图与创意视觉合集'
+                        : '520+ curated editorial & creative prompts',
                   },
                   {
                     repo: 'glidea/banana-prompt-quicker',
-                    desc: lang === 'zh' ? '中文创作者精选提示词与排版样板' : 'Chinese-curated creative & typography prompts',
+                    desc:
+                      lang === 'zh'
+                        ? '中文创作者精选提示词与排版样板'
+                        : 'Chinese-curated creative & typography prompts',
                   },
                 ].map((src) => (
                   <div
                     key={src.repo}
-                    className="p-3.5 bg-zinc-50 border border-zinc-200/80 rounded-xl space-y-1"
+                    className="p-3.5 bg-zinc-50 dark:bg-zinc-950 border border-zinc-200/80 dark:border-zinc-800 rounded-xl space-y-1"
                   >
-                    <p className="font-mono font-semibold text-zinc-900 truncate" title={src.repo}>{src.repo}</p>
-                    <p className="text-zinc-500">{src.desc}</p>
+                    <p
+                      className="font-mono font-semibold text-zinc-900 dark:text-zinc-100 truncate"
+                      title={src.repo}
+                    >
+                      {src.repo}
+                    </p>
+                    <p className="text-zinc-500 dark:text-zinc-400">{src.desc}</p>
                   </div>
                 ))}
               </div>
@@ -950,13 +1043,17 @@ export default function App() {
             {/* Editorial FAQ Section matching FAQPage Schema.org structured data */}
             <section
               aria-label={lang === 'zh' ? '常见问题与使用说明' : 'Frequently Asked Questions'}
-              className="mt-8 p-6 sm:p-8 bg-white border border-zinc-200 rounded-2xl space-y-4"
+              className="mt-8 p-6 sm:p-8 bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-2xl space-y-4"
             >
               <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
-                <h2 className="font-display text-lg sm:text-xl font-bold text-zinc-950">
-                  {lang === 'zh' ? '关于 BananaGallery.art 的常见问题' : 'Frequently Asked Questions'}
+                <h2 className="font-display text-lg sm:text-xl font-bold text-zinc-950 dark:text-zinc-50">
+                  {lang === 'zh'
+                    ? '关于 BananaGallery.art 的常见问题'
+                    : 'Frequently Asked Questions'}
                 </h2>
-                <span className="text-xs font-mono text-zinc-400">FAQ · NANO BANANA PROMPT ARCHIVE</span>
+                <span className="text-xs font-mono text-zinc-400 dark:text-zinc-500">
+                  FAQ · Nano Banana Prompt Archive
+                </span>
               </div>
               <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                 {[
@@ -967,8 +1064,8 @@ export default function App() {
                         : 'What is BananaGallery.art and which models are covered?',
                     a:
                       lang === 'zh'
-                        ? 'BananaGallery.art 是面向全球创作者的免费中英双语 AI 视觉提示词灵感库，目前已去重收录 15,200+ 条 Nano Banana 3、Nano Banana Pro 与 Nano Banana 2.1 高清实测图例与原始 Prompt，覆盖人像、电商产品、海报版式、3D 渲染、字体设计等 12 大创作分类。'
-                        : 'BananaGallery.art is a free bilingual (Chinese & English) AI prompt gallery indexing over 15,200 curated Nano Banana 3, Pro, and 2.1 text-to-image examples across 12 creative categories.',
+                        ? 'BananaGallery.art 是面向全球创作者的免费中英双语 AI 视觉提示词灵感库，目前已去重收录 25,200+ 条 Nano Banana 3、Nano Banana Pro 与 Nano Banana 2.1 高清实测图例与原始 Prompt，覆盖人像、电商产品、海报版式、3D 渲染、字体设计等 12 大创作分类。'
+                        : 'BananaGallery.art is a free bilingual (Chinese & English) AI prompt gallery indexing over 25,200 curated Nano Banana 3, Pro, and 2.1 text-to-image examples across 12 creative categories.',
                   },
                   {
                     q:
@@ -977,8 +1074,8 @@ export default function App() {
                         : 'How can I search, dissect, and reuse prompts?',
                     a:
                       lang === 'zh'
-                        ? '支持中英文全文搜索（按 / 快捷聚焦）、按模型代际/画幅比例/分辨率筛选，以及本地收藏夹。点击任意作品卡片即可打开高清灯箱，查看主体、场景、风格、镜头、光照与文字的结构拆解，并一键复制完整 Prompt。'
-                        : 'Use bilingual full-text search (press / to focus), filter by model generation, aspect ratio, or resolution, and open any artwork to inspect its color-coded Prompt Anatomy breakdown or copy with one click.',
+                        ? '支持中英文全文搜索（按 / 快捷聚焦）、按模型代际/画幅比例/分辨率筛选、浅色画廊/暗房深色切换与本地收藏夹。点击任意作品卡片即可打开高清灯箱，查看主体、场景、风格、镜头、光照与文字的结构拆解，并一键复制 Prompt 或分享链接。'
+                        : 'Use bilingual full-text search (press / to focus), filter by model generation, aspect ratio, or resolution, switch between Gallery Daylight and Studio Darkroom, and open any artwork to inspect its Prompt Anatomy breakdown or copy with one click.',
                   },
                   {
                     q:
@@ -987,19 +1084,21 @@ export default function App() {
                         : 'How often is the library synced and how is provenance handled?',
                     a:
                       lang === 'zh'
-                        ? '开源自动化流水线每 4 小时同步 5 大开源提示词仓库，经过 pHash 与 64-bit SimHash 双层去重及双语安全过滤后入库；每条作品均保留原始作者署名、出处链接与 C2PA 内容凭证标识，并提供 24 小时版权下架通道。'
-                        : 'Our open-source pipeline syncs 5 GitHub repositories every 4 hours with pHash + 64-bit SimHash deduplication, bilingual SFW screening, author attribution, C2PA markers, and a 24-hour takedown channel.',
+                        ? '开源自动化流水线每 4 小时同步 7 大开源提示词仓库，经过 pHash 与 64-bit SimHash 双层去重及双语安全过滤后入库；每条作品均保留原始作者署名、出处链接与 C2PA 内容凭证标识，并提供 24 小时版权下架通道。'
+                        : 'Our open-source pipeline syncs 7 GitHub repositories every 4 hours with pHash + 64-bit SimHash deduplication, bilingual SFW screening, author attribution, C2PA markers, and a 24-hour takedown channel.',
                   },
                 ].map((faq) => (
                   <details
                     key={faq.q}
                     open
-                    className="p-4 bg-zinc-50 border border-zinc-200/80 rounded-xl group"
+                    className="p-4 bg-zinc-50 dark:bg-zinc-950 border border-zinc-200/80 dark:border-zinc-800 rounded-xl group"
                   >
-                    <summary className="text-xs sm:text-sm font-semibold text-zinc-950 cursor-pointer list-none flex items-start justify-between gap-2">
+                    <summary className="text-xs sm:text-sm font-semibold text-zinc-950 dark:text-zinc-100 cursor-pointer list-none flex items-start justify-between gap-2">
                       <span>{faq.q}</span>
                     </summary>
-                    <p className="mt-2.5 text-xs text-zinc-600 leading-relaxed">{faq.a}</p>
+                    <p className="mt-2.5 text-xs text-zinc-600 dark:text-zinc-400 leading-relaxed">
+                      {faq.a}
+                    </p>
                   </details>
                 ))}
               </div>
@@ -1018,6 +1117,8 @@ export default function App() {
             filters={effectiveFilters}
             copiedId={copiedId}
             visibleLimit={visibleLimit}
+            theme={theme}
+            onToggleTheme={() => setTheme((prev) => (prev === 'dark' ? 'light' : 'dark'))}
             onSelectCategorySlug={handleSelectCategorySlug}
             onFilterChange={(next) => {
               setFilters(next);
@@ -1043,32 +1144,34 @@ export default function App() {
       </main>
 
       {/* Semantic Editorial Footer with Crawlable 12-Category Internal Links & Feeds (Public Only) */}
-      <footer className="border-t border-zinc-200 bg-white mt-16">
+      <footer className="border-t border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 mt-16">
         <div className="max-w-[1760px] mx-auto px-4 sm:px-6 lg:px-10 py-10 space-y-8">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
             <div className="lg:col-span-4 space-y-2.5">
-              <p className="font-display text-base font-bold text-zinc-950">BananaGallery.art</p>
-              <p className="text-xs text-zinc-500 leading-relaxed max-w-sm">
-                {lang === 'zh'
-                  ? '面向设计师、摄影师与 AI 创作者的 15,200+ 条 Nano Banana 3 / Pro / 2.1 中英双语提示词视觉档案库。'
-                  : 'Curated bilingual archive of 15,200+ Nano Banana 3, Pro & 2.1 text-to-image prompts for designers, photographers, and AI creators.'}
+              <p className="font-display text-base font-bold text-zinc-950 dark:text-zinc-50">
+                BananaGallery.art
               </p>
-              <div className="flex flex-wrap items-center gap-3 pt-1 text-xs text-zinc-500">
+              <p className="text-xs text-zinc-500 dark:text-zinc-400 leading-relaxed max-w-sm">
+                {lang === 'zh'
+                  ? '面向设计师、摄影师与 AI 创作者的 25,200+ 条 Nano Banana 3 / Pro / 2.1 中英双语提示词视觉档案库。'
+                  : 'Curated bilingual archive of 25,200+ Nano Banana 3, Pro & 2.1 text-to-image prompts for designers, photographers, and AI creators.'}
+              </p>
+              <div className="flex flex-wrap items-center gap-3 pt-1 text-xs text-zinc-500 dark:text-zinc-400">
                 <a
                   href="/rss.xml"
-                  className="hover:text-zinc-950 underline underline-offset-4"
+                  className="hover:text-zinc-950 dark:hover:text-white underline underline-offset-4"
                 >
                   RSS Feed
                 </a>
                 <a
                   href="/sitemap.xml"
-                  className="hover:text-zinc-950 underline underline-offset-4"
+                  className="hover:text-zinc-950 dark:hover:text-white underline underline-offset-4"
                 >
                   Sitemap
                 </a>
                 <a
                   href="/llms.txt"
-                  className="hover:text-zinc-950 underline underline-offset-4"
+                  className="hover:text-zinc-950 dark:hover:text-white underline underline-offset-4"
                 >
                   llms.txt
                 </a>
@@ -1078,7 +1181,7 @@ export default function App() {
                     e.preventDefault();
                     handleNavigate('about');
                   }}
-                  className="hover:text-zinc-950 underline underline-offset-4 cursor-pointer"
+                  className="hover:text-zinc-950 dark:hover:text-white underline underline-offset-4 cursor-pointer"
                 >
                   {t.nav.about}
                 </a>
@@ -1089,8 +1192,8 @@ export default function App() {
               aria-label={lang === 'zh' ? '12 大分类导航' : '12 Prompt Categories'}
               className="lg:col-span-8"
             >
-              <p className="text-[11px] font-mono uppercase tracking-wider text-zinc-400 mb-3">
-                {lang === 'zh' ? '12 大提示词专题目录' : '12 CURATED PROMPT CATEGORIES'}
+              <p className="text-[11px] font-mono tracking-wider text-zinc-400 dark:text-zinc-500 mb-3">
+                {lang === 'zh' ? '12 大提示词专题目录' : '12 Curated Prompt Categories'}
               </p>
               <ul className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-x-4 gap-y-2 text-xs">
                 {CATEGORIES.map((cat) => (
@@ -1102,10 +1205,10 @@ export default function App() {
                         setRoute('categories');
                         handleSelectCategorySlug(cat.slug);
                       }}
-                      className="text-zinc-600 hover:text-zinc-950 transition-colors inline-flex items-center gap-1.5"
+                      className="text-zinc-600 dark:text-zinc-400 hover:text-zinc-950 dark:hover:text-white transition-colors inline-flex items-center gap-1.5"
                     >
                       <span>{lang === 'zh' ? cat.nameZh : cat.nameEn}</span>
-                      <span className="font-mono text-[10px] text-zinc-400 tabular-nums">
+                      <span className="font-mono text-[10px] text-zinc-400 dark:text-zinc-500 tabular-nums">
                         {(categoryCounts.get(cat.id) ?? 0).toLocaleString()}
                       </span>
                     </a>
@@ -1115,7 +1218,7 @@ export default function App() {
             </nav>
           </div>
 
-          <div className="pt-5 border-t border-zinc-100 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2 text-xs text-zinc-400">
+          <div className="pt-5 border-t border-zinc-100 dark:border-zinc-800/80 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2 text-xs text-zinc-400 dark:text-zinc-500">
             <p>{t.footer.disclaimer}</p>
             <div className="flex items-center gap-4">
               <a
@@ -1124,7 +1227,7 @@ export default function App() {
                   e.preventDefault();
                   setLang('zh');
                 }}
-                className="hover:text-zinc-800 cursor-pointer"
+                className="hover:text-zinc-800 dark:hover:text-zinc-200 cursor-pointer"
               >
                 中文版
               </a>
@@ -1134,7 +1237,7 @@ export default function App() {
                   e.preventDefault();
                   setLang('en');
                 }}
-                className="hover:text-zinc-800 cursor-pointer"
+                className="hover:text-zinc-800 dark:hover:text-zinc-200 cursor-pointer"
               >
                 English
               </a>
@@ -1144,7 +1247,7 @@ export default function App() {
         </div>
       </footer>
 
-      {/* Case Detail Lightbox Modal with Prev/Next Navigation & Bookmarking */}
+      {/* Case Detail Lightbox Modal with Prev/Next Navigation, Share Permalink & Bookmarking */}
       <CaseDetailModal
         lang={lang}
         item={activeCase}
@@ -1154,21 +1257,35 @@ export default function App() {
         copiedId={copiedId}
         isSaved={activeCase ? savedIds.has(activeCase.id) : false}
         onToggleSave={handleToggleSave}
+        onShareLink={handleShareLink}
         onClose={handleCloseCase}
         onCopyPrompt={handleCopyPrompt}
         onSelectCase={handleSelectCase}
         onSelectTag={handleSelectTagFromModal}
       />
 
-      {/* Crisp Floating Copy Confirmation Toast */}
-      {copiedId && (
+      {/* Floating Back-to-Top Action (44x44px touch target) */}
+      {showBackToTop && (
+        <button
+          type="button"
+          onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
+          aria-label={lang === 'zh' ? '返回顶部' : 'Back to top'}
+          title={lang === 'zh' ? '返回顶部' : 'Back to top'}
+          className="fixed bottom-6 right-5 z-40 w-11 h-11 rounded-xl bg-zinc-950 dark:bg-[#F5C400] text-white dark:text-zinc-950 border border-zinc-800 dark:border-[#E5B800] shadow-lg inline-flex items-center justify-center hover:scale-105 transition-transform cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F5C400]"
+        >
+          <ArrowUp className="w-5 h-5" aria-hidden="true" />
+        </button>
+      )}
+
+      {/* Crisp Floating Action Confirmation Toast */}
+      {toastMessage && (
         <div
           role="status"
           aria-live="polite"
-          className="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 bg-zinc-950 text-white text-xs font-medium rounded-xl shadow-lg border border-zinc-800 inline-flex items-center gap-2"
+          className="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 bg-zinc-950 dark:bg-zinc-100 text-white dark:text-zinc-950 text-xs font-medium rounded-xl shadow-lg border border-zinc-800 dark:border-zinc-200 inline-flex items-center gap-2 whitespace-nowrap"
         >
-          <Check className="w-4 h-4 text-[#F5C400]" aria-hidden="true" />
-          <span>{lang === 'zh' ? '提示词已复制到剪贴板' : 'Prompt copied to clipboard'}</span>
+          <Check className="w-4 h-4 text-[#F5C400] dark:text-emerald-600" aria-hidden="true" />
+          <span>{toastMessage}</span>
         </div>
       )}
     </div>

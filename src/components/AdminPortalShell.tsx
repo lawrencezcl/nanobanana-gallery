@@ -183,9 +183,11 @@ export function AdminPortalShell({
   // Managed open-source sync sources toggle state
   const [enabledSources, setEnabledSources] = useState<Record<string, boolean>>({
     youmind: true,
+    youmind_gpt2: true,
     youmind_ai: true,
     jau123: true,
     songguoxs: true,
+    freestylefly: true,
     glidea: true,
   });
 
@@ -1221,8 +1223,8 @@ export function AdminPortalShell({
                 </h1>
                 <p className="text-xs text-zinc-600 mt-1">
                   {isZh
-                    ? '管理 GitHub Actions 每 4 小时自动同步流水线与 5 大上游开源提示词仓库（当前总库 15,200+）。'
-                    : 'Manage the 4-hour GitHub Actions ingestion cadence across 5 upstream open-source prompt repositories (15,200+ live).'}
+                    ? '管理 GitHub Actions 每 4 小时自动同步流水线与 7 大上游开源提示词仓库（当前总库 25,200+）。'
+                    : 'Manage the 4-hour GitHub Actions ingestion cadence across 7 upstream open-source prompt repositories (25,200+ live).'}
                 </p>
               </div>
               <button
@@ -1236,13 +1238,19 @@ export function AdminPortalShell({
             </div>
 
             {/* Active Sources */}
-            <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-5 gap-4">
+            <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4">
               {[
                 {
                   key: 'youmind',
                   name: 'YouMind-OpenLab/nano-banana-pro',
                   type: 'GitHub Structured Dataset',
-                  yields: '23,101 raw -> 12,600+ unique',
+                  yields: '23,101 raw -> SimHash deduped',
+                },
+                {
+                  key: 'youmind_gpt2',
+                  name: 'YouMind-OpenLab/gpt-image-2-prompts-search',
+                  type: 'High-Res Visual Search Index',
+                  yields: '27,316 verified SFW prompts',
                 },
                 {
                   key: 'youmind_ai',
@@ -1261,6 +1269,12 @@ export function AdminPortalShell({
                   name: 'songguoxs/gpt4o-image-prompts',
                   type: 'Chinese Visual Prompt Archive',
                   yields: '988 SFW jsDelivr CDN prompts',
+                },
+                {
+                  key: 'freestylefly',
+                  name: 'freestylefly/awesome-gpt-image-2',
+                  type: 'Curated Visual Prompts',
+                  yields: '528 verified jsDelivr prompts',
                 },
                 {
                   key: 'glidea',

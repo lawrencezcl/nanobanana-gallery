@@ -90,27 +90,33 @@ export function AboutComplianceView({
 
   return (
     <div className="space-y-12 max-w-5xl">
-      <div className="space-y-2 pb-6 border-b border-zinc-200">
-        <h1 className="font-display text-3xl sm:text-4xl font-bold tracking-tight text-zinc-950 text-balance">
+      <div className="space-y-2 pb-6 border-b border-zinc-200 dark:border-zinc-800">
+        <h1 className="font-display text-3xl sm:text-4xl font-bold tracking-tight text-zinc-950 dark:text-zinc-50 text-balance">
           {t.about.title}
         </h1>
-        <p className="text-sm text-zinc-600 max-w-2xl leading-relaxed">{t.about.subtitle}</p>
+        <p className="text-sm text-zinc-600 dark:text-zinc-400 max-w-2xl leading-relaxed">
+          {t.about.subtitle}
+        </p>
       </div>
 
       {/* Architecture Overview */}
       <section className="space-y-5">
-        <h2 className="font-display text-xl font-semibold text-zinc-950">{t.about.archTitle}</h2>
+        <h2 className="font-display text-xl font-semibold text-zinc-950 dark:text-zinc-50">
+          {t.about.archTitle}
+        </h2>
         <div className="grid grid-cols-1 md:grid-cols-5 gap-4">
           {ARCH_LAYERS.map((layer) => (
             <div
               key={layer.num}
-              className="p-4 bg-white border border-zinc-200 rounded-xl space-y-2"
+              className="p-4 bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-xl space-y-2"
             >
-              <p className="font-mono tabular-nums text-xs text-zinc-400">{layer.num}</p>
-              <h3 className="font-display text-sm font-semibold text-zinc-950">
+              <p className="font-mono tabular-nums text-xs text-zinc-400 dark:text-zinc-500">
+                {layer.num}
+              </p>
+              <h3 className="font-display text-sm font-semibold text-zinc-950 dark:text-zinc-50">
                 {lang === 'zh' ? layer.zh : layer.en}
               </h3>
-              <p className="text-xs text-zinc-600 leading-relaxed">
+              <p className="text-xs text-zinc-600 dark:text-zinc-400 leading-relaxed">
                 {lang === 'zh' ? layer.descZh : layer.descEn}
               </p>
             </div>
@@ -121,28 +127,32 @@ export function AboutComplianceView({
       {/* Compliance & Takedown 2-Column Split */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
         <section className="lg:col-span-5 space-y-5">
-          <div className="p-5 bg-white border border-zinc-200 rounded-xl space-y-3">
-            <div className="flex items-center gap-2 text-zinc-950 font-semibold text-sm">
-              <ShieldCheck className="w-4 h-4" aria-hidden="true" />
+          <div className="p-5 bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-xl space-y-3">
+            <div className="flex items-center gap-2 text-zinc-950 dark:text-zinc-50 font-semibold text-sm">
+              <ShieldCheck className="w-4 h-4 dark:text-[#F5C400]" aria-hidden="true" />
               <h2>{t.about.complianceTitle}</h2>
             </div>
-            <p className="text-sm text-zinc-600 leading-relaxed">{t.about.disclaimerBody}</p>
-            <p className="text-sm text-zinc-600 leading-relaxed pt-2 border-t border-zinc-100">
+            <p className="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed">
+              {t.about.disclaimerBody}
+            </p>
+            <p className="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed pt-2 border-t border-zinc-100 dark:border-zinc-800">
               {t.about.c2paBody}
             </p>
           </div>
 
           {tickets.length > 0 && (
-            <div className="p-5 bg-white border border-zinc-200 rounded-xl space-y-3">
-              <h3 className="text-xs font-semibold text-zinc-500">{t.about.recentTickets}</h3>
-              <ul className="divide-y divide-zinc-100 text-xs">
+            <div className="p-5 bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-xl space-y-3">
+              <h3 className="text-xs font-semibold text-zinc-500 dark:text-zinc-400">
+                {t.about.recentTickets}
+              </h3>
+              <ul className="divide-y divide-zinc-100 dark:divide-zinc-800 text-xs">
                 {tickets.map((tk) => (
                   <li key={tk.id} className="py-2.5 space-y-0.5">
                     <div className="flex items-center justify-between font-mono tabular-nums">
-                      <span className="text-zinc-900 font-medium">{tk.id}</span>
-                      <span className="text-emerald-700">{tk.status}</span>
+                      <span className="text-zinc-900 dark:text-zinc-100 font-medium">{tk.id}</span>
+                      <span className="text-emerald-700 dark:text-emerald-400">{tk.status}</span>
                     </div>
-                    <p className="text-zinc-600 truncate">
+                    <p className="text-zinc-600 dark:text-zinc-400 truncate">
                       {tk.caseId} · {tk.reason}
                     </p>
                   </li>
@@ -152,18 +162,21 @@ export function AboutComplianceView({
           )}
         </section>
 
-        <section className="lg:col-span-7 p-6 bg-white border border-zinc-200 rounded-xl space-y-4">
+        <section className="lg:col-span-7 p-6 bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-xl space-y-4">
           <div className="space-y-1">
-            <h2 className="font-display text-lg font-semibold text-zinc-950">
+            <h2 className="font-display text-lg font-semibold text-zinc-950 dark:text-zinc-50">
               {t.about.takedownTitle}
             </h2>
-            <p className="text-xs text-zinc-600">{t.about.takedownDesc}</p>
+            <p className="text-xs text-zinc-600 dark:text-zinc-400">{t.about.takedownDesc}</p>
           </div>
 
           <form onSubmit={handleSubmit} noValidate className="space-y-4">
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
-                <label htmlFor="td-case" className="block text-xs font-medium text-zinc-700 mb-1">
+                <label
+                  htmlFor="td-case"
+                  className="block text-xs font-medium text-zinc-700 dark:text-zinc-300 mb-1"
+                >
                   {t.about.fieldCaseId}
                 </label>
                 <input
@@ -171,11 +184,14 @@ export function AboutComplianceView({
                   type="text"
                   value={caseId}
                   onChange={(e) => setCaseId(e.target.value)}
-                  className="w-full h-10 px-3 text-sm bg-zinc-50 border border-zinc-200 rounded-lg focus:outline-none focus:border-zinc-900"
+                  className="w-full h-10 px-3 text-sm bg-zinc-50 dark:bg-zinc-950 text-zinc-950 dark:text-zinc-100 border border-zinc-200 dark:border-zinc-800 rounded-lg focus:outline-none focus:border-zinc-900 dark:focus:border-[#F5C400]"
                 />
               </div>
               <div>
-                <label htmlFor="td-name" className="block text-xs font-medium text-zinc-700 mb-1">
+                <label
+                  htmlFor="td-name"
+                  className="block text-xs font-medium text-zinc-700 dark:text-zinc-300 mb-1"
+                >
                   {t.about.fieldName}
                 </label>
                 <input
@@ -183,14 +199,17 @@ export function AboutComplianceView({
                   type="text"
                   value={reporterName}
                   onChange={(e) => setReporterName(e.target.value)}
-                  className="w-full h-10 px-3 text-sm bg-zinc-50 border border-zinc-200 rounded-lg focus:outline-none focus:border-zinc-900"
+                  className="w-full h-10 px-3 text-sm bg-zinc-50 dark:bg-zinc-950 text-zinc-950 dark:text-zinc-100 border border-zinc-200 dark:border-zinc-800 rounded-lg focus:outline-none focus:border-zinc-900 dark:focus:border-[#F5C400]"
                 />
               </div>
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
-                <label htmlFor="td-email" className="block text-xs font-medium text-zinc-700 mb-1">
+                <label
+                  htmlFor="td-email"
+                  className="block text-xs font-medium text-zinc-700 dark:text-zinc-300 mb-1"
+                >
                   {t.about.fieldEmail} *
                 </label>
                 <input
@@ -199,11 +218,14 @@ export function AboutComplianceView({
                   required
                   value={reporterEmail}
                   onChange={(e) => setReporterEmail(e.target.value)}
-                  className="w-full h-10 px-3 text-sm bg-zinc-50 border border-zinc-200 rounded-lg focus:outline-none focus:border-zinc-900"
+                  className="w-full h-10 px-3 text-sm bg-zinc-50 dark:bg-zinc-950 text-zinc-950 dark:text-zinc-100 border border-zinc-200 dark:border-zinc-800 rounded-lg focus:outline-none focus:border-zinc-900 dark:focus:border-[#F5C400]"
                 />
               </div>
               <div>
-                <label htmlFor="td-url" className="block text-xs font-medium text-zinc-700 mb-1">
+                <label
+                  htmlFor="td-url"
+                  className="block text-xs font-medium text-zinc-700 dark:text-zinc-300 mb-1"
+                >
                   {t.about.fieldUrl} *
                 </label>
                 <input
@@ -213,13 +235,16 @@ export function AboutComplianceView({
                   value={sourceUrl}
                   onChange={(e) => setSourceUrl(e.target.value)}
                   placeholder="https://..."
-                  className="w-full h-10 px-3 text-sm bg-zinc-50 border border-zinc-200 rounded-lg focus:outline-none focus:border-zinc-900"
+                  className="w-full h-10 px-3 text-sm bg-zinc-50 dark:bg-zinc-950 text-zinc-950 dark:text-zinc-100 border border-zinc-200 dark:border-zinc-800 rounded-lg focus:outline-none focus:border-zinc-900 dark:focus:border-[#F5C400]"
                 />
               </div>
             </div>
 
             <div>
-              <label htmlFor="td-reason" className="block text-xs font-medium text-zinc-700 mb-1">
+              <label
+                htmlFor="td-reason"
+                className="block text-xs font-medium text-zinc-700 dark:text-zinc-300 mb-1"
+              >
                 {t.about.fieldReason} *
               </label>
               <textarea
@@ -228,25 +253,25 @@ export function AboutComplianceView({
                 required
                 value={reason}
                 onChange={(e) => setReason(e.target.value)}
-                className="w-full p-3 text-sm bg-zinc-50 border border-zinc-200 rounded-lg focus:outline-none focus:border-zinc-900"
+                className="w-full p-3 text-sm bg-zinc-50 dark:bg-zinc-950 text-zinc-950 dark:text-zinc-100 border border-zinc-200 dark:border-zinc-800 rounded-lg focus:outline-none focus:border-zinc-900 dark:focus:border-[#F5C400]"
               />
             </div>
 
             {formError && (
-              <p role="alert" className="text-xs font-medium text-rose-700">
+              <p role="alert" className="text-xs font-medium text-rose-700 dark:text-rose-400">
                 {formError}
               </p>
             )}
 
             {formSuccess && (
-              <p role="status" className="text-xs font-medium text-emerald-700">
+              <p role="status" className="text-xs font-medium text-emerald-700 dark:text-emerald-400">
                 {formSuccess}
               </p>
             )}
 
             <button
               type="submit"
-              className="px-5 py-2.5 text-sm font-semibold text-zinc-950 bg-[#F5C400] hover:bg-[#E5B800] rounded-xl transition-colors cursor-pointer"
+              className="min-h-[44px] px-5 text-sm font-semibold text-zinc-950 bg-[#F5C400] hover:bg-[#E5B800] rounded-xl transition-colors cursor-pointer"
             >
               {t.about.submitTakedown}
             </button>

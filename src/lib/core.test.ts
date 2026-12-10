@@ -378,3 +378,31 @@ test('computeAdminAnalytics aggregates model/resolution/language breakdowns and 
   assert.equal(summary.syncSeries[0].accepted, 15200);
   assert.equal(summary.modelBreakdown.length, 3);
 });
+
+test('formatReadablePromptPreview converts JSON prompt templates and markdown into clean card prose', async () => {
+  const { formatReadablePromptPreview } = await import('./promptPreview');
+
+  const jsonPrompt = JSON.stringify({
+    template_name: '新年城市天际线庆典',
+    subject: 'Golden fireworks bursting over a neon harbor',
+    lighting: 'Warm cinematic rim light',
+    aspect_ratio: '16:9',
+  });
+  const parsed = formatReadablePromptPreview(jsonPrompt);
+  assert.ok(!parsed.includes('{') && !parsed.includes('"template_name"'));
+  assert.ok(parsed.includes('Golden fireworks'));
+  assert.ok(parsed.includes('新年城市天际线庆典'));
+
+  const truncatedJson = '{"template_name": "Cyberpunk Ramen Alley", "description": "Rain-slicked lantern street at midnight';
+  const salvaged = formatReadablePromptPreview(truncatedJson);
+  assert.ok(!salvaged.includes('{'));
+  assert.ok(salvaged.includes('Cyberpunk Ramen Alley'));
+
+  const fenced = '```text\nPrompt: Editorial 35mm film portrait in Shinjuku\n```';
+  assert.equal(formatReadablePromptPreview(fenced), 'Editorial 35mm film portrait in Shinjuku');
+
+  assert.equal(
+    formatReadablePromptPreview(jsonPrompt, '中文精选概括：城市烟花庆典'),
+    '中文精选概括：城市烟花庆典',
+  );
+});

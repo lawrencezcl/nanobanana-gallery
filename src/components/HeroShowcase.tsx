@@ -1,6 +1,7 @@
 import { useMemo } from 'react';
 import { ArrowUpRight, Search, Sparkles } from 'lucide-react';
 import type { Category, Language, PromptCase } from '../types/case';
+import { formatReadablePromptPreview } from '../lib/promptPreview';
 import { CaseArtwork } from './CaseArtwork';
 
 interface HeroShowcaseProps {
@@ -116,22 +117,25 @@ export function HeroShowcase({
   const secondaryShowcases = mosaicItems.slice(1, 4);
 
   return (
-    <section aria-label={isZh ? '核心视觉与检索入口' : 'Featured Showcase & Search'} className="space-y-6 pb-7 border-b border-zinc-200">
-      {/* Widescreen 12-Column Asymmetric Hero Split (Strictly matched compact height on desktop) */}
+    <section
+      aria-label={isZh ? '核心视觉与检索入口' : 'Featured Showcase & Search'}
+      className="space-y-6 pb-7 border-b border-zinc-200 dark:border-zinc-800"
+    >
+      {/* Widescreen 12-Column Asymmetric Hero Split */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-10 items-center">
         {/* Left Column: Editorial Authority + Integrated Search + Quick Topics */}
         <div className="lg:col-span-6 flex flex-col justify-center gap-5 py-1">
           <div className="space-y-3">
-            <p className="text-xs font-mono uppercase tracking-[0.14em] text-zinc-500">
+            <p className="text-xs font-mono tracking-wide text-zinc-500 dark:text-zinc-400">
               {isZh
-                ? 'NANO BANANA 3 · PRO · 2.1 开源视觉提示词档案馆'
-                : 'NANO BANANA 3 · PRO · 2.1 OPEN PROMPT ARCHIVE'}
+                ? 'Nano Banana 3 · Pro · 2.1 开源视觉提示词库'
+                : 'Nano Banana 3 · Pro · 2.1 Open Prompt Archive'}
             </p>
 
-            <h1 className="font-display text-[2.15rem] sm:text-5xl xl:text-[3.3rem] font-bold tracking-tight text-zinc-950 leading-[1.08] text-balance">
+            <h1 className="font-display text-[2rem] sm:text-5xl xl:text-[3.25rem] font-bold tracking-tight text-zinc-950 dark:text-zinc-50 leading-[1.1] text-balance">
               {isZh ? (
                 <>
-                  专业级 <span className="whitespace-nowrap">Nano Banana</span> 提示词灵感大屏库
+                  <span className="whitespace-nowrap">Nano Banana</span> 专业提示词视觉灵感库
                 </>
               ) : (
                 <>
@@ -140,9 +144,9 @@ export function HeroShowcase({
               )}
             </h1>
 
-            <p className="text-sm sm:text-[15px] text-zinc-600 leading-relaxed max-w-xl">
+            <p className="text-sm sm:text-[15px] text-zinc-600 dark:text-zinc-400 leading-relaxed max-w-xl">
               {isZh
-                ? `汇聚全球开源仓库与一线创作者的 ${totalPublished.toLocaleString()}+ 条实测高质文生图样本。支持中英文全文检索、提示词语法拆解、收藏归档与一键复用。`
+                ? `汇聚全球 7 大开源仓库与一线创作者的 ${totalPublished.toLocaleString()}+ 条实测高质文生图样本。支持中英文全文检索、提示词语法拆解、收藏归档与一键复用。`
                 : `Search ${totalPublished.toLocaleString()}+ verified open-source AI image prompts across 12 creative disciplines. Inspect prompt anatomy, bookmark favorites, and copy production-ready syntax in one click.`}
             </p>
           </div>
@@ -158,7 +162,7 @@ export function HeroShowcase({
             >
               <div className="relative flex-1">
                 <Search
-                  className="w-4 h-4 text-zinc-400 absolute left-4 top-1/2 -translate-y-1/2 pointer-events-none"
+                  className="w-4 h-4 text-zinc-400 dark:text-zinc-500 absolute left-4 top-1/2 -translate-y-1/2 pointer-events-none"
                   aria-hidden="true"
                 />
                 <input
@@ -171,27 +175,27 @@ export function HeroShowcase({
                       ? '输入风格、主体或场景，如「香水广告」「赛博街景」「3D 微缩」...'
                       : 'Search style, lens, or subject (e.g. "perfume studio", "isometric")...'
                   }
-                  className="w-full h-11 pl-11 pr-12 bg-white border border-zinc-300 rounded-xl text-sm text-zinc-950 placeholder:text-zinc-400 focus:outline-none focus:border-zinc-950 focus:ring-2 focus:ring-zinc-950/10 transition-colors"
+                  className="w-full h-11 pl-11 pr-12 bg-white dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700 rounded-xl text-sm text-zinc-950 dark:text-zinc-50 placeholder:text-zinc-400 dark:placeholder:text-zinc-500 focus:outline-none focus:border-zinc-950 dark:focus:border-[#F5C400] focus:ring-2 focus:ring-zinc-950/10 dark:focus:ring-[#F5C400]/20 transition-colors"
                 />
                 <kbd
                   aria-hidden="true"
-                  className="hidden sm:inline-flex items-center justify-center px-1.5 h-6 text-[11px] font-mono text-zinc-400 bg-zinc-100 border border-zinc-200 rounded-md absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none"
+                  className="hidden sm:inline-flex items-center justify-center px-1.5 h-6 text-[11px] font-mono text-zinc-400 dark:text-zinc-500 bg-zinc-100 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 rounded-md absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none"
                 >
                   /
                 </kbd>
               </div>
               <button
                 type="submit"
-                className="h-11 px-5 text-sm font-semibold text-zinc-950 bg-[#F5C400] hover:bg-[#E5B800] rounded-xl transition-colors whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-950 focus-visible:ring-offset-2"
+                className="h-11 px-5 text-sm font-semibold text-zinc-950 bg-[#F5C400] hover:bg-[#E5B800] rounded-xl transition-colors whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-950 dark:focus-visible:ring-[#F5C400] focus-visible:ring-offset-2 dark:focus-visible:ring-offset-zinc-950"
               >
                 {isZh ? '立即检索' : 'Search Index'}
               </button>
             </form>
 
-            {/* Clickable Trending Topics */}
-            <div className="flex items-center gap-1.5 flex-wrap text-xs">
-              <span className="text-zinc-400 font-medium inline-flex items-center gap-1 mr-1">
-                <Sparkles className="w-3.5 h-3.5 text-zinc-500" aria-hidden="true" />
+            {/* Clickable Trending Topics (40px touch targets on mobile) */}
+            <div className="flex items-center gap-2 flex-wrap text-xs">
+              <span className="text-zinc-500 dark:text-zinc-400 font-medium inline-flex items-center gap-1 mr-0.5">
+                <Sparkles className="w-3.5 h-3.5 text-zinc-500 dark:text-zinc-400" aria-hidden="true" />
                 {isZh ? '热门方向:' : 'Trending:'}
               </span>
               {TRENDING_TOPICS.map((topic) => (
@@ -202,7 +206,7 @@ export function HeroShowcase({
                     onSelectCollection(null, topic.query);
                     onSubmitSearch();
                   }}
-                  className="px-2.5 py-1 text-zinc-700 bg-white border border-zinc-200 hover:border-zinc-900 hover:text-zinc-950 rounded-lg transition-colors cursor-pointer"
+                  className="min-h-[40px] sm:min-h-[36px] px-3 inline-flex items-center text-zinc-700 dark:text-zinc-300 bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 hover:border-zinc-900 dark:hover:border-zinc-500 hover:text-zinc-950 dark:hover:text-white rounded-lg transition-colors cursor-pointer"
                 >
                   {isZh ? topic.zh : topic.en}
                 </button>
@@ -211,13 +215,13 @@ export function HeroShowcase({
           </div>
         </div>
 
-        {/* Right Column: Compact Bounded Widescreen Featured Visual Mosaic (Strictly clipped to 380-400px) */}
+        {/* Right Column: Compact Bounded Widescreen Featured Visual Mosaic */}
         <div className="lg:col-span-6 grid grid-cols-12 gap-3 h-[340px] sm:h-[380px] xl:h-[400px] overflow-hidden">
           {primaryShowcase && (
             <button
               type="button"
               onClick={() => onSelectCase(primaryShowcase)}
-              className="col-span-12 sm:col-span-7 relative rounded-2xl overflow-hidden bg-zinc-900 border border-zinc-200 group text-left cursor-pointer h-[220px] sm:h-full min-h-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-950"
+              className="col-span-12 sm:col-span-7 relative rounded-2xl overflow-hidden bg-zinc-900 border border-zinc-200 dark:border-zinc-800 group text-left cursor-pointer h-[220px] sm:h-full min-h-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-950 dark:focus-visible:ring-[#F5C400]"
             >
               <CaseArtwork
                 item={primaryShowcase}
@@ -226,15 +230,18 @@ export function HeroShowcase({
                 fill
                 className="absolute inset-0 transition-transform duration-500 group-hover:scale-[1.03]"
               />
-              <div className="absolute inset-x-0 bottom-0 p-4 bg-gradient-to-t from-black/85 via-black/45 to-transparent text-white">
+              <div className="absolute inset-x-0 bottom-0 p-4 pt-12 bg-gradient-to-t from-black/92 via-black/60 to-transparent text-white">
                 <p className="text-[11px] font-mono text-[#F5C400]">
-                  {isZh ? '精选主推' : 'FEATURED WORK'} · {primaryShowcase.model} · {primaryShowcase.resolution}
+                  {isZh ? '精选主推' : 'Featured Work'} · {primaryShowcase.model} · {primaryShowcase.resolution}
                 </p>
                 <p className="text-sm sm:text-base font-semibold line-clamp-1 mt-0.5">
                   {isZh ? primaryShowcase.titleZh : primaryShowcase.titleEn}
                 </p>
-                <p className="text-xs text-zinc-300 line-clamp-1 mt-0.5">
-                  {primaryShowcase.promptText}
+                <p className="text-xs text-zinc-200 line-clamp-1 mt-0.5">
+                  {formatReadablePromptPreview(
+                    primaryShowcase.promptText,
+                    isZh ? primaryShowcase.promptZhSummary : undefined,
+                  )}
                 </p>
               </div>
             </button>
@@ -248,7 +255,7 @@ export function HeroShowcase({
                   key={item.id}
                   type="button"
                   onClick={() => onSelectCase(item)}
-                  className="relative rounded-xl overflow-hidden bg-zinc-900 border border-zinc-200 group text-left cursor-pointer h-full min-h-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-950"
+                  className="relative rounded-xl overflow-hidden bg-zinc-900 border border-zinc-200 dark:border-zinc-800 group text-left cursor-pointer h-full min-h-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-950 dark:focus-visible:ring-[#F5C400]"
                 >
                   <CaseArtwork
                     item={item}
@@ -257,9 +264,9 @@ export function HeroShowcase({
                     fill
                     className="absolute inset-0 transition-transform duration-500 group-hover:scale-[1.04]"
                   />
-                  <div className="absolute inset-x-0 bottom-0 px-3 py-2 bg-gradient-to-t from-black/85 via-black/40 to-transparent text-white">
+                  <div className="absolute inset-x-0 bottom-0 px-3 py-2 pt-8 bg-gradient-to-t from-black/92 via-black/55 to-transparent text-white">
                     <p className="text-xs font-medium line-clamp-1">{title}</p>
-                    <p className="text-[10px] font-mono text-zinc-300 hidden sm:block">
+                    <p className="text-[10px] font-mono text-zinc-200 hidden sm:block">
                       {item.model} · {item.aspectRatio}
                     </p>
                   </div>
@@ -272,44 +279,44 @@ export function HeroShowcase({
 
       {/* Full-Width 4-Column Quantitative Credibility Strip */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
-        <div className="border-t border-zinc-200 pt-3">
-          <p className="text-xs text-zinc-500">
+        <div className="border-t border-zinc-200 dark:border-zinc-800 pt-3">
+          <p className="text-xs text-zinc-500 dark:text-zinc-400">
             {isZh ? '线上实测提示词库容' : 'Verified Live Prompt Index'}
           </p>
-          <p className="font-mono tabular-nums text-lg sm:text-xl font-bold text-zinc-950 mt-0.5">
+          <p className="font-mono tabular-nums text-lg sm:text-xl font-bold text-zinc-950 dark:text-zinc-50 mt-0.5">
             {totalPublished.toLocaleString()}{' '}
-            <span className="text-xs font-sans font-normal text-zinc-500">
+            <span className="text-xs font-sans font-normal text-zinc-500 dark:text-zinc-400">
               {isZh ? '条已去重入库' : 'deduplicated'}
             </span>
           </p>
         </div>
-        <div className="border-t border-zinc-200 pt-3">
-          <p className="text-xs text-zinc-500">
+        <div className="border-t border-zinc-200 dark:border-zinc-800 pt-3">
+          <p className="text-xs text-zinc-500 dark:text-zinc-400">
             {isZh ? '完整提示词与参数覆盖' : 'Complete Prompt Coverage'}
           </p>
-          <p className="font-mono tabular-nums text-lg sm:text-xl font-bold text-zinc-950 mt-0.5">
+          <p className="font-mono tabular-nums text-lg sm:text-xl font-bold text-zinc-950 dark:text-zinc-50 mt-0.5">
             100.0%{' '}
-            <span className="text-xs font-sans font-normal text-zinc-500">
+            <span className="text-xs font-sans font-normal text-zinc-500 dark:text-zinc-400">
               {isZh ? '一键可复现' : 'reproducible'}
             </span>
           </p>
         </div>
-        <div className="border-t border-zinc-200 pt-3">
-          <p className="text-xs text-zinc-500">
+        <div className="border-t border-zinc-200 dark:border-zinc-800 pt-3">
+          <p className="text-xs text-zinc-500 dark:text-zinc-400">
             {isZh ? '开源仓库同步节奏' : 'Open-Source Sync Cadence'}
           </p>
-          <p className="font-mono tabular-nums text-lg sm:text-xl font-bold text-zinc-950 mt-0.5">
+          <p className="font-mono tabular-nums text-lg sm:text-xl font-bold text-zinc-950 dark:text-zinc-50 mt-0.5">
             4h{' '}
-            <span className="text-xs font-sans font-normal text-zinc-500">
-              {isZh ? '5 大开源信源直连' : '5 GitHub datasets'}
+            <span className="text-xs font-sans font-normal text-zinc-500 dark:text-zinc-400">
+              {isZh ? '7 大开源信源直连' : '7 GitHub datasets'}
             </span>
           </p>
         </div>
-        <div className="border-t border-zinc-200 pt-3">
-          <p className="text-xs text-zinc-500">
+        <div className="border-t border-zinc-200 dark:border-zinc-800 pt-3">
+          <p className="text-xs text-zinc-500 dark:text-zinc-400">
             {isZh ? '支持模型与合规凭证' : 'Model & Provenance Scope'}
           </p>
-          <p className="font-mono tabular-nums text-lg sm:text-xl font-bold text-zinc-950 mt-0.5">
+          <p className="font-mono tabular-nums text-lg sm:text-xl font-bold text-zinc-950 dark:text-zinc-50 mt-0.5">
             NB3 · Pro · 2.1
           </p>
         </div>
@@ -318,10 +325,10 @@ export function HeroShowcase({
       {/* 4-Column Curated Editorial Collections Strip */}
       <div className="space-y-3">
         <div className="flex items-center justify-between">
-          <h2 className="font-display text-sm sm:text-base font-semibold text-zinc-950">
+          <h2 className="font-display text-sm sm:text-base font-semibold text-zinc-950 dark:text-zinc-50">
             {isZh ? '精选主题专题' : 'Curated Editorial Collections'}
           </h2>
-          <span className="text-xs text-zinc-500 hidden sm:inline">
+          <span className="text-xs text-zinc-500 dark:text-zinc-400 hidden sm:inline">
             {isZh ? '点击专题直达对应高质样本集' : 'Click any collection to filter the index'}
           </span>
         </div>
@@ -338,11 +345,11 @@ export function HeroShowcase({
                 onClick={() => onSelectCollection(active ? null : col.slug, '')}
                 className={`p-3 rounded-xl border text-left transition-colors flex items-center gap-3.5 cursor-pointer group ${
                   active
-                    ? 'bg-zinc-950 text-white border-zinc-950'
-                    : 'bg-white text-zinc-950 border-zinc-200 hover:border-zinc-400'
+                    ? 'bg-zinc-950 dark:bg-[#F5C400] text-white dark:text-zinc-950 border-zinc-950 dark:border-[#F5C400]'
+                    : 'bg-white dark:bg-zinc-900/90 text-zinc-950 dark:text-zinc-100 border-zinc-200 dark:border-zinc-800 hover:border-zinc-400 dark:hover:border-zinc-600'
                 }`}
               >
-                <div className="w-16 h-16 rounded-lg overflow-hidden shrink-0 bg-zinc-100 border border-zinc-200/40">
+                <div className="w-16 h-16 rounded-lg overflow-hidden shrink-0 bg-zinc-100 dark:bg-zinc-800 border border-zinc-200/40 dark:border-zinc-700/60">
                   {thumb && (
                     <CaseArtwork
                       item={thumb}
@@ -358,15 +365,23 @@ export function HeroShowcase({
                     </p>
                     <ArrowUpRight
                       className={`w-3.5 h-3.5 shrink-0 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 ${
-                        active ? 'text-[#F5C400]' : 'text-zinc-400'
+                        active ? 'text-[#F5C400] dark:text-zinc-950' : 'text-zinc-400 dark:text-zinc-500'
                       }`}
                       aria-hidden="true"
                     />
                   </div>
-                  <p className={`text-[11px] line-clamp-1 ${active ? 'text-zinc-300' : 'text-zinc-500'}`}>
+                  <p
+                    className={`text-[11px] line-clamp-1 ${
+                      active ? 'text-zinc-300 dark:text-zinc-800' : 'text-zinc-500 dark:text-zinc-400'
+                    }`}
+                  >
                     {isZh ? col.descZh : col.descEn}
                   </p>
-                  <p className={`text-[11px] font-mono tabular-nums ${active ? 'text-[#F5C400]' : 'text-zinc-400'}`}>
+                  <p
+                    className={`text-[11px] font-mono tabular-nums ${
+                      active ? 'text-[#F5C400] dark:text-zinc-950 font-semibold' : 'text-zinc-400 dark:text-zinc-500'
+                    }`}
+                  >
                     {count.toLocaleString()} {isZh ? '条样本' : 'prompts'}
                   </p>
                 </div>

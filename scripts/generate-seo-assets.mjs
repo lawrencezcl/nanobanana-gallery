@@ -381,14 +381,15 @@ ${rssItems
     return `- [${cat.nameEn} / ${cat.nameZh}](${SITE_URL}/category/${cat.slug}): ${count.toLocaleString()} prompts — ${cat.descEn}`;
   }).join('\n');
 
+  const shardCount = manifest?.shards?.length || 26;
   const llmsTxt = `# BananaGallery.art (NanoBanana Gallery)
 
 > Bilingual (Chinese & English) AI image prompt inspiration archive indexing ${totalCatalogCount.toLocaleString()}+ reusable Nano Banana 3, Nano Banana Pro, and Nano Banana 2.1 text-to-image examples across 12 curated categories.
 
 ## Core Navigation
-- [Explore Gallery](${SITE_URL}/): Full-text bilingual search, curated collections, model/aspect/resolution filters, and widescreen masonry showcase.
+- [Explore Gallery](${SITE_URL}/): Full-text bilingual search, curated collections, model/aspect/resolution filters, Gallery Daylight / Studio Darkroom themes, and widescreen masonry showcase.
 - [12 Prompt Categories](${SITE_URL}/categories): Complete taxonomy directory covering all creative disciplines.
-- [About, Provenance & Compliance](${SITE_URL}/about): Open-source attribution across 5 repositories, C2PA provenance transparency, and 24-hour takedown workflow.
+- [About, Provenance & Compliance](${SITE_URL}/about): Open-source attribution across 7 repositories, C2PA provenance transparency, and 24-hour takedown workflow.
 
 ## 12 Curated Categories
 ${categoryLines}
@@ -396,7 +397,7 @@ ${categoryLines}
 ## Feeds, Sitemaps & Machine-Readable Data
 - [XML Sitemap Index](${SITE_URL}/sitemap.xml): Indexes core landing pages plus 2,000 top verified prompt detail pages with Google Image Sitemap metadata.
 - [RSS 2.0 Feed](${SITE_URL}/rss.xml): Latest 60 curated Nano Banana prompts.
-- [Catalog Manifest (JSON)](${SITE_URL}/data/catalog-manifest.json): Live totals, 12-category distribution, and 16 sharded JSON bundles.
+- [Catalog Manifest (JSON)](${SITE_URL}/data/catalog-manifest.json): Live totals, 12-category distribution, and ${shardCount} sharded JSON bundles.
 - [Extended AI Context](${SITE_URL}/llms-full.txt): Detailed taxonomy, sample prompts, and citation guidelines.
 `;
   fs.writeFileSync(path.join(PUBLIC_DIR, 'llms.txt'), llmsTxt, 'utf8');
@@ -411,12 +412,14 @@ ${categoryLines}
 
   const llmsFullTxt = `${llmsTxt}
 ## Open-Source Data Provenance
-BananaGallery.art aggregates and deduplicates (via pHash + 64-bit SimHash + bilingual SFW filtering) every 4 hours from 5 public GitHub repositories:
+BananaGallery.art aggregates and deduplicates (via pHash + 64-bit SimHash + bilingual SFW filtering) every 4 hours from 7 public GitHub repositories:
 1. YouMind-OpenLab/nano-banana-pro
-2. YouMind-OpenLab/ai-image-prompts-skill
-3. jau123/nanobanana-trending-prompts
-4. songguoxs/gpt4o-image-prompts
-5. glidea/banana-prompt-quicker
+2. YouMind-OpenLab/gpt-image-2-prompts-search
+3. YouMind-OpenLab/ai-image-prompts-skill
+4. jau123/nanobanana-trending-prompts
+5. songguoxs/gpt4o-image-prompts
+6. freestylefly/awesome-gpt-image-2
+7. glidea/banana-prompt-quicker
 
 ## URL Structure & Query Parameters
 - Homepage (Chinese default): \`${SITE_URL}/\` or \`${SITE_URL}/?lang=zh\`

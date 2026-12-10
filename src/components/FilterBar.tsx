@@ -1,5 +1,15 @@
 import { useState, type RefObject } from 'react';
-import { Search, SlidersHorizontal, Shuffle, X, Bookmark, LayoutGrid, Grid3X3 } from 'lucide-react';
+import {
+  Search,
+  SlidersHorizontal,
+  Shuffle,
+  X,
+  Bookmark,
+  LayoutGrid,
+  Grid3X3,
+  Sun,
+  Moon,
+} from 'lucide-react';
 import type {
   AspectRatio,
   Category,
@@ -34,6 +44,8 @@ interface FilterBarProps {
   onToggleSavedOnly?: () => void;
   desktopCols?: 4 | 5;
   onChangeDesktopCols?: (cols: 4 | 5) => void;
+  theme?: 'light' | 'dark';
+  onToggleTheme?: () => void;
   searchInputRef?: RefObject<HTMLInputElement | null>;
 }
 
@@ -51,9 +63,12 @@ export function FilterBar({
   onToggleSavedOnly,
   desktopCols = 5,
   onChangeDesktopCols,
+  theme = 'light',
+  onToggleTheme,
   searchInputRef,
 }: FilterBarProps) {
   const t = TRANSLATIONS[lang];
+  const isZh = lang === 'zh';
   const [showAdvanced, setShowAdvanced] = useState(false);
 
   const activeFacetCount =
@@ -68,6 +83,10 @@ export function FilterBar({
     activeFacetCount > 0 ||
     savedOnly;
 
+  const activeCategoryObj = filters.categorySlug
+    ? categories.find((c) => c.slug === filters.categorySlug) || null
+    : null;
+
   const toggleItem = <T,>(arr: T[], val: T): T[] =>
     arr.includes(val) ? arr.filter((x) => x !== val) : [...arr, val];
 
@@ -80,12 +99,12 @@ export function FilterBar({
   };
 
   return (
-    <section aria-label={lang === 'zh' ? '搜索与筛选' : 'Search and Filters'} className="space-y-4">
+    <section aria-label={isZh ? '搜索与筛选' : 'Search and Filters'} className="space-y-4">
       {/* Search & Primary Controls Row */}
       <div className="flex flex-col lg:flex-row items-stretch lg:items-center gap-3">
         <div className="relative flex-1">
           <Search
-            className="w-4 h-4 text-zinc-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"
+            className="w-4 h-4 text-zinc-400 dark:text-zinc-500 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"
             aria-hidden="true"
           />
           <label htmlFor="gallery-search" className="sr-only">
@@ -98,26 +117,26 @@ export function FilterBar({
             value={filters.query}
             onChange={(e) => onChange({ ...filters, query: e.target.value })}
             placeholder={t.hero.searchPlaceholder}
-            className="w-full h-11 pl-10 pr-10 bg-white border border-zinc-200 rounded-xl text-sm text-zinc-950 placeholder:text-zinc-400 focus:outline-none focus:border-zinc-900 focus:ring-2 focus:ring-zinc-900/10 transition-colors"
+            className="w-full h-11 pl-10 pr-10 bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-xl text-sm text-zinc-950 dark:text-zinc-50 placeholder:text-zinc-400 dark:placeholder:text-zinc-500 focus:outline-none focus:border-zinc-900 dark:focus:border-[#F5C400] focus:ring-2 focus:ring-zinc-900/10 dark:focus:ring-[#F5C400]/20 transition-colors"
           />
           {filters.query && (
             <button
               type="button"
               onClick={() => onChange({ ...filters, query: '' })}
-              aria-label={lang === 'zh' ? '清除搜索词' : 'Clear search'}
-              className="absolute right-3 top-1/2 -translate-y-1/2 p-1 text-zinc-400 hover:text-zinc-900 cursor-pointer"
+              aria-label={isZh ? '清除搜索词' : 'Clear search'}
+              className="absolute right-2 top-1/2 -translate-y-1/2 w-8 h-8 inline-flex items-center justify-center text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100 cursor-pointer rounded-lg"
             >
               <X className="w-4 h-4" />
             </button>
           )}
         </div>
 
-        {/* Sort segmented control + Saved toggle + Density + Advanced filter toggle */}
+        {/* Sort segmented control + Saved toggle + Density + Studio Darkroom Theme + Advanced filter toggle */}
         <div className="flex items-center gap-2 shrink-0 flex-wrap sm:flex-nowrap">
           <div
             role="group"
-            aria-label={lang === 'zh' ? '排序方式' : 'Sort order'}
-            className="inline-flex items-center p-1 bg-zinc-100 rounded-xl border border-zinc-200/80"
+            aria-label={isZh ? '排序方式' : 'Sort order'}
+            className="inline-flex items-center p-1 bg-zinc-100 dark:bg-zinc-900 rounded-xl border border-zinc-200/80 dark:border-zinc-800"
           >
             {(
               [
@@ -132,10 +151,10 @@ export function FilterBar({
                   key={opt.id}
                   type="button"
                   onClick={() => handleSortChange(opt.id)}
-                  className={`px-3 py-1.5 text-xs font-medium rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer flex items-center gap-1.5 ${
+                  className={`min-h-[36px] px-3 text-xs font-medium rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer flex items-center gap-1.5 ${
                     active
-                      ? 'bg-white text-zinc-950 shadow-xs'
-                      : 'text-zinc-600 hover:text-zinc-950'
+                      ? 'bg-white dark:bg-zinc-800 text-zinc-950 dark:text-zinc-50 shadow-xs'
+                      : 'text-zinc-600 dark:text-zinc-400 hover:text-zinc-950 dark:hover:text-zinc-100'
                   }`}
                 >
                   {opt.id === 'random' && <Shuffle className="w-3.5 h-3.5" aria-hidden="true" />}
@@ -152,18 +171,20 @@ export function FilterBar({
               aria-pressed={savedOnly}
               className={`h-11 px-3.5 text-xs font-medium rounded-xl border transition-colors whitespace-nowrap shrink-0 cursor-pointer inline-flex items-center gap-1.5 ${
                 savedOnly
-                  ? 'bg-zinc-950 text-white border-zinc-950'
-                  : 'bg-white text-zinc-800 border-zinc-200 hover:border-zinc-400'
+                  ? 'bg-zinc-950 dark:bg-[#F5C400] text-white dark:text-zinc-950 border-zinc-950 dark:border-[#F5C400]'
+                  : 'bg-white dark:bg-zinc-900 text-zinc-800 dark:text-zinc-200 border-zinc-200 dark:border-zinc-800 hover:border-zinc-400 dark:hover:border-zinc-600'
               }`}
             >
               <Bookmark
-                className={`w-3.5 h-3.5 ${savedOnly ? 'fill-[#F5C400] text-[#F5C400]' : ''}`}
+                className={`w-3.5 h-3.5 ${
+                  savedOnly ? 'fill-[#F5C400] text-[#F5C400] dark:fill-zinc-950 dark:text-zinc-950' : ''
+                }`}
                 aria-hidden="true"
               />
-              <span>{lang === 'zh' ? '已收藏' : 'Saved'}</span>
+              <span>{isZh ? '已收藏' : 'Saved'}</span>
               <span
                 className={`font-mono tabular-nums text-[11px] ${
-                  savedOnly ? 'text-[#F5C400]' : 'text-zinc-400'
+                  savedOnly ? 'text-[#F5C400] dark:text-zinc-950' : 'text-zinc-400 dark:text-zinc-500'
                 }`}
               >
                 {savedCount}
@@ -174,18 +195,18 @@ export function FilterBar({
           {onChangeDesktopCols && (
             <div
               role="group"
-              aria-label={lang === 'zh' ? '桌面大屏列数' : 'Desktop grid density'}
-              className="hidden xl:inline-flex items-center p-1 bg-zinc-100 rounded-xl border border-zinc-200/80"
+              aria-label={isZh ? '桌面大屏列数' : 'Desktop grid density'}
+              className="hidden xl:inline-flex items-center p-1 bg-zinc-100 dark:bg-zinc-900 rounded-xl border border-zinc-200/80 dark:border-zinc-800"
             >
               <button
                 type="button"
                 onClick={() => onChangeDesktopCols(4)}
                 aria-pressed={desktopCols === 4}
-                title={lang === 'zh' ? '4 列舒适视图' : '4-column comfortable view'}
-                className={`p-1.5 rounded-lg transition-colors cursor-pointer ${
+                title={isZh ? '4 列舒适视图' : '4-column comfortable view'}
+                className={`w-9 h-9 inline-flex items-center justify-center rounded-lg transition-colors cursor-pointer ${
                   desktopCols === 4
-                    ? 'bg-white text-zinc-950 shadow-xs'
-                    : 'text-zinc-500 hover:text-zinc-900'
+                    ? 'bg-white dark:bg-zinc-800 text-zinc-950 dark:text-zinc-50 shadow-xs'
+                    : 'text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100'
                 }`}
               >
                 <LayoutGrid className="w-4 h-4" aria-hidden="true" />
@@ -194,16 +215,58 @@ export function FilterBar({
                 type="button"
                 onClick={() => onChangeDesktopCols(5)}
                 aria-pressed={desktopCols === 5}
-                title={lang === 'zh' ? '5 列大屏视图' : '5-column widescreen view'}
-                className={`p-1.5 rounded-lg transition-colors cursor-pointer ${
+                title={isZh ? '5 列大屏视图' : '5-column widescreen view'}
+                className={`w-9 h-9 inline-flex items-center justify-center rounded-lg transition-colors cursor-pointer ${
                   desktopCols === 5
-                    ? 'bg-white text-zinc-950 shadow-xs'
-                    : 'text-zinc-500 hover:text-zinc-900'
+                    ? 'bg-white dark:bg-zinc-800 text-zinc-950 dark:text-zinc-50 shadow-xs'
+                    : 'text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100'
                 }`}
               >
                 <Grid3X3 className="w-4 h-4" aria-hidden="true" />
               </button>
             </div>
+          )}
+
+          {onToggleTheme && (
+            <button
+              type="button"
+              onClick={onToggleTheme}
+              aria-pressed={theme === 'dark'}
+              aria-label={
+                theme === 'dark'
+                  ? isZh
+                    ? '切换为画廊浅色模式'
+                    : 'Switch to Gallery Daylight theme'
+                  : isZh
+                    ? '切换为暗房深色模式'
+                    : 'Switch to Studio Darkroom theme'
+              }
+              title={
+                theme === 'dark'
+                  ? isZh
+                    ? '画廊浅色模式'
+                    : 'Gallery Daylight'
+                  : isZh
+                    ? '暗房深色模式'
+                    : 'Studio Darkroom'
+              }
+              className="h-11 px-3 text-xs font-medium rounded-xl border bg-white dark:bg-zinc-900 text-zinc-800 dark:text-zinc-200 border-zinc-200 dark:border-zinc-800 hover:border-zinc-400 dark:hover:border-zinc-600 transition-colors whitespace-nowrap shrink-0 cursor-pointer inline-flex items-center gap-1.5"
+            >
+              {theme === 'dark' ? (
+                <Sun className="w-4 h-4 text-[#F5C400]" aria-hidden="true" />
+              ) : (
+                <Moon className="w-4 h-4 text-zinc-600" aria-hidden="true" />
+              )}
+              <span className="hidden 2xl:inline">
+                {theme === 'dark'
+                  ? isZh
+                    ? '浅色画廊'
+                    : 'Daylight'
+                  : isZh
+                    ? '暗房模式'
+                    : 'Darkroom'}
+              </span>
+            </button>
           )}
 
           <button
@@ -212,24 +275,26 @@ export function FilterBar({
             aria-expanded={showAdvanced}
             className={`h-11 px-4 text-xs font-medium rounded-xl border transition-colors whitespace-nowrap shrink-0 cursor-pointer inline-flex items-center gap-2 ${
               showAdvanced || activeFacetCount > 0
-                ? 'bg-zinc-950 text-white border-zinc-950'
-                : 'bg-white text-zinc-800 border-zinc-200 hover:border-zinc-400'
+                ? 'bg-zinc-950 dark:bg-[#F5C400] text-white dark:text-zinc-950 border-zinc-950 dark:border-[#F5C400]'
+                : 'bg-white dark:bg-zinc-900 text-zinc-800 dark:text-zinc-200 border-zinc-200 dark:border-zinc-800 hover:border-zinc-400 dark:hover:border-zinc-600'
             }`}
           >
             <SlidersHorizontal className="w-3.5 h-3.5" aria-hidden="true" />
             <span>{showAdvanced ? t.filters.hideFilters : t.filters.moreFilters}</span>
             {activeFacetCount > 0 && (
-              <span className="font-mono tabular-nums text-[#F5C400]">({activeFacetCount})</span>
+              <span className="font-mono tabular-nums text-[#F5C400] dark:text-zinc-950">
+                ({activeFacetCount})
+              </span>
             )}
           </button>
         </div>
       </div>
 
-      {/* 12 Category Horizontal Filter Bar */}
+      {/* 12 Category Horizontal Filter Bar (40px touch targets) */}
       {!hideCategories && (
         <div
           role="tablist"
-          aria-label={lang === 'zh' ? '12 大类分类筛选' : '12 Categories'}
+          aria-label={isZh ? '12 大类分类筛选' : '12 Categories'}
           className="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1"
         >
           <button
@@ -237,10 +302,10 @@ export function FilterBar({
             role="tab"
             aria-selected={filters.categorySlug === null}
             onClick={() => onChange({ ...filters, categorySlug: null })}
-            className={`px-3.5 py-2 text-xs font-medium rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+            className={`min-h-[40px] px-3.5 text-xs font-medium rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer inline-flex items-center ${
               filters.categorySlug === null
-                ? 'bg-zinc-950 text-white'
-                : 'bg-white text-zinc-700 border border-zinc-200 hover:border-zinc-400 hover:text-zinc-950'
+                ? 'bg-zinc-950 dark:bg-[#F5C400] text-white dark:text-zinc-950 font-semibold'
+                : 'bg-white dark:bg-zinc-900 text-zinc-700 dark:text-zinc-300 border border-zinc-200 dark:border-zinc-800 hover:border-zinc-400 dark:hover:border-zinc-600 hover:text-zinc-950 dark:hover:text-white'
             }`}
           >
             {t.filters.allCategories}
@@ -260,16 +325,16 @@ export function FilterBar({
                     categorySlug: active ? null : cat.slug,
                   })
                 }
-                className={`px-3.5 py-2 text-xs font-medium rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer inline-flex items-center gap-1.5 ${
+                className={`min-h-[40px] px-3.5 text-xs font-medium rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer inline-flex items-center gap-1.5 ${
                   active
-                    ? 'bg-zinc-950 text-white'
-                    : 'bg-white text-zinc-700 border border-zinc-200 hover:border-zinc-400 hover:text-zinc-950'
+                    ? 'bg-zinc-950 dark:bg-[#F5C400] text-white dark:text-zinc-950 font-semibold'
+                    : 'bg-white dark:bg-zinc-900 text-zinc-700 dark:text-zinc-300 border border-zinc-200 dark:border-zinc-800 hover:border-zinc-400 dark:hover:border-zinc-600 hover:text-zinc-950 dark:hover:text-white'
                 }`}
               >
-                <span>{lang === 'zh' ? cat.nameZh : cat.nameEn}</span>
+                <span>{isZh ? cat.nameZh : cat.nameEn}</span>
                 <span
                   className={`font-mono tabular-nums text-[11px] ${
-                    active ? 'text-[#F5C400]' : 'text-zinc-400'
+                    active ? 'text-[#F5C400] dark:text-zinc-950' : 'text-zinc-400 dark:text-zinc-500'
                   }`}
                 >
                   {count.toLocaleString()}
@@ -282,11 +347,11 @@ export function FilterBar({
 
       {/* Expandable Multi-Facet Filter Bar (Model × Aspect Ratio × Resolution) */}
       {showAdvanced && (
-        <div className="p-4 bg-white border border-zinc-200 rounded-xl grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div className="p-4 bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-xl grid grid-cols-1 md:grid-cols-3 gap-4">
           {/* Model */}
           <div className="space-y-2">
-            <p className="text-xs font-semibold text-zinc-500">{t.filters.model}</p>
-            <div className="flex flex-wrap gap-1.5">
+            <p className="text-xs font-semibold text-zinc-500 dark:text-zinc-400">{t.filters.model}</p>
+            <div className="flex flex-wrap gap-2">
               {MODEL_OPTIONS.map((m) => {
                 const active = filters.models.includes(m.value);
                 return (
@@ -296,10 +361,10 @@ export function FilterBar({
                     onClick={() =>
                       onChange({ ...filters, models: toggleItem(filters.models, m.value) })
                     }
-                    className={`px-3 py-1.5 text-xs font-medium rounded-lg border transition-colors whitespace-nowrap cursor-pointer ${
+                    className={`min-h-[36px] px-3 text-xs font-medium rounded-lg border transition-colors whitespace-nowrap cursor-pointer ${
                       active
-                        ? 'bg-zinc-950 text-white border-zinc-950'
-                        : 'bg-zinc-50 text-zinc-700 border-zinc-200 hover:border-zinc-400'
+                        ? 'bg-zinc-950 dark:bg-[#F5C400] text-white dark:text-zinc-950 border-zinc-950 dark:border-[#F5C400]'
+                        : 'bg-zinc-50 dark:bg-zinc-950 text-zinc-700 dark:text-zinc-300 border-zinc-200 dark:border-zinc-800 hover:border-zinc-400 dark:hover:border-zinc-600'
                     }`}
                   >
                     {m.label}
@@ -311,8 +376,8 @@ export function FilterBar({
 
           {/* Aspect Ratio */}
           <div className="space-y-2">
-            <p className="text-xs font-semibold text-zinc-500">{t.filters.aspect}</p>
-            <div className="flex flex-wrap gap-1.5">
+            <p className="text-xs font-semibold text-zinc-500 dark:text-zinc-400">{t.filters.aspect}</p>
+            <div className="flex flex-wrap gap-2">
               {ASPECT_OPTIONS.map((ratio) => {
                 const active = filters.aspectRatios.includes(ratio);
                 return (
@@ -325,10 +390,10 @@ export function FilterBar({
                         aspectRatios: toggleItem(filters.aspectRatios, ratio),
                       })
                     }
-                    className={`px-3 py-1.5 text-xs font-mono tabular-nums font-medium rounded-lg border transition-colors whitespace-nowrap cursor-pointer ${
+                    className={`min-h-[36px] px-3 text-xs font-mono tabular-nums font-medium rounded-lg border transition-colors whitespace-nowrap cursor-pointer ${
                       active
-                        ? 'bg-zinc-950 text-white border-zinc-950'
-                        : 'bg-zinc-50 text-zinc-700 border-zinc-200 hover:border-zinc-400'
+                        ? 'bg-zinc-950 dark:bg-[#F5C400] text-white dark:text-zinc-950 border-zinc-950 dark:border-[#F5C400]'
+                        : 'bg-zinc-50 dark:bg-zinc-950 text-zinc-700 dark:text-zinc-300 border-zinc-200 dark:border-zinc-800 hover:border-zinc-400 dark:hover:border-zinc-600'
                     }`}
                   >
                     {ratio}
@@ -340,8 +405,10 @@ export function FilterBar({
 
           {/* Resolution */}
           <div className="space-y-2">
-            <p className="text-xs font-semibold text-zinc-500">{t.filters.resolution}</p>
-            <div className="flex flex-wrap gap-1.5">
+            <p className="text-xs font-semibold text-zinc-500 dark:text-zinc-400">
+              {t.filters.resolution}
+            </p>
+            <div className="flex flex-wrap gap-2">
               {RESOLUTION_OPTIONS.map((res) => {
                 const active = filters.resolutions.includes(res);
                 return (
@@ -354,10 +421,10 @@ export function FilterBar({
                         resolutions: toggleItem(filters.resolutions, res),
                       })
                     }
-                    className={`px-3 py-1.5 text-xs font-mono tabular-nums font-medium rounded-lg border transition-colors whitespace-nowrap cursor-pointer ${
+                    className={`min-h-[36px] px-3 text-xs font-mono tabular-nums font-medium rounded-lg border transition-colors whitespace-nowrap cursor-pointer ${
                       active
-                        ? 'bg-zinc-950 text-white border-zinc-950'
-                        : 'bg-zinc-50 text-zinc-700 border-zinc-200 hover:border-zinc-400'
+                        ? 'bg-zinc-950 dark:bg-[#F5C400] text-white dark:text-zinc-950 border-zinc-950 dark:border-[#F5C400]'
+                        : 'bg-zinc-50 dark:bg-zinc-950 text-zinc-700 dark:text-zinc-300 border-zinc-200 dark:border-zinc-800 hover:border-zinc-400 dark:hover:border-zinc-600'
                     }`}
                   >
                     {res}
@@ -369,16 +436,87 @@ export function FilterBar({
         </div>
       )}
 
-      {/* Results count & Active Tag / Reset Strip */}
-      <div className="flex items-center justify-between gap-4 text-xs text-zinc-500 pt-1">
+      {/* Results Count & Removable Active Filter Chips Strip */}
+      <div className="flex items-center justify-between gap-4 text-xs text-zinc-500 dark:text-zinc-400 pt-1 flex-wrap">
         <div className="flex items-center gap-2 flex-wrap">
           <span>
             {t.filters.showingPrefix}{' '}
-            <strong className="font-mono tabular-nums text-zinc-950">
+            <strong className="font-mono tabular-nums text-zinc-950 dark:text-zinc-50">
               {totalMatching.toLocaleString()}
             </strong>{' '}
             {t.filters.showingSuffix}
           </span>
+
+          {filters.query.trim() && (
+            <button
+              type="button"
+              onClick={() => onChange({ ...filters, query: '' })}
+              className="inline-flex items-center gap-1 px-2.5 py-1 bg-zinc-200/80 dark:bg-zinc-800 text-zinc-900 dark:text-zinc-100 rounded-md hover:bg-zinc-300 dark:hover:bg-zinc-700 cursor-pointer"
+            >
+              <span>“{filters.query.trim()}”</span>
+              <X className="w-3 h-3" aria-hidden="true" />
+            </button>
+          )}
+
+          {!hideCategories && activeCategoryObj && (
+            <button
+              type="button"
+              onClick={() => onChange({ ...filters, categorySlug: null })}
+              className="inline-flex items-center gap-1 px-2.5 py-1 bg-zinc-200/80 dark:bg-zinc-800 text-zinc-900 dark:text-zinc-100 rounded-md hover:bg-zinc-300 dark:hover:bg-zinc-700 cursor-pointer"
+            >
+              <span>{isZh ? activeCategoryObj.nameZh : activeCategoryObj.nameEn}</span>
+              <X className="w-3 h-3" aria-hidden="true" />
+            </button>
+          )}
+
+          {filters.models.map((m) => (
+            <button
+              key={m}
+              type="button"
+              onClick={() =>
+                onChange({ ...filters, models: filters.models.filter((x) => x !== m) })
+              }
+              className="inline-flex items-center gap-1 px-2.5 py-1 bg-zinc-200/80 dark:bg-zinc-800 text-zinc-900 dark:text-zinc-100 rounded-md hover:bg-zinc-300 dark:hover:bg-zinc-700 cursor-pointer font-mono"
+            >
+              <span>{m}</span>
+              <X className="w-3 h-3" aria-hidden="true" />
+            </button>
+          ))}
+
+          {filters.aspectRatios.map((r) => (
+            <button
+              key={r}
+              type="button"
+              onClick={() =>
+                onChange({
+                  ...filters,
+                  aspectRatios: filters.aspectRatios.filter((x) => x !== r),
+                })
+              }
+              className="inline-flex items-center gap-1 px-2.5 py-1 bg-zinc-200/80 dark:bg-zinc-800 text-zinc-900 dark:text-zinc-100 rounded-md hover:bg-zinc-300 dark:hover:bg-zinc-700 cursor-pointer font-mono"
+            >
+              <span>{r}</span>
+              <X className="w-3 h-3" aria-hidden="true" />
+            </button>
+          ))}
+
+          {filters.resolutions.map((res) => (
+            <button
+              key={res}
+              type="button"
+              onClick={() =>
+                onChange({
+                  ...filters,
+                  resolutions: filters.resolutions.filter((x) => x !== res),
+                })
+              }
+              className="inline-flex items-center gap-1 px-2.5 py-1 bg-zinc-200/80 dark:bg-zinc-800 text-zinc-900 dark:text-zinc-100 rounded-md hover:bg-zinc-300 dark:hover:bg-zinc-700 cursor-pointer font-mono"
+            >
+              <span>{res}</span>
+              <X className="w-3 h-3" aria-hidden="true" />
+            </button>
+          ))}
+
           {filters.styleTags.map((tag) => (
             <button
               key={tag}
@@ -389,7 +527,7 @@ export function FilterBar({
                   styleTags: filters.styleTags.filter((x) => x !== tag),
                 })
               }
-              className="inline-flex items-center gap-1 px-2 py-0.5 bg-zinc-200/80 text-zinc-900 rounded-md hover:bg-zinc-300 cursor-pointer"
+              className="inline-flex items-center gap-1 px-2.5 py-1 bg-zinc-200/80 dark:bg-zinc-800 text-zinc-900 dark:text-zinc-100 rounded-md hover:bg-zinc-300 dark:hover:bg-zinc-700 cursor-pointer"
             >
               <span>#{tag}</span>
               <X className="w-3 h-3" aria-hidden="true" />
@@ -401,7 +539,7 @@ export function FilterBar({
           <button
             type="button"
             onClick={onReset}
-            className="text-xs font-medium text-zinc-700 hover:text-zinc-950 underline underline-offset-4 whitespace-nowrap cursor-pointer"
+            className="min-h-[36px] px-2 text-xs font-medium text-zinc-700 dark:text-zinc-300 hover:text-zinc-950 dark:hover:text-white underline underline-offset-4 whitespace-nowrap cursor-pointer"
           >
             {t.filters.reset}
           </button>

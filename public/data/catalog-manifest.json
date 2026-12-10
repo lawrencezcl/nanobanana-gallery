@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2026-12-09T17:41:03.684Z",
-  "totalCases": 15200,
+  "generatedAt": "2026-12-10T05:09:54.915Z",
+  "totalCases": 25200,
   "shardSize": 1000,
   "shards": [
     "shard-00.json",
@@ -18,21 +18,31 @@
     "shard-12.json",
     "shard-13.json",
     "shard-14.json",
-    "shard-15.json"
+    "shard-15.json",
+    "shard-16.json",
+    "shard-17.json",
+    "shard-18.json",
+    "shard-19.json",
+    "shard-20.json",
+    "shard-21.json",
+    "shard-22.json",
+    "shard-23.json",
+    "shard-24.json",
+    "shard-25.json"
   ],
   "categoryCounts": {
-    "1": 5128,
-    "2": 2416,
-    "3": 1178,
-    "4": 905,
-    "5": 543,
-    "6": 519,
-    "7": 1092,
-    "8": 928,
-    "9": 299,
-    "10": 356,
-    "11": 713,
-    "12": 1123
+    "1": 6552,
+    "2": 3321,
+    "3": 2222,
+    "4": 1490,
+    "5": 637,
+    "6": 943,
+    "7": 1364,
+    "8": 3363,
+    "9": 694,
+    "10": 410,
+    "11": 1882,
+    "12": 2322
   },
   "sources": [
     {
@@ -74,17 +84,33 @@
       "accepted": 988,
       "duplicates": 0,
       "failed": 62
+    },
+    {
+      "source": "GitHub YouMind-OpenLab/gpt-image-2-prompts-search",
+      "type": "prompt_site",
+      "fetched": 28436,
+      "accepted": 27316,
+      "duplicates": 0,
+      "failed": 1120
+    },
+    {
+      "source": "GitHub freestylefly/awesome-gpt-image-2",
+      "type": "github",
+      "fetched": 546,
+      "accepted": 528,
+      "duplicates": 0,
+      "failed": 18
     }
   ],
   "latestSyncRun": {
-    "id": "run-202612091741",
+    "id": "run-202612100509",
     "trigger": "cold_start",
-    "startedAt": "2026-12-09T17:41:03.684Z",
-    "durationSec": 14,
-    "casesNew": 15200,
+    "startedAt": "2026-12-10T05:09:54.915Z",
+    "durationSec": 26,
+    "casesNew": 25200,
     "casesVariant": 0,
-    "casesDup": 24921,
-    "casesFiltered": 8899,
+    "casesDup": 21307,
+    "casesFiltered": 31495,
     "successRate": 99.4,
     "sourceStats": [
       {
@@ -126,6 +152,22 @@
         "accepted": 988,
         "duplicates": 0,
         "failed": 62
+      },
+      {
+        "source": "GitHub YouMind-OpenLab/gpt-image-2-prompts-search",
+        "type": "prompt_site",
+        "fetched": 28436,
+        "accepted": 27316,
+        "duplicates": 0,
+        "failed": 1120
+      },
+      {
+        "source": "GitHub freestylefly/awesome-gpt-image-2",
+        "type": "github",
+        "fetched": 546,
+        "accepted": 528,
+        "duplicates": 0,
+        "failed": 18
       }
     ],
     "errorTop": []

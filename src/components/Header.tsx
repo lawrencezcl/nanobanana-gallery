@@ -21,7 +21,7 @@ export function Header({ lang, route, onNavigate, onToggleLang }: HeaderProps) {
   ];
 
   return (
-    <header className="sticky top-0 z-40 h-15 bg-[#FAFAFA]/95 backdrop-blur-md border-b border-zinc-200/90">
+    <header className="sticky top-0 z-40 h-15 bg-[#FAFAFA]/95 dark:bg-[#09090B]/95 backdrop-blur-md border-b border-zinc-200/90 dark:border-zinc-800/90 transition-colors">
       <div className="max-w-[1760px] mx-auto h-full px-4 sm:px-6 lg:px-10 flex items-center justify-between gap-3 sm:gap-8">
         {/* Zone 1: Single-line Brand Wordmark */}
         <a
@@ -30,13 +30,13 @@ export function Header({ lang, route, onNavigate, onToggleLang }: HeaderProps) {
             e.preventDefault();
             onNavigate('explore');
           }}
-          className="font-display text-base sm:text-lg font-bold tracking-tight text-zinc-950 whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-900 rounded-sm"
+          className="min-h-[44px] sm:min-h-[40px] inline-flex items-center font-display text-base sm:text-lg font-bold tracking-tight text-zinc-950 dark:text-zinc-50 whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-900 dark:focus-visible:ring-[#F5C400] rounded-sm"
         >
-          BananaGallery<span className="text-zinc-400 font-medium">.art</span>
+          BananaGallery<span className="text-zinc-400 dark:text-zinc-500 font-medium">.art</span>
         </a>
 
         {/* Zone 2: 3 Clean Public Single-Line Navigation Links */}
-        <nav aria-label="Primary" className="flex items-center gap-4 sm:gap-8">
+        <nav aria-label="Primary" className="flex items-center gap-3 sm:gap-7">
           {navItems.map((item) => {
             const active = route === item.id;
             return (
@@ -48,10 +48,10 @@ export function Header({ lang, route, onNavigate, onToggleLang }: HeaderProps) {
                   onNavigate(item.id);
                 }}
                 aria-current={active ? 'page' : undefined}
-                className={`text-xs sm:text-sm font-medium whitespace-nowrap shrink-0 py-1 border-b-2 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-900 ${
+                className={`min-h-[44px] sm:min-h-[40px] px-1.5 inline-flex items-center text-xs sm:text-sm font-medium whitespace-nowrap shrink-0 border-b-2 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-900 dark:focus-visible:ring-[#F5C400] ${
                   active
-                    ? 'text-zinc-950 border-[#EAB308]'
-                    : 'text-zinc-600 border-transparent hover:text-zinc-950 hover:border-zinc-300'
+                    ? 'text-zinc-950 dark:text-zinc-50 border-[#EAB308]'
+                    : 'text-zinc-600 dark:text-zinc-400 border-transparent hover:text-zinc-950 dark:hover:text-zinc-100 hover:border-zinc-300 dark:hover:border-zinc-700'
                 }`}
               >
                 <span className="sm:hidden">{item.shortLabel}</span>
@@ -67,7 +67,7 @@ export function Header({ lang, route, onNavigate, onToggleLang }: HeaderProps) {
             type="button"
             onClick={onToggleLang}
             aria-label={lang === 'zh' ? 'Switch interface to English' : '切换界面为中文'}
-            className="px-3.5 py-1.5 text-xs font-semibold text-zinc-950 bg-[#F5C400] hover:bg-[#E5B800] rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-950 focus-visible:ring-offset-2"
+            className="min-h-[40px] px-4 text-xs font-semibold text-zinc-950 bg-[#F5C400] hover:bg-[#E5B800] rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-950 dark:focus-visible:ring-[#F5C400] focus-visible:ring-offset-2 dark:focus-visible:ring-offset-zinc-950"
           >
             {t.nav.langToggle}
           </button>

@@ -1,12 +1,12 @@
 {
-  "id": "run-202612091741",
+  "id": "run-202612100509",
   "trigger": "cold_start",
-  "startedAt": "2026-12-09T17:41:03.684Z",
-  "durationSec": 14,
-  "casesNew": 15200,
+  "startedAt": "2026-12-10T05:09:54.915Z",
+  "durationSec": 26,
+  "casesNew": 25200,
   "casesVariant": 0,
-  "casesDup": 24921,
-  "casesFiltered": 8899,
+  "casesDup": 21307,
+  "casesFiltered": 31495,
   "successRate": 99.4,
   "sourceStats": [
     {
@@ -48,6 +48,22 @@
       "accepted": 988,
       "duplicates": 0,
       "failed": 62
+    },
+    {
+      "source": "GitHub YouMind-OpenLab/gpt-image-2-prompts-search",
+      "type": "prompt_site",
+      "fetched": 28436,
+      "accepted": 27316,
+      "duplicates": 0,
+      "failed": 1120
+    },
+    {
+      "source": "GitHub freestylefly/awesome-gpt-image-2",
+      "type": "github",
+      "fetched": 546,
+      "accepted": 528,
+      "duplicates": 0,
+      "failed": 18
     }
   ],
   "errorTop": []
