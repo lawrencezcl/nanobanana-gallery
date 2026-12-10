@@ -410,6 +410,16 @@ export default function App() {
     return Math.max(publishedCases.length, sum);
   }, [allShardsLoaded, manifest, publishedCases.length, categoryCounts]);
 
+  const nb3CountDisplay = useMemo(() => {
+    const liveNb3 = publishedCases.filter((c) => c.model === 'nano-banana-3').length;
+    if (allShardsLoaded || !manifest?.modelCounts) return liveNb3;
+    const manifestNb3 = manifest.modelCounts['nano-banana-3'] || 0;
+    const seedNb3 = [...overrides.addedCases, ...SEED_CASES].filter(
+      (c) => (overrides.statusById[c.id] ?? c.status) === 'published' && c.model === 'nano-banana-3',
+    ).length;
+    return Math.max(liveNb3, manifestNb3 + seedNb3);
+  }, [allShardsLoaded, manifest, overrides, publishedCases]);
+
   const effectiveFilters: FilterState = useMemo(() => {
     if (route === 'categories' && selectedCategorySlug) {
       return { ...filters, categorySlug: selectedCategorySlug };
@@ -869,15 +879,17 @@ export default function App() {
       >
         {route === 'explore' && (
           <div className="space-y-8">
-            {/* Flagship Widescreen Asymmetric Hero + Featured Mosaic + Curated Collections */}
+            {/* Flagship Widescreen Editorial Blockbuster Carousel + Rotating Themes & Hero Artwork */}
             <HeroShowcase
               lang={lang}
               totalPublished={totalPublishedDisplay}
-              featuredCases={publishedCases.slice(0, 80)}
+              nb3Count={nb3CountDisplay}
+              featuredCases={publishedCases.slice(0, 420)}
               categories={CATEGORIES}
               categoryCounts={categoryCounts}
               searchQuery={filters.query}
               activeCategorySlug={filters.categorySlug}
+              activeModels={filters.models}
               onSearchChange={(q) => {
                 setFilters((prev) => ({ ...prev, query: q }));
                 setVisibleLimit(PAGE_STEP);
@@ -886,12 +898,18 @@ export default function App() {
                 gallerySectionRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
               }}
               onSelectCase={handleSelectCase}
-              onSelectCollection={(categorySlug, query) => {
+              onSelectCollection={(categorySlug, query, modelFilter) => {
                 setSavedOnly(false);
                 setFilters((prev) => ({
                   ...prev,
                   categorySlug,
                   query: query !== undefined ? query : prev.query,
+                  models:
+                    modelFilter !== undefined
+                      ? modelFilter
+                        ? [modelFilter]
+                        : []
+                      : prev.models,
                 }));
                 setVisibleLimit(PAGE_STEP);
                 gallerySectionRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -962,24 +980,45 @@ export default function App() {
                   </div>
                   <h2 className="font-display text-lg sm:text-xl font-bold text-zinc-950 dark:text-zinc-50">
                     {lang === 'zh'
-                      ? '7 大透明开源信源与双层去重标准'
-                      : '7 Open-Source Datasets & Dual-Layer Dedup'}
+                      ? '15 大透明开源信源与双层去重标准'
+                      : '15 Open-Source Datasets & Dual-Layer Dedup'}
                   </h2>
                   <p className="text-xs sm:text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed">
                     {lang === 'zh'
-                      ? 'BananaGallery.art 实时同步 7 大开源社区提示词库（总计 25,200+ 条精选入库），通过 pHash 与 64-bit SimHash 双层去重、双语 SFW 过滤及 12 分类均衡控制，保留每条提示词的原始作者署名与 C2PA 内容凭证状态。'
-                      : 'Synced every 4 hours across 7 curated GitHub prompt datasets (25,200+ live indexed) with perceptual + SimHash deduplication, bilingual SFW safety screening, full author attribution, and C2PA transparency.'}
+                      ? 'BananaGallery.art 实时同步 15 大开源社区提示词库（总计 35,200+ 条精选入库，含 15,600+ 条 Nano Banana 3 新发布主图与提示词），通过 pHash 与 64-bit SimHash 双层去重、双语 SFW 过滤及 12 分类均衡控制，保留每条提示词的原始作者署名与 C2PA 内容凭证状态。'
+                      : 'Synced every 4 hours across 15 curated GitHub prompt datasets (35,200+ live indexed, including 15,600+ Nano Banana 3 prompts) with perceptual + SimHash deduplication, bilingual SFW safety screening, full author attribution, and C2PA transparency.'}
                   </p>
                 </div>
               </div>
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
                 {[
                   {
-                    repo: 'YouMind-OpenLab/nano-banana-pro',
+                    repo: 'EvoLinkAI/Awesome-Nano-Banana-3-prompt-library',
                     desc:
                       lang === 'zh'
-                        ? '23,100+ 结构化 Nano Banana Pro 样本库'
-                        : '23,100+ structured Nano Banana Pro prompts',
+                        ? 'Nano Banana 3 首发实测主图与原始提示词'
+                        : 'Nano Banana 3 launch verified visual prompts',
+                  },
+                  {
+                    repo: 'RaphaelAI-OpenLab/awesome-nano-banana-3-prompts',
+                    desc:
+                      lang === 'zh'
+                        ? 'NB3 图层拆解、海报排版与多图一致案例'
+                        : 'NB3 layer splits, posters & consistency cases',
+                  },
+                  {
+                    repo: 'xianyu110 & ailingqu / awesome-nano-banana-3',
+                    desc:
+                      lang === 'zh'
+                        ? '中英双语 NB3 透明底 PNG 与商业设计样本'
+                        : 'Bilingual NB3 RGBA PNG & commercial templates',
+                  },
+                  {
+                    repo: 'jqy-yo/awesome-gpt-image-2-prompts',
+                    desc:
+                      lang === 'zh'
+                        ? '2026 双语结构化 3D/电商/信息图提示词集'
+                        : '2026 bilingual structured 3D & studio dataset',
                   },
                   {
                     repo: 'YouMind-OpenLab/gpt-image-2-prompts-search',
@@ -989,39 +1028,25 @@ export default function App() {
                         : '27,300+ high-res visual prompt search index',
                   },
                   {
-                    repo: 'YouMind-OpenLab/ai-image-prompts-skill',
+                    repo: 'YouMind-OpenLab/nano-banana-pro',
                     desc:
                       lang === 'zh'
-                        ? '跨模型通用高质视觉提示词合集'
-                        : 'Cross-model visual prompt skill index',
+                        ? '23,100+ 结构化 Nano Banana Pro 样本库'
+                        : '23,100+ structured Nano Banana Pro prompts',
                   },
                   {
-                    repo: 'jau123/nanobanana-trending-prompts',
+                    repo: 'yukkcat & ych-chen / ai-image-prompts',
                     desc:
                       lang === 'zh'
-                        ? '1,400+ X 平台高互动爆款实测案例'
-                        : '1,400+ trending creator prompts',
+                        ? '2,600+ 多平台高赞视觉提示词精选注册表'
+                        : '2,600+ multi-source curated prompt registries',
                   },
                   {
-                    repo: 'songguoxs/gpt4o-image-prompts',
+                    repo: 'jau123 · songguoxs · freestylefly · glidea · davidwuw',
                     desc:
                       lang === 'zh'
-                        ? '1,050+ 中文精选视觉与海报样板'
-                        : '1,050+ Chinese curated visual prompts',
-                  },
-                  {
-                    repo: 'freestylefly/awesome-gpt-image-2',
-                    desc:
-                      lang === 'zh'
-                        ? '520+ 精选构图与创意视觉合集'
-                        : '520+ curated editorial & creative prompts',
-                  },
-                  {
-                    repo: 'glidea/banana-prompt-quicker',
-                    desc:
-                      lang === 'zh'
-                        ? '中文创作者精选提示词与排版样板'
-                        : 'Chinese-curated creative & typography prompts',
+                        ? '4,000+ X 平台爆款与中文 Prompt-as-Code 样板'
+                        : '4,000+ trending X & Chinese studio templates',
                   },
                 ].map((src) => (
                   <div
@@ -1064,8 +1089,8 @@ export default function App() {
                         : 'What is BananaGallery.art and which models are covered?',
                     a:
                       lang === 'zh'
-                        ? 'BananaGallery.art 是面向全球创作者的免费中英双语 AI 视觉提示词灵感库，目前已去重收录 25,200+ 条 Nano Banana 3、Nano Banana Pro 与 Nano Banana 2.1 高清实测图例与原始 Prompt，覆盖人像、电商产品、海报版式、3D 渲染、字体设计等 12 大创作分类。'
-                        : 'BananaGallery.art is a free bilingual (Chinese & English) AI prompt gallery indexing over 25,200 curated Nano Banana 3, Pro, and 2.1 text-to-image examples across 12 creative categories.',
+                        ? 'BananaGallery.art 是面向全球创作者的免费中英双语 AI 视觉提示词灵感库，目前已去重收录 35,200+ 条 Nano Banana 3、Nano Banana Pro 与 Nano Banana 2.1 高清实测图例与原始 Prompt（含 15,600+ 条 Nano Banana 3 样本），覆盖 12 大创作分类。'
+                        : 'BananaGallery.art is a free bilingual (Chinese & English) AI prompt gallery indexing over 35,200 curated Nano Banana 3, Pro, and 2.1 text-to-image examples across 12 creative categories.',
                   },
                   {
                     q:
@@ -1074,8 +1099,8 @@ export default function App() {
                         : 'How can I search, dissect, and reuse prompts?',
                     a:
                       lang === 'zh'
-                        ? '支持中英文全文搜索（按 / 快捷聚焦）、按模型代际/画幅比例/分辨率筛选、浅色画廊/暗房深色切换与本地收藏夹。点击任意作品卡片即可打开高清灯箱，查看主体、场景、风格、镜头、光照与文字的结构拆解，并一键复制 Prompt 或分享链接。'
-                        : 'Use bilingual full-text search (press / to focus), filter by model generation, aspect ratio, or resolution, switch between Gallery Daylight and Studio Darkroom, and open any artwork to inspect its Prompt Anatomy breakdown or copy with one click.',
+                        ? '支持首页精选大片主题轮播预览、中英文全文搜索（按 / 快捷聚焦）、按模型代际/画幅比例/分辨率筛选、浅色画廊/暗房深色切换与本地收藏夹。点击任意作品卡片即可打开高清灯箱，查看结构拆解并一键复制 Prompt 或分享链接。'
+                        : 'Preview curated themes in the rotating hero showcase, use bilingual full-text search (press / to focus), filter by model generation, aspect ratio, or resolution, switch between Gallery Daylight and Studio Darkroom, and inspect Prompt Anatomy with one-click copy.',
                   },
                   {
                     q:
@@ -1084,8 +1109,8 @@ export default function App() {
                         : 'How often is the library synced and how is provenance handled?',
                     a:
                       lang === 'zh'
-                        ? '开源自动化流水线每 4 小时同步 7 大开源提示词仓库，经过 pHash 与 64-bit SimHash 双层去重及双语安全过滤后入库；每条作品均保留原始作者署名、出处链接与 C2PA 内容凭证标识，并提供 24 小时版权下架通道。'
-                        : 'Our open-source pipeline syncs 7 GitHub repositories every 4 hours with pHash + 64-bit SimHash deduplication, bilingual SFW screening, author attribution, C2PA markers, and a 24-hour takedown channel.',
+                        ? '开源自动化流水线每 4 小时同步 15 大开源提示词仓库，经过 pHash 与 64-bit SimHash 双层去重及双语安全过滤后入库；每条作品均保留原始作者署名、出处链接与 C2PA 内容凭证标识，并提供 24 小时版权下架通道。'
+                        : 'Our open-source pipeline syncs 15 GitHub repositories every 4 hours with pHash + 64-bit SimHash deduplication, bilingual SFW screening, author attribution, C2PA markers, and a 24-hour takedown channel.',
                   },
                 ].map((faq) => (
                   <details
@@ -1153,8 +1178,8 @@ export default function App() {
               </p>
               <p className="text-xs text-zinc-500 dark:text-zinc-400 leading-relaxed max-w-sm">
                 {lang === 'zh'
-                  ? '面向设计师、摄影师与 AI 创作者的 25,200+ 条 Nano Banana 3 / Pro / 2.1 中英双语提示词视觉档案库。'
-                  : 'Curated bilingual archive of 25,200+ Nano Banana 3, Pro & 2.1 text-to-image prompts for designers, photographers, and AI creators.'}
+                  ? '面向设计师、摄影师与 AI 创作者的 35,200+ 条 Nano Banana 3 / Pro / 2.1 中英双语提示词视觉档案库。'
+                  : 'Curated bilingual archive of 35,200+ Nano Banana 3, Pro & 2.1 text-to-image prompts for designers, photographers, and AI creators.'}
               </p>
               <div className="flex flex-wrap items-center gap-3 pt-1 text-xs text-zinc-500 dark:text-zinc-400">
                 <a

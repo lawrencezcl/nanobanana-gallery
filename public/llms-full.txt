@@ -1,41 +1,49 @@
 # BananaGallery.art (NanoBanana Gallery)
 
-> Bilingual (Chinese & English) AI image prompt inspiration archive indexing 25,224+ reusable Nano Banana 3, Nano Banana Pro, and Nano Banana 2.1 text-to-image examples across 12 curated categories.
+> Bilingual (Chinese & English) AI image prompt inspiration archive indexing 35,224+ reusable Nano Banana 3, Nano Banana Pro, and Nano Banana 2.1 text-to-image examples across 12 curated categories.
 
 ## Core Navigation
-- [Explore Gallery](https://bananagallery.art/): Full-text bilingual search, curated collections, model/aspect/resolution filters, Gallery Daylight / Studio Darkroom themes, and widescreen masonry showcase.
+- [Explore Gallery](https://bananagallery.art/): Rotating editorial theme & hero artwork showcase, full-text bilingual search, model/aspect/resolution filters, Gallery Daylight / Studio Darkroom themes, and widescreen masonry gallery.
 - [12 Prompt Categories](https://bananagallery.art/categories): Complete taxonomy directory covering all creative disciplines.
-- [About, Provenance & Compliance](https://bananagallery.art/about): Open-source attribution across 7 repositories, C2PA provenance transparency, and 24-hour takedown workflow.
+- [About, Provenance & Compliance](https://bananagallery.art/about): Open-source attribution across 15 repositories, C2PA provenance transparency, and 24-hour takedown workflow.
 
 ## 12 Curated Categories
-- [Portraits & Selfies / 人像与自拍](https://bananagallery.art/category/portraits-selfies): 6,554 prompts — Editorial portraits, cinematic film lighting, street photography, and expressive selfies.
-- [Product & E-Commerce / 产品与电商](https://bananagallery.art/category/product-ecommerce): 3,323 prompts — Commercial studio lighting, cosmetics, packaging mockups, and conversion-ready hero shots.
-- [Posters & Layout / 海报与版式](https://bananagallery.art/category/posters-layout): 2,224 prompts — Swiss grids, magazine covers, exhibition posters, and native text-in-image graphic layouts.
-- [Illustration & Art / 插画与艺术](https://bananagallery.art/category/illustration-art): 1,492 prompts — Gouache storybooks, editorial vector art, watercolor, and expressive painterly worlds.
-- [Photography / 摄影风格](https://bananagallery.art/category/photography): 639 prompts — Analog 35mm film, medium format, architectural dusk, macro, and documentary photography.
-- [Characters & IP / 角色与 IP](https://bananagallery.art/category/characters-ip): 945 prompts — Original character sheets, blind-box mascots, game turnarounds, and stylized avatars.
-- [3D & Rendering / 3D 与渲染](https://bananagallery.art/category/3d-rendering): 1,366 prompts — Isometric architectural worlds, Octane/Blender PBR materials, clay dioramas, and glass renders.
-- [Typography Design / 文字设计](https://bananagallery.art/category/typography): 3,365 prompts — Bilingual Chinese & English lettering, 3D sculpted type, editorial specimens, and logo marks.
-- [Stickers & Assets / 贴纸与素材](https://bananagallery.art/category/stickers-assets): 696 prompts — Die-cut sticker packs, UI icon sets, transparent assets, and reusable brand elements.
-- [Scenes & Environments / 场景与环境](https://bananagallery.art/category/scenes-environments): 412 prompts — Atmospheric architecture, serene interiors, natural landscapes, and world-building plates.
-- [Memes & Fun / 梗图与趣味](https://bananagallery.art/category/memes-fun): 1,884 prompts — Playful visual gags, comic strips, surreal juxtapositions, and viral social creatives.
-- [Sci-Fi & Fantasy / 科幻与奇幻](https://bananagallery.art/category/scifi-fantasy): 2,324 prompts — Cyberpunk megacities, orbital habitats, mecha concepts, and mythical realms.
+- [Portraits & Selfies / 人像与自拍](https://bananagallery.art/category/portraits-selfies): 6,588 prompts — Editorial portraits, cinematic film lighting, street photography, and expressive selfies.
+- [Product & E-Commerce / 产品与电商](https://bananagallery.art/category/product-ecommerce): 4,214 prompts — Commercial studio lighting, cosmetics, packaging mockups, and conversion-ready hero shots.
+- [Posters & Layout / 海报与版式](https://bananagallery.art/category/posters-layout): 2,619 prompts — Swiss grids, magazine covers, exhibition posters, and native text-in-image graphic layouts.
+- [Illustration & Art / 插画与艺术](https://bananagallery.art/category/illustration-art): 1,622 prompts — Gouache storybooks, editorial vector art, watercolor, and expressive painterly worlds.
+- [Photography / 摄影风格](https://bananagallery.art/category/photography): 748 prompts — Analog 35mm film, medium format, architectural dusk, macro, and documentary photography.
+- [Characters & IP / 角色与 IP](https://bananagallery.art/category/characters-ip): 1,243 prompts — Original character sheets, blind-box mascots, game turnarounds, and stylized avatars.
+- [3D & Rendering / 3D 与渲染](https://bananagallery.art/category/3d-rendering): 1,863 prompts — Isometric architectural worlds, Octane/Blender PBR materials, clay dioramas, and glass renders.
+- [Typography Design / 文字设计](https://bananagallery.art/category/typography): 4,355 prompts — Bilingual Chinese & English lettering, 3D sculpted type, editorial specimens, and logo marks.
+- [Stickers & Assets / 贴纸与素材](https://bananagallery.art/category/stickers-assets): 6,577 prompts — Die-cut sticker packs, UI icon sets, transparent assets, and reusable brand elements.
+- [Scenes & Environments / 场景与环境](https://bananagallery.art/category/scenes-environments): 511 prompts — Atmospheric architecture, serene interiors, natural landscapes, and world-building plates.
+- [Memes & Fun / 梗图与趣味](https://bananagallery.art/category/memes-fun): 2,010 prompts — Playful visual gags, comic strips, surreal juxtapositions, and viral social creatives.
+- [Sci-Fi & Fantasy / 科幻与奇幻](https://bananagallery.art/category/scifi-fantasy): 2,874 prompts — Cyberpunk megacities, orbital habitats, mecha concepts, and mythical realms.
 
 ## Feeds, Sitemaps & Machine-Readable Data
 - [XML Sitemap Index](https://bananagallery.art/sitemap.xml): Indexes core landing pages plus 2,000 top verified prompt detail pages with Google Image Sitemap metadata.
 - [RSS 2.0 Feed](https://bananagallery.art/rss.xml): Latest 60 curated Nano Banana prompts.
-- [Catalog Manifest (JSON)](https://bananagallery.art/data/catalog-manifest.json): Live totals, 12-category distribution, and 26 sharded JSON bundles.
+- [Catalog Manifest (JSON)](https://bananagallery.art/data/catalog-manifest.json): Live totals, 12-category distribution, model breakdown, and 36 sharded JSON bundles.
 - [Extended AI Context](https://bananagallery.art/llms-full.txt): Detailed taxonomy, sample prompts, and citation guidelines.
 
 ## Open-Source Data Provenance
-BananaGallery.art aggregates and deduplicates (via pHash + 64-bit SimHash + bilingual SFW filtering) every 4 hours from 7 public GitHub repositories:
-1. YouMind-OpenLab/nano-banana-pro
-2. YouMind-OpenLab/gpt-image-2-prompts-search
-3. YouMind-OpenLab/ai-image-prompts-skill
-4. jau123/nanobanana-trending-prompts
-5. songguoxs/gpt4o-image-prompts
-6. freestylefly/awesome-gpt-image-2
-7. glidea/banana-prompt-quicker
+BananaGallery.art aggregates and deduplicates (via pHash + 64-bit SimHash + bilingual SFW filtering) every 4 hours from 15 public GitHub repositories:
+1. EvoLinkAI/Awesome-Nano-Banana-3-prompt-library
+2. RaphaelAI-OpenLab/awesome-nano-banana-3-prompts
+3. xianyu110/awesome-nano-banana-3-prompts
+4. ailingqu/awesome-nano-banana-3-prompts
+5. jqy-yo/awesome-gpt-image-2-prompts
+6. ych-chen/awesome-ai-image-prompts
+7. davidwuw0811-boop/awesome-gpt-image2-prompts
+8. yukkcat/image-prompts
+9. YouMind-OpenLab/nano-banana-pro
+10. YouMind-OpenLab/gpt-image-2-prompts-search
+11. YouMind-OpenLab/ai-image-prompts-skill
+12. jau123/nanobanana-trending-prompts
+13. songguoxs/gpt4o-image-prompts
+14. freestylefly/awesome-gpt-image-2
+15. glidea/banana-prompt-quicker
 
 ## URL Structure & Query Parameters
 - Homepage (Chinese default): `https://bananagallery.art/` or `https://bananagallery.art/?lang=zh`
@@ -64,56 +72,56 @@ BananaGallery.art aggregates and deduplicates (via pHash + 64-bit SimHash + bili
   - URL: https://bananagallery.art/prompt/nb-2026-006
   - Prompt: Widescreen sci-fi concept art of an orbital botanical glass conservatory hovering above Saturn rings, lush bioluminescent ferns under brass geodesic ribs, dramatic rim light from distant sun, cinematic 4K matte painting
 - **A detailed, high-fashion studio photograph of…** (Portraits & Selfies · `nano-banana-pro`)
-  - URL: https://bananagallery.art/prompt/gh-01673
+  - URL: https://bananagallery.art/prompt/gh-01631
   - Prompt: A detailed, high-fashion studio photograph of a woman posing gracefully, wearing a luxurious olive green velvet saree draped elegantly over her shoulder, paired with a matching heavily embroidered sleeveless blouse that 
-- **{ "prompt": "young western woman with long bl…** (Product & E-Commerce · `nano-banana-pro`)
-  - URL: https://bananagallery.art/prompt/gh-01676
+- **{ "prompt": "young western woman with long bl…** (Product & E-Commerce · `nano-banana-3`)
+  - URL: https://bananagallery.art/prompt/gh-01634
   - Prompt: { "prompt": "young western woman with long blonde hair sitting playfully inside a giant red french fry carton, surrounded by oversized golden-brown fries, some fries floating in the air, she is wearing a textured red swe
 - **A minimalist cinematic colored poster featuri…** (Posters & Layout · `nano-banana-pro`)
-  - URL: https://bananagallery.art/prompt/gh-01692
+  - URL: https://bananagallery.art/prompt/gh-01650
   - Prompt: A minimalist cinematic colored poster featuring a [Character Name]’s portrait from shoulders to the top of the head. The face is reconstructed using a small number of large, square-cut paper fragments arranged in a simpl
 - **Create a collection of icons representing [a …** (Illustration & Art · `nano-banana-pro`)
-  - URL: https://bananagallery.art/prompt/gh-01714
+  - URL: https://bananagallery.art/prompt/gh-01672
   - Prompt: Create a collection of icons representing [a theme], they belong together as a single theme. Put them in a 2x2 grid (no lines). The background is pure white. Make the icons as risograph prints. No text. No color distorti
-- **{ "resolution": "8K UHD", "aspect_ratio": "3:…** (Photography · `nano-banana-pro`)
-  - URL: https://bananagallery.art/prompt/gh-01681
-  - Prompt: { "resolution": "8K UHD", "aspect_ratio": "3:4", "image_style": "hyper-realistic commercial dessert photography", "global_settings": { "quality": "Ultra-high detail, razor-sharp focus, luxury dessert clarity", "lighting"
+- **[BRAND NAME]. Act as a Senior Editorial Desig…** (Photography · `nano-banana-pro`)
+  - URL: https://bananagallery.art/prompt/gh-01652
+  - Prompt: [BRAND NAME]. Act as a Senior Editorial Designer and Typographer. PHASE 1: TYPOGRAPHIC MASK (THE "WINDOW" EFFECT). - Core Element: Use the most iconic slogan or the name of [BRAND NAME] as a massive, ultra-bold, heavy sa
 - **- A high-fidelity, wide-angle interior shot c…** (Characters & IP · `nano-banana-pro`)
-  - URL: https://bananagallery.art/prompt/gh-01674
+  - URL: https://bananagallery.art/prompt/gh-01632
   - Prompt: - A high-fidelity, wide-angle interior shot captures a surreal, mixed-media composition within a modern living room. It features a man resembling the face in the reference photo—using an uploaded face as a reference—wear
 - **inspired by a classic pokemon gameboy screens…** (3D & Rendering · `nano-banana-pro`)
-  - URL: https://bananagallery.art/prompt/gh-01670
+  - URL: https://bananagallery.art/prompt/gh-01628
   - Prompt: inspired by a classic pokemon gameboy screenshot but it's highly detailed beautiful pixel art, include cool effects from moves used, modern minimal ui
 - **[PERSON NAME]. Act as a high-end sports graph…** (Typography Design · `nano-banana-pro`)
-  - URL: https://bananagallery.art/prompt/gh-01672
+  - URL: https://bananagallery.art/prompt/gh-01630
   - Prompt: [PERSON NAME]. Act as a high-end sports graphic designer creating a conceptual tribute poster. The style is a complex "dual exposure photo-grid composite" with mixed-media textures. CENTRAL STRUCTURE (THE VESSEL): The ce
 - **A hyper-realistic 3D travel guide infographic…** (Stickers & Assets · `nano-banana-pro`)
-  - URL: https://bananagallery.art/prompt/gh-01675
+  - URL: https://bananagallery.art/prompt/gh-01633
   - Prompt: A hyper-realistic 3D travel guide infographic poster for [COUNTRY]. The country shape is rendered as a raised, textured terrain map floating on a clean light gray surface. Iconic landmarks are placed as miniature 3D scul
-- **{ "meta": { "aspect_ratio": "9:16", "camera":…** (Scenes & Environments · `nano-banana-pro`)
-  - URL: https://bananagallery.art/prompt/gh-01766
+- **{ "meta": { "aspect_ratio": "9:16", "camera":…** (Scenes & Environments · `nano-banana-3`)
+  - URL: https://bananagallery.art/prompt/gh-01725
   - Prompt: { "meta": { "aspect_ratio": "9:16", "camera": "iPhone rear camera", "lens": "35mm", "quality": "ultra photorealistic", "style": "cold editorial mirror reflection, raw iphone realism, natural skin texture, slight grain" }
 - **Create a funny 4-part story featuring 3 fluff…** (Memes & Fun · `nano-banana-pro`)
-  - URL: https://bananagallery.art/prompt/gh-01698
+  - URL: https://bananagallery.art/prompt/gh-01656
   - Prompt: Create a funny 4-part story featuring 3 fluffy creatures building a treehouse. The story has emotional highs and lows and ends in a happy moment. Maintain consistent identity across the 3 characters. Generate 4 images in
-- **Create an exploded products with inner mechan…** (Sci-Fi & Fantasy · `nano-banana-pro`)
-  - URL: https://bananagallery.art/prompt/gh-01686
+- **Create an exploded products with inner mechan…** (Sci-Fi & Fantasy · `nano-banana-3`)
+  - URL: https://bananagallery.art/prompt/gh-01644
   - Prompt: Create an exploded products with inner mechanics [product], high-end product advertising, white seamless background, exploded view with inner mechanics revealed, outer shell hovering above core, micro screws and componen
 - **Create a hyper-realistic winter scene in a ve…** (Portraits & Selfies · `nano-banana-pro`)
-  - URL: https://bananagallery.art/prompt/gh-01678
+  - URL: https://bananagallery.art/prompt/gh-01636
   - Prompt: Create a hyper-realistic winter scene in a vertical 3:4 aspect ratio with cinematic realism and natural detail. The foreground features compacted snow with subtle ice sparkle, cool blue shadows, and cold ambient light. A
-- **{ "master_prompt": { "global_settings": { "re…** (Product & E-Commerce · `nano-banana-pro`)
-  - URL: https://bananagallery.art/prompt/gh-01699
+- **{ "master_prompt": { "global_settings": { "re…** (Product & E-Commerce · `nano-banana-3`)
+  - URL: https://bananagallery.art/prompt/gh-01657
   - Prompt: { "master_prompt": { "global_settings": { "resolution": "8K ultra-high-definition", "aspect_ratio": "3:4 vertical", "style": "hyper-realistic AI-edited commercial product photography", "sharpness": "extreme clarity, micr
 - **{ "image_prompt": { "type": "Hyper-realistic …** (Posters & Layout · `nano-banana-pro`)
-  - URL: https://bananagallery.art/prompt/gh-01700
+  - URL: https://bananagallery.art/prompt/gh-01658
   - Prompt: { "image_prompt": { "type": "Hyper-realistic food infographic", "subject": { "cuisine": "Indonesian", "base_element": "Traditional bowl with steaming hot dish at the bottom", "levitating_ingredients": [ "Juicy meat", "Cr
 - **Ultra-realistic candid smartphone photograph,…** (Illustration & Art · `nano-banana-pro`)
-  - URL: https://bananagallery.art/prompt/gh-01720
+  - URL: https://bananagallery.art/prompt/gh-01678
   - Prompt: Ultra-realistic candid smartphone photograph, 9:16 vertical. Use the attached image only as a strong visual inspiration for general facial proportions and vibe, while ensuring the generated subject remains fully original
-- **[BRAND NAME]. Act as a Senior Editorial Desig…** (Photography · `nano-banana-pro`)
-  - URL: https://bananagallery.art/prompt/gh-01694
-  - Prompt: [BRAND NAME]. Act as a Senior Editorial Designer and Typographer. PHASE 1: TYPOGRAPHIC MASK (THE "WINDOW" EFFECT). - Core Element: Use the most iconic slogan or the name of [BRAND NAME] as a massive, ultra-bold, heavy sa
-- **{ "image_description": { "title": "Surveillan…** (Characters & IP · `nano-banana-pro`)
-  - URL: https://bananagallery.art/prompt/gh-01709
+- **{ "resolution": "8K UHD", "aspect_ratio": "3:…** (Photography · `nano-banana-3`)
+  - URL: https://bananagallery.art/prompt/gh-01665
+  - Prompt: { "resolution": "8K UHD", "aspect_ratio": "3:4", "image_style": "hyper-realistic commercial food photography", "global_settings": { "quality": "Ultra-high detail, sharp focus, studio-grade clarity", "lighting": "Soft but
+- **{ "image_description": { "title": "Surveillan…** (Characters & IP · `nano-banana-3`)
+  - URL: https://bananagallery.art/prompt/gh-01667
   - Prompt: { "image_description": { "title": "Surveillance Feed: Defiant Subject in Retail Shop", "aspect_ratio": "4:5", "mood": "Raw, gritty, confrontational, authentic" }, "visual_elements": { "subject": { "framing": "Centered fr

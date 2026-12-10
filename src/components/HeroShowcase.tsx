@@ -1,74 +1,62 @@
-import { useMemo } from 'react';
-import { ArrowUpRight, Search, Sparkles } from 'lucide-react';
-import type { Category, Language, PromptCase } from '../types/case';
+import { useEffect, useMemo, useState } from 'react';
+import {
+  ArrowUpRight,
+  ChevronLeft,
+  ChevronRight,
+  Pause,
+  Play,
+  Search,
+  Sparkles,
+} from 'lucide-react';
+import type { Category, Language, NanoModel, PromptCase } from '../types/case';
 import { formatReadablePromptPreview } from '../lib/promptPreview';
+import {
+  buildThemeSlides,
+  CURATED_HERO_THEMES,
+  getNextSlideIndex,
+} from '../lib/heroThemes';
 import { CaseArtwork } from './CaseArtwork';
 
 interface HeroShowcaseProps {
   lang: Language;
   totalPublished: number;
+  nb3Count: number;
   featuredCases: PromptCase[];
   categories: Category[];
   categoryCounts: Map<number, number>;
   searchQuery: string;
   activeCategorySlug: string | null;
+  activeModels: NanoModel[];
   onSearchChange: (q: string) => void;
   onSubmitSearch: () => void;
   onSelectCase: (item: PromptCase) => void;
-  onSelectCollection: (categorySlug: string | null, query?: string) => void;
+  onSelectCollection: (
+    categorySlug: string | null,
+    query?: string,
+    modelFilter?: NanoModel | null,
+  ) => void;
 }
 
 const TRENDING_TOPICS = [
-  { zh: '3D 微缩等轴测', en: 'Isometric 3D', query: 'isometric' },
-  { zh: '商业产品摄影', en: 'Product Studio', query: 'product' },
-  { zh: '瑞士海报版式', en: 'Swiss Poster', query: 'poster' },
-  { zh: '35mm 胶片人像', en: '35mm Film Portrait', query: 'portrait' },
-  { zh: '立体艺术字', en: 'Typography', query: 'typography' },
-  { zh: '赛博朋克概念', en: 'Cyberpunk', query: 'cyberpunk' },
+  { zh: 'Nano Banana 3', en: 'Nano Banana 3', query: '', model: 'nano-banana-3' as NanoModel },
+  { zh: '3D 微缩等轴测', en: 'Isometric 3D', query: 'isometric', model: null },
+  { zh: '商业产品摄影', en: 'Product Studio', query: 'product', model: null },
+  { zh: '瑞士海报版式', en: 'Swiss Poster', query: 'poster', model: null },
+  { zh: '35mm 胶片人像', en: '35mm Film Portrait', query: 'portrait', model: null },
+  { zh: '赛博朋克概念', en: 'Cyberpunk', query: 'cyberpunk', model: null },
 ];
 
-const CURATED_COLLECTIONS = [
-  {
-    slug: 'product-ecommerce',
-    titleZh: '商业静物与电商主图',
-    titleEn: 'Commercial Product Studio',
-    descZh: '高转化棚拍光影、包装样机与广告级布光提示词',
-    descEn: 'High-conversion packshots, luxury lighting & e-commerce scenes',
-    categoryId: 2,
-  },
-  {
-    slug: 'posters-layout',
-    titleZh: '海报版式与信息图表',
-    titleEn: 'Editorial Posters & Infographics',
-    descZh: 'NB3 原生精准图文排版、杂志封面与瑞士网格海报',
-    descEn: 'Native typography posters, magazine covers & structured diagrams',
-    categoryId: 3,
-  },
-  {
-    slug: '3d-rendering',
-    titleZh: '等轴测 3D 与微缩世界',
-    titleEn: 'Isometric 3D & Dioramas',
-    descZh: '剖面建筑微缩、Octane 材质与盲盒级 PBR 渲染',
-    descEn: 'Cutaway miniatures, stylized PBR materials & clay renders',
-    categoryId: 7,
-  },
-  {
-    slug: 'portraits-selfies',
-    titleZh: '电影质感人像与时尚大片',
-    titleEn: 'Cinematic Portraits & Fashion',
-    descZh: 'Kodak Portra 胶片色彩、影棚人像与街拍写实美学',
-    descEn: 'Analog film portraiture, editorial fashion & natural light studies',
-    categoryId: 1,
-  },
-];
+const AUTOPLAY_INTERVAL_MS = 6500;
 
 export function HeroShowcase({
   lang,
   totalPublished,
+  nb3Count,
   featuredCases,
   categoryCounts,
   searchQuery,
   activeCategorySlug,
+  activeModels,
   onSearchChange,
   onSubmitSearch,
   onSelectCase,
@@ -76,55 +64,74 @@ export function HeroShowcase({
 }: HeroShowcaseProps) {
   const isZh = lang === 'zh';
 
-  // Pick 4 visually diverse showcase items (preferring real high-res remote images)
-  const mosaicItems = useMemo(() => {
-    const withImg = featuredCases.filter((c) => Boolean(c.imageUrl));
-    const pool = withImg.length >= 4 ? withImg : featuredCases;
-    const picked: PromptCase[] = [];
-    const seenCats = new Set<number>();
+  // Resolve 6 curated editorial themes, each paired with 4 unique verified artworks
+  const slides = useMemo(
+    () => buildThemeSlides(CURATED_HERO_THEMES, featuredCases, 4),
+    [featuredCases],
+  );
 
-    for (const item of pool) {
-      if (picked.length >= 4) break;
-      if (!seenCats.has(item.categoryId)) {
-        seenCats.add(item.categoryId);
-        picked.push(item);
-      }
-    }
-    for (const item of pool) {
-      if (picked.length >= 4) break;
-      if (!picked.includes(item)) picked.push(item);
-    }
-    return picked;
-  }, [featuredCases]);
+  const [activeSlideIndex, setActiveSlideIndex] = useState(0);
+  const [activeArtworkIndex, setActiveArtworkIndex] = useState(0);
+  const [isPaused, setIsPaused] = useState(false);
+  const [isHovered, setIsHovered] = useState(false);
 
-  // Representative thumbnail for each curated editorial collection
-  const collectionThumb = useMemo(() => {
-    const map = new Map<number, PromptCase>();
-    for (const c of featuredCases) {
-      if (!map.has(c.categoryId) && c.imageUrl) {
-        map.set(c.categoryId, c);
-      }
-    }
-    for (const c of featuredCases) {
-      if (!map.has(c.categoryId)) {
-        map.set(c.categoryId, c);
-      }
-    }
-    return map;
-  }, [featuredCases]);
+  const safeSlideIndex =
+    slides.length > 0 ? Math.min(activeSlideIndex, slides.length - 1) : 0;
+  const activeSlide = slides[safeSlideIndex];
+  const slideArtworks = activeSlide?.artworks || [];
+  const safeArtworkIndex =
+    slideArtworks.length > 0 ? Math.min(activeArtworkIndex, slideArtworks.length - 1) : 0;
+  const heroArtwork = slideArtworks[safeArtworkIndex] || slideArtworks[0];
 
-  const primaryShowcase = mosaicItems[0];
-  const secondaryShowcases = mosaicItems.slice(1, 4);
+  // Auto-rotate curated themes smoothly every 5.5s (respecting hover, pause, and prefers-reduced-motion)
+  useEffect(() => {
+    if (isPaused || isHovered || slides.length <= 1) return;
+    if (
+      typeof window !== 'undefined' &&
+      window.matchMedia &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    ) {
+      return;
+    }
+
+    const timer = window.setInterval(() => {
+      setActiveSlideIndex((prev) => getNextSlideIndex(prev, slides.length, 1));
+      setActiveArtworkIndex(0);
+    }, AUTOPLAY_INTERVAL_MS);
+
+    return () => window.clearInterval(timer);
+  }, [isPaused, isHovered, slides.length]);
+
+  const handleGoToSlide = (nextIdx: number) => {
+    setActiveSlideIndex(nextIdx);
+    setActiveArtworkIndex(0);
+  };
+
+  const handleStepSlide = (delta: number) => {
+    setActiveSlideIndex((prev) => getNextSlideIndex(prev, slides.length, delta));
+    setActiveArtworkIndex(0);
+  };
+
+  const getThemeCount = (slideIndex: number): number => {
+    const theme = slides[slideIndex]?.theme;
+    if (!theme) return 0;
+    if (theme.modelFilter === 'nano-banana-3') return nb3Count;
+    if (theme.categoryId !== undefined) return categoryCounts.get(theme.categoryId) || 0;
+    return totalPublished;
+  };
+
+  const activeTheme = activeSlide?.theme;
+  const activeThemeCount = getThemeCount(safeSlideIndex);
 
   return (
     <section
-      aria-label={isZh ? '核心视觉与检索入口' : 'Featured Showcase & Search'}
+      aria-label={isZh ? '核心视觉轮播与检索入口' : 'Featured Editorial Carousel & Search'}
       className="space-y-6 pb-7 border-b border-zinc-200 dark:border-zinc-800"
     >
       {/* Widescreen 12-Column Asymmetric Hero Split */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-10 items-center">
-        {/* Left Column: Editorial Authority + Integrated Search + Quick Topics */}
-        <div className="lg:col-span-6 flex flex-col justify-center gap-5 py-1">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-stretch">
+        {/* Left Column: Editorial Authority + Command Search + Quick Topics */}
+        <div className="lg:col-span-5 flex flex-col justify-center gap-5 py-1">
           <div className="space-y-3">
             <p className="text-xs font-mono tracking-wide text-zinc-500 dark:text-zinc-400">
               {isZh
@@ -132,7 +139,7 @@ export function HeroShowcase({
                 : 'Nano Banana 3 · Pro · 2.1 Open Prompt Archive'}
             </p>
 
-            <h1 className="font-display text-[2rem] sm:text-5xl xl:text-[3.25rem] font-bold tracking-tight text-zinc-950 dark:text-zinc-50 leading-[1.1] text-balance">
+            <h1 className="font-display text-[2rem] sm:text-4xl xl:text-[3rem] font-bold tracking-tight text-zinc-950 dark:text-zinc-50 leading-[1.12] text-balance">
               {isZh ? (
                 <>
                   <span className="whitespace-nowrap">Nano Banana</span> 专业提示词视觉灵感库
@@ -146,8 +153,8 @@ export function HeroShowcase({
 
             <p className="text-sm sm:text-[15px] text-zinc-600 dark:text-zinc-400 leading-relaxed max-w-xl">
               {isZh
-                ? `汇聚全球 7 大开源仓库与一线创作者的 ${totalPublished.toLocaleString()}+ 条实测高质文生图样本。支持中英文全文检索、提示词语法拆解、收藏归档与一键复用。`
-                : `Search ${totalPublished.toLocaleString()}+ verified open-source AI image prompts across 12 creative disciplines. Inspect prompt anatomy, bookmark favorites, and copy production-ready syntax in one click.`}
+                ? `汇聚全球 15 大开源仓库与一线创作者的 ${totalPublished.toLocaleString()}+ 条实测高质文生图样本（含 ${nb3Count.toLocaleString()}+ 条 Nano Banana 3 新发布主图与提示词），支持中英全文检索与一键复用。`
+                : `Search ${totalPublished.toLocaleString()}+ verified open-source AI image prompts across 15 repositories—including ${nb3Count.toLocaleString()}+ Nano Banana 3 flagship prompts—with instant syntax inspection and one-click copy.`}
             </p>
           </div>
 
@@ -172,8 +179,8 @@ export function HeroShowcase({
                   aria-label={isZh ? '快速检索全库提示词' : 'Search all prompts'}
                   placeholder={
                     isZh
-                      ? '输入风格、主体或场景，如「香水广告」「赛博街景」「3D 微缩」...'
-                      : 'Search style, lens, or subject (e.g. "perfume studio", "isometric")...'
+                      ? '搜索风格、主体或 NB3 能力，如「透明 PNG」「香水广告」「3D 微缩」...'
+                      : 'Search style, lens, or NB3 capability (e.g. "isometric", "perfume")...'
                   }
                   className="w-full h-11 pl-11 pr-12 bg-white dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700 rounded-xl text-sm text-zinc-950 dark:text-zinc-50 placeholder:text-zinc-400 dark:placeholder:text-zinc-500 focus:outline-none focus:border-zinc-950 dark:focus:border-[#F5C400] focus:ring-2 focus:ring-zinc-950/10 dark:focus:ring-[#F5C400]/20 transition-colors"
                 />
@@ -198,76 +205,203 @@ export function HeroShowcase({
                 <Sparkles className="w-3.5 h-3.5 text-zinc-500 dark:text-zinc-400" aria-hidden="true" />
                 {isZh ? '热门方向:' : 'Trending:'}
               </span>
-              {TRENDING_TOPICS.map((topic) => (
-                <button
-                  key={topic.query}
-                  type="button"
-                  onClick={() => {
-                    onSelectCollection(null, topic.query);
-                    onSubmitSearch();
-                  }}
-                  className="min-h-[40px] sm:min-h-[36px] px-3 inline-flex items-center text-zinc-700 dark:text-zinc-300 bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 hover:border-zinc-900 dark:hover:border-zinc-500 hover:text-zinc-950 dark:hover:text-white rounded-lg transition-colors cursor-pointer"
-                >
-                  {isZh ? topic.zh : topic.en}
-                </button>
-              ))}
+              {TRENDING_TOPICS.map((topic) => {
+                const isNb3Active =
+                  topic.model === 'nano-banana-3' && activeModels.includes('nano-banana-3');
+                return (
+                  <button
+                    key={topic.en}
+                    type="button"
+                    onClick={() => {
+                      onSelectCollection(null, topic.query, topic.model);
+                      onSubmitSearch();
+                    }}
+                    className={`min-h-[40px] sm:min-h-[36px] px-3 inline-flex items-center rounded-lg border transition-colors cursor-pointer whitespace-nowrap ${
+                      isNb3Active
+                        ? 'bg-zinc-950 dark:bg-[#F5C400] text-white dark:text-zinc-950 border-zinc-950 dark:border-[#F5C400] font-semibold'
+                        : 'text-zinc-700 dark:text-zinc-300 bg-white dark:bg-zinc-900 border-zinc-200 dark:border-zinc-800 hover:border-zinc-900 dark:hover:border-zinc-500 hover:text-zinc-950 dark:hover:text-white'
+                    }`}
+                  >
+                    {isZh ? topic.zh : topic.en}
+                  </button>
+                );
+              })}
             </div>
           </div>
         </div>
 
-        {/* Right Column: Compact Bounded Widescreen Featured Visual Mosaic */}
-        <div className="lg:col-span-6 grid grid-cols-12 gap-3 h-[340px] sm:h-[380px] xl:h-[400px] overflow-hidden">
-          {primaryShowcase && (
-            <button
-              type="button"
-              onClick={() => onSelectCase(primaryShowcase)}
-              className="col-span-12 sm:col-span-7 relative rounded-2xl overflow-hidden bg-zinc-900 border border-zinc-200 dark:border-zinc-800 group text-left cursor-pointer h-[220px] sm:h-full min-h-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-950 dark:focus-visible:ring-[#F5C400]"
-            >
-              <CaseArtwork
-                item={primaryShowcase}
-                alt={isZh ? primaryShowcase.titleZh : primaryShowcase.titleEn}
-                priority
-                fill
-                className="absolute inset-0 transition-transform duration-500 group-hover:scale-[1.03]"
-              />
-              <div className="absolute inset-x-0 bottom-0 p-4 pt-12 bg-gradient-to-t from-black/92 via-black/60 to-transparent text-white">
-                <p className="text-[11px] font-mono text-[#F5C400]">
-                  {isZh ? '精选主推' : 'Featured Work'} · {primaryShowcase.model} · {primaryShowcase.resolution}
+        {/* Right Column: Editorial Blockbuster Carousel (Rotating Curated Themes + Hero Main & Companion Artwork) */}
+        <div
+          className="lg:col-span-7 grid grid-cols-12 gap-3 h-auto sm:h-[450px] xl:h-[470px]"
+          onMouseEnter={() => setIsHovered(true)}
+          onMouseLeave={() => setIsHovered(false)}
+          role="region"
+          aria-roledescription="carousel"
+          aria-label={isZh ? '首页精选主题大片轮播' : 'Featured Editorial Theme Carousel'}
+          data-testid="hero-carousel"
+          data-active-theme={activeTheme?.id || ''}
+        >
+          {/* Main Hero Blockbuster Stage */}
+          <div className="col-span-12 sm:col-span-9 relative rounded-2xl overflow-hidden bg-zinc-950 border border-zinc-200 dark:border-zinc-800 min-h-[360px] sm:min-h-0 sm:h-full">
+            {heroArtwork && (
+              <div
+                key={`${activeTheme?.id}-${heroArtwork.id}`}
+                className="absolute inset-0 hero-stage-enter"
+              >
+                <CaseArtwork
+                  item={heroArtwork}
+                  alt={isZh ? heroArtwork.titleZh : heroArtwork.titleEn}
+                  priority
+                  fill
+                  className="absolute inset-0"
+                />
+              </div>
+            )}
+
+            {/* Top Carousel Header Bar: High-Contrast Plate + Prev / Pause / Next Controls */}
+            <div className="absolute inset-x-0 top-0 p-3.5 sm:p-4 pb-12 bg-gradient-to-b from-black/90 via-black/55 to-transparent flex items-start justify-between gap-3 z-10">
+              <div className="min-w-0 text-white bg-black/45 backdrop-blur-xs px-3 py-1.5 rounded-xl border border-white/12">
+                <p className="text-[11px] font-mono tabular-nums text-[#F5C400] tracking-wide truncate">
+                  {activeTheme?.orderLabel} / {String(slides.length).padStart(2, '0')} ·{' '}
+                  {isZh ? activeTheme?.titleZh : activeTheme?.titleEn}
                 </p>
-                <p className="text-sm sm:text-base font-semibold line-clamp-1 mt-0.5">
-                  {isZh ? primaryShowcase.titleZh : primaryShowcase.titleEn}
-                </p>
-                <p className="text-xs text-zinc-200 line-clamp-1 mt-0.5">
-                  {formatReadablePromptPreview(
-                    primaryShowcase.promptText,
-                    isZh ? primaryShowcase.promptZhSummary : undefined,
-                  )}
+                <p className="text-xs text-zinc-100 truncate hidden sm:block mt-0.5">
+                  {isZh ? activeTheme?.subtitleZh : activeTheme?.subtitleEn}
                 </p>
               </div>
-            </button>
-          )}
 
-          <div className="col-span-12 sm:col-span-5 grid grid-cols-3 sm:grid-cols-1 sm:grid-rows-3 gap-3 h-[108px] sm:h-full min-h-0 overflow-hidden">
-            {secondaryShowcases.map((item) => {
-              const title = isZh ? item.titleZh : item.titleEn;
+              <div className="flex items-center gap-1.5 shrink-0">
+                <button
+                  type="button"
+                  onClick={() => handleStepSlide(-1)}
+                  aria-label={isZh ? '上一精选主题' : 'Previous featured theme'}
+                  className="w-10 h-10 rounded-xl bg-black/55 hover:bg-black/80 text-white border border-white/15 inline-flex items-center justify-center transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F5C400]"
+                >
+                  <ChevronLeft className="w-4 h-4" aria-hidden="true" />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setIsPaused((p) => !p)}
+                  aria-pressed={isPaused}
+                  aria-label={
+                    isPaused
+                      ? isZh
+                        ? '继续自动轮播'
+                        : 'Resume carousel autoplay'
+                      : isZh
+                        ? '暂停自动轮播'
+                        : 'Pause carousel autoplay'
+                  }
+                  className="w-10 h-10 rounded-xl bg-black/55 hover:bg-black/80 text-white border border-white/15 inline-flex items-center justify-center transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F5C400]"
+                >
+                  {isPaused ? (
+                    <Play className="w-4 h-4 fill-current" aria-hidden="true" />
+                  ) : (
+                    <Pause className="w-4 h-4" aria-hidden="true" />
+                  )}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => handleStepSlide(1)}
+                  aria-label={isZh ? '下一精选主题' : 'Next featured theme'}
+                  className="w-10 h-10 rounded-xl bg-black/55 hover:bg-black/80 text-white border border-white/15 inline-flex items-center justify-center transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F5C400]"
+                >
+                  <ChevronRight className="w-4 h-4" aria-hidden="true" />
+                </button>
+              </div>
+            </div>
+
+            {/* Bottom Measured AAA Scrim: Hero Artwork Title, Prompt Excerpt & Dual Actions */}
+            {heroArtwork && activeTheme && (
+              <div className="absolute inset-x-0 bottom-0 p-4 sm:p-5 pt-24 bg-gradient-to-t from-black/98 via-black/82 to-transparent text-white z-10 space-y-3">
+                <div className="space-y-1">
+                  <div className="flex items-center gap-2 text-[11px] font-mono text-zinc-200">
+                    <span className="text-[#F5C400]">{heroArtwork.model}</span>
+                    <span aria-hidden="true">·</span>
+                    <span>{heroArtwork.resolution}</span>
+                    <span aria-hidden="true">·</span>
+                    <span>{heroArtwork.aspectRatio}</span>
+                    <span aria-hidden="true" className="hidden sm:inline">
+                      ·
+                    </span>
+                    <span className="hidden sm:inline truncate">{heroArtwork.source.author}</span>
+                  </div>
+                  <h2 className="font-display text-base sm:text-xl font-bold text-white line-clamp-1 leading-snug">
+                    {isZh ? heroArtwork.titleZh : heroArtwork.titleEn}
+                  </h2>
+                  <p className="text-xs text-zinc-200 line-clamp-1">
+                    {formatReadablePromptPreview(
+                      heroArtwork.promptText,
+                      isZh ? heroArtwork.promptZhSummary : undefined,
+                    )}
+                  </p>
+                </div>
+
+                <div className="flex items-center gap-2.5 flex-wrap">
+                  <button
+                    type="button"
+                    onClick={() => onSelectCase(heroArtwork)}
+                    className="min-h-[40px] px-4 text-xs font-semibold text-zinc-950 bg-[#F5C400] hover:bg-[#E5B800] rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer inline-flex items-center gap-1.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
+                  >
+                    <span>{isZh ? '查看此图提示词' : 'Inspect Prompt'}</span>
+                    <ArrowUpRight className="w-3.5 h-3.5" aria-hidden="true" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      onSelectCollection(
+                        activeTheme.categorySlug,
+                        '',
+                        activeTheme.modelFilter ?? null,
+                      )
+                    }
+                    className="min-h-[40px] px-4 text-xs font-medium text-white bg-white/14 hover:bg-white/24 border border-white/25 rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer inline-flex items-center gap-1.5 backdrop-blur-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F5C400]"
+                  >
+                    <span>
+                      {isZh
+                        ? `浏览主题全部 (${activeThemeCount.toLocaleString()})`
+                        : `Explore Theme (${activeThemeCount.toLocaleString()})`}
+                    </span>
+                  </button>
+                </div>
+              </div>
+            )}
+          </div>
+
+          {/* Synchronized 4-Artwork Filmstrip (Click any frame to rotate the Main Hero Artwork) */}
+          <div
+            className="col-span-12 sm:col-span-3 grid grid-cols-4 sm:grid-cols-1 sm:grid-rows-4 gap-2.5 h-[84px] sm:h-full min-h-0"
+            aria-label={isZh ? '当前主题主图切换栏' : 'Theme hero artwork selector'}
+          >
+            {slideArtworks.map((item, idx) => {
+              const selected = idx === safeArtworkIndex;
+              const label = isZh ? item.titleZh : item.titleEn;
               return (
                 <button
-                  key={item.id}
+                  key={`${activeTheme?.id}-${item.id}`}
                   type="button"
-                  onClick={() => onSelectCase(item)}
-                  className="relative rounded-xl overflow-hidden bg-zinc-900 border border-zinc-200 dark:border-zinc-800 group text-left cursor-pointer h-full min-h-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-950 dark:focus-visible:ring-[#F5C400]"
+                  onClick={() => setActiveArtworkIndex(idx)}
+                  aria-pressed={selected}
+                  aria-label={
+                    isZh ? `切换主图 ${idx + 1}: ${label}` : `Show hero image ${idx + 1}: ${label}`
+                  }
+                  className={`relative rounded-xl overflow-hidden bg-zinc-900 text-left cursor-pointer h-full min-h-0 transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F5C400] ${
+                    selected
+                      ? 'ring-2 ring-[#F5C400] border border-[#F5C400]'
+                      : 'border border-zinc-200 dark:border-zinc-800 opacity-75 hover:opacity-100'
+                  }`}
                 >
                   <CaseArtwork
                     item={item}
-                    alt={title}
+                    alt={label}
                     priority
                     fill
-                    className="absolute inset-0 transition-transform duration-500 group-hover:scale-[1.04]"
+                    className="absolute inset-0"
                   />
-                  <div className="absolute inset-x-0 bottom-0 px-3 py-2 pt-8 bg-gradient-to-t from-black/92 via-black/55 to-transparent text-white">
-                    <p className="text-xs font-medium line-clamp-1">{title}</p>
+                  <div className="absolute inset-x-0 bottom-0 px-2 py-1.5 pt-5 bg-gradient-to-t from-black/90 via-black/45 to-transparent text-white">
+                    <p className="text-[11px] font-medium line-clamp-1">{label}</p>
                     <p className="text-[10px] font-mono text-zinc-200 hidden sm:block">
-                      {item.model} · {item.aspectRatio}
+                      {String(idx + 1).padStart(2, '0')} · {item.aspectRatio}
                     </p>
                   </div>
                 </button>
@@ -292,12 +426,12 @@ export function HeroShowcase({
         </div>
         <div className="border-t border-zinc-200 dark:border-zinc-800 pt-3">
           <p className="text-xs text-zinc-500 dark:text-zinc-400">
-            {isZh ? '完整提示词与参数覆盖' : 'Complete Prompt Coverage'}
+            {isZh ? 'Nano Banana 3 新发布专区' : 'Nano Banana 3 Index'}
           </p>
           <p className="font-mono tabular-nums text-lg sm:text-xl font-bold text-zinc-950 dark:text-zinc-50 mt-0.5">
-            100.0%{' '}
+            {nb3Count.toLocaleString()}+{' '}
             <span className="text-xs font-sans font-normal text-zinc-500 dark:text-zinc-400">
-              {isZh ? '一键可复现' : 'reproducible'}
+              {isZh ? '条 NB3 实测' : 'NB3 prompts'}
             </span>
           </p>
         </div>
@@ -308,7 +442,7 @@ export function HeroShowcase({
           <p className="font-mono tabular-nums text-lg sm:text-xl font-bold text-zinc-950 dark:text-zinc-50 mt-0.5">
             4h{' '}
             <span className="text-xs font-sans font-normal text-zinc-500 dark:text-zinc-400">
-              {isZh ? '7 大开源信源直连' : '7 GitHub datasets'}
+              {isZh ? '15 大开源信源直连' : '15 GitHub datasets'}
             </span>
           </p>
         </div>
@@ -322,69 +456,78 @@ export function HeroShowcase({
         </div>
       </div>
 
-      {/* 4-Column Curated Editorial Collections Strip */}
+      {/* 6-Theme Curated Blockbuster Switcher Rail (Click to rotate Hero Stage) */}
       <div className="space-y-3">
-        <div className="flex items-center justify-between">
+        <div className="flex items-center justify-between gap-2">
           <h2 className="font-display text-sm sm:text-base font-semibold text-zinc-950 dark:text-zinc-50">
-            {isZh ? '精选主题专题' : 'Curated Editorial Collections'}
+            {isZh ? '精选主题大片轮播' : 'Curated Editorial Themes'}
           </h2>
           <span className="text-xs text-zinc-500 dark:text-zinc-400 hidden sm:inline">
-            {isZh ? '点击专题直达对应高质样本集' : 'Click any collection to filter the index'}
+            {isZh
+              ? '点击任意主题切换上方大片主图，或在主图区直达该专题全量样本'
+              : 'Select any theme to preview its flagship hero set above'}
           </span>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3.5">
-          {CURATED_COLLECTIONS.map((col) => {
-            const thumb = collectionThumb.get(col.categoryId);
-            const count = categoryCounts.get(col.categoryId) || 0;
-            const active = activeCategorySlug === col.slug;
+        <div
+          role="tablist"
+          aria-label={isZh ? '精选主题切换栏' : 'Curated theme selector'}
+          className="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-6 gap-3"
+        >
+          {slides.map((slide, idx) => {
+            const cover = slide.artworks[0];
+            const count = getThemeCount(idx);
+            const isActiveSlide = idx === safeSlideIndex;
+            const isFilteredActive =
+              (slide.theme.categorySlug !== null &&
+                activeCategorySlug === slide.theme.categorySlug) ||
+              (slide.theme.modelFilter === 'nano-banana-3' &&
+                activeModels.includes('nano-banana-3'));
+
             return (
               <button
-                key={col.slug}
+                key={slide.theme.id}
                 type="button"
-                onClick={() => onSelectCollection(active ? null : col.slug, '')}
-                className={`p-3 rounded-xl border text-left transition-colors flex items-center gap-3.5 cursor-pointer group ${
-                  active
-                    ? 'bg-zinc-950 dark:bg-[#F5C400] text-white dark:text-zinc-950 border-zinc-950 dark:border-[#F5C400]'
-                    : 'bg-white dark:bg-zinc-900/90 text-zinc-950 dark:text-zinc-100 border-zinc-200 dark:border-zinc-800 hover:border-zinc-400 dark:hover:border-zinc-600'
+                role="tab"
+                aria-selected={isActiveSlide}
+                onClick={() => handleGoToSlide(idx)}
+                className={`relative p-2.5 rounded-xl border text-left transition-colors flex items-center gap-2.5 cursor-pointer group overflow-hidden focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F5C400] ${
+                  isActiveSlide
+                    ? 'bg-zinc-950 dark:bg-zinc-900 text-white border-zinc-950 dark:border-[#F5C400]'
+                    : 'bg-white dark:bg-zinc-900/70 text-zinc-950 dark:text-zinc-100 border-zinc-200 dark:border-zinc-800 hover:border-zinc-400 dark:hover:border-zinc-600'
                 }`}
               >
-                <div className="w-16 h-16 rounded-lg overflow-hidden shrink-0 bg-zinc-100 dark:bg-zinc-800 border border-zinc-200/40 dark:border-zinc-700/60">
-                  {thumb && (
+                <div className="w-12 h-12 rounded-lg overflow-hidden shrink-0 bg-zinc-200 dark:bg-zinc-800">
+                  {cover && (
                     <CaseArtwork
-                      item={thumb}
-                      alt={isZh ? col.titleZh : col.titleEn}
+                      item={cover}
+                      alt={isZh ? slide.theme.titleZh : slide.theme.titleEn}
                       fill
                     />
                   )}
                 </div>
                 <div className="min-w-0 flex-1 space-y-0.5">
-                  <div className="flex items-center justify-between gap-1">
-                    <p className="text-xs sm:text-sm font-semibold truncate">
-                      {isZh ? col.titleZh : col.titleEn}
-                    </p>
-                    <ArrowUpRight
-                      className={`w-3.5 h-3.5 shrink-0 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 ${
-                        active ? 'text-[#F5C400] dark:text-zinc-950' : 'text-zinc-400 dark:text-zinc-500'
-                      }`}
-                      aria-hidden="true"
-                    />
-                  </div>
                   <p
-                    className={`text-[11px] line-clamp-1 ${
-                      active ? 'text-zinc-300 dark:text-zinc-800' : 'text-zinc-500 dark:text-zinc-400'
+                    className={`text-[10px] font-mono tabular-nums ${
+                      isActiveSlide ? 'text-[#F5C400]' : 'text-zinc-400 dark:text-zinc-500'
                     }`}
                   >
-                    {isZh ? col.descZh : col.descEn}
+                    {slide.theme.orderLabel} · {count.toLocaleString()}
+                    {isFilteredActive ? (isZh ? ' · 筛选中' : ' · Filtered') : ''}
                   </p>
-                  <p
-                    className={`text-[11px] font-mono tabular-nums ${
-                      active ? 'text-[#F5C400] dark:text-zinc-950 font-semibold' : 'text-zinc-400 dark:text-zinc-500'
-                    }`}
-                  >
-                    {count.toLocaleString()} {isZh ? '条样本' : 'prompts'}
+                  <p className="text-xs font-semibold truncate">
+                    {isZh ? slide.theme.titleZh : slide.theme.titleEn}
                   </p>
                 </div>
+                {isActiveSlide && (
+                  <span
+                    key={`prog-${safeSlideIndex}-${isPaused ? 'p' : 'r'}-${isHovered ? 'h' : 'n'}`}
+                    aria-hidden="true"
+                    className={`absolute inset-x-0 bottom-0 h-0.5 bg-[#F5C400] ${
+                      !isPaused && !isHovered ? 'hero-progress-bar' : ''
+                    }`}
+                  />
+                )}
               </button>
             );
           })}

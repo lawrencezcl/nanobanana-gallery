@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2026-12-10T05:09:54.915Z",
-  "totalCases": 25200,
+  "generatedAt": "2026-12-10T06:51:56.438Z",
+  "totalCases": 35200,
   "shardSize": 1000,
   "shards": [
     "shard-00.json",
@@ -28,30 +28,77 @@
     "shard-22.json",
     "shard-23.json",
     "shard-24.json",
-    "shard-25.json"
+    "shard-25.json",
+    "shard-26.json",
+    "shard-27.json",
+    "shard-28.json",
+    "shard-29.json",
+    "shard-30.json",
+    "shard-31.json",
+    "shard-32.json",
+    "shard-33.json",
+    "shard-34.json",
+    "shard-35.json"
   ],
   "categoryCounts": {
-    "1": 6552,
-    "2": 3321,
-    "3": 2222,
-    "4": 1490,
-    "5": 637,
-    "6": 943,
-    "7": 1364,
-    "8": 3363,
-    "9": 694,
-    "10": 410,
-    "11": 1882,
-    "12": 2322
+    "1": 6586,
+    "2": 4212,
+    "3": 2617,
+    "4": 1620,
+    "5": 746,
+    "6": 1241,
+    "7": 1861,
+    "8": 4353,
+    "9": 6575,
+    "10": 509,
+    "11": 2008,
+    "12": 2872
+  },
+  "modelCounts": {
+    "nano-banana-3": 15686,
+    "nano-banana-pro": 19414,
+    "nano-banana-2.1": 100
   },
   "sources": [
+    {
+      "source": "GitHub EvoLinkAI/Awesome-Nano-Banana-3-prompt-library",
+      "type": "github",
+      "fetched": 33,
+      "accepted": 32,
+      "duplicates": 0,
+      "failed": 1
+    },
+    {
+      "source": "GitHub RaphaelAI-OpenLab/awesome-nano-banana-3-prompts",
+      "type": "github",
+      "fetched": 35,
+      "accepted": 34,
+      "duplicates": 0,
+      "failed": 1
+    },
+    {
+      "source": "GitHub xianyu110/awesome-nano-banana-3-prompts",
+      "type": "github",
+      "fetched": 595,
+      "accepted": 34,
+      "duplicates": 0,
+      "failed": 561
+    },
+    {
+      "source": "GitHub ailingqu/awesome-nano-banana-3-prompts",
+      "type": "social",
+      "fetched": 33,
+      "accepted": 32,
+      "duplicates": 0,
+      "failed": 1
+    },
     {
       "source": "GitHub glidea/banana-prompt-quicker",
       "type": "github",
       "fetched": 323,
-      "accepted": 211,
+      "accepted": 213,
       "duplicates": 0,
-      "failed": 112
+      "failed": 110
     },
     {
       "source": "GitHub jau123/nanobanana-trending-prompts",
@@ -62,28 +109,36 @@
       "failed": 43
     },
     {
+      "source": "GitHub songguoxs/gpt4o-image-prompts",
+      "type": "github",
+      "fetched": 1050,
+      "accepted": 990,
+      "duplicates": 0,
+      "failed": 60
+    },
+    {
+      "source": "GitHub freestylefly/awesome-gpt-image-2",
+      "type": "github",
+      "fetched": 546,
+      "accepted": 528,
+      "duplicates": 0,
+      "failed": 18
+    },
+    {
+      "source": "GitHub yukkcat/image-prompts",
+      "type": "prompt_site",
+      "fetched": 1747,
+      "accepted": 1587,
+      "duplicates": 0,
+      "failed": 160
+    },
+    {
       "source": "GitHub YouMind-OpenLab/awesome-nano-banana-pro-prompts",
       "type": "prompt_site",
       "fetched": 23101,
       "accepted": 19988,
       "duplicates": 0,
       "failed": 3113
-    },
-    {
-      "source": "GitHub YouMind-OpenLab/ai-image-prompts-skill",
-      "type": "prompt_site",
-      "fetched": 23100,
-      "accepted": 19987,
-      "duplicates": 0,
-      "failed": 3113
-    },
-    {
-      "source": "GitHub songguoxs/gpt4o-image-prompts",
-      "type": "github",
-      "fetched": 1050,
-      "accepted": 988,
-      "duplicates": 0,
-      "failed": 62
     },
     {
       "source": "GitHub YouMind-OpenLab/gpt-image-2-prompts-search",
@@ -94,32 +149,88 @@
       "failed": 1120
     },
     {
-      "source": "GitHub freestylefly/awesome-gpt-image-2",
-      "type": "github",
-      "fetched": 546,
-      "accepted": 528,
+      "source": "GitHub YouMind-OpenLab/ai-image-prompts-skill",
+      "type": "prompt_site",
+      "fetched": 23100,
+      "accepted": 19987,
       "duplicates": 0,
-      "failed": 18
+      "failed": 3113
+    },
+    {
+      "source": "GitHub ych-chen/awesome-ai-image-prompts",
+      "type": "social",
+      "fetched": 917,
+      "accepted": 831,
+      "duplicates": 0,
+      "failed": 86
+    },
+    {
+      "source": "GitHub davidwuw0811-boop/awesome-gpt-image2-prompts",
+      "type": "github",
+      "fetched": 494,
+      "accepted": 482,
+      "duplicates": 0,
+      "failed": 12
+    },
+    {
+      "source": "GitHub jqy-yo/awesome-gpt-image-2-prompts",
+      "type": "prompt_site",
+      "fetched": 4497,
+      "accepted": 4454,
+      "duplicates": 0,
+      "failed": 43
     }
   ],
   "latestSyncRun": {
-    "id": "run-202612100509",
+    "id": "run-202612100651",
     "trigger": "cold_start",
-    "startedAt": "2026-12-10T05:09:54.915Z",
-    "durationSec": 26,
-    "casesNew": 25200,
+    "startedAt": "2026-12-10T06:51:56.438Z",
+    "durationSec": 31,
+    "casesNew": 35200,
     "casesVariant": 0,
-    "casesDup": 21307,
-    "casesFiltered": 31495,
-    "successRate": 99.4,
+    "casesDup": 25339,
+    "casesFiltered": 25814,
+    "successRate": 99.5,
     "sourceStats": [
+      {
+        "source": "GitHub EvoLinkAI/Awesome-Nano-Banana-3-prompt-library",
+        "type": "github",
+        "fetched": 33,
+        "accepted": 32,
+        "duplicates": 0,
+        "failed": 1
+      },
+      {
+        "source": "GitHub RaphaelAI-OpenLab/awesome-nano-banana-3-prompts",
+        "type": "github",
+        "fetched": 35,
+        "accepted": 34,
+        "duplicates": 0,
+        "failed": 1
+      },
+      {
+        "source": "GitHub xianyu110/awesome-nano-banana-3-prompts",
+        "type": "github",
+        "fetched": 595,
+        "accepted": 34,
+        "duplicates": 0,
+        "failed": 561
+      },
+      {
+        "source": "GitHub ailingqu/awesome-nano-banana-3-prompts",
+        "type": "social",
+        "fetched": 33,
+        "accepted": 32,
+        "duplicates": 0,
+        "failed": 1
+      },
       {
         "source": "GitHub glidea/banana-prompt-quicker",
         "type": "github",
         "fetched": 323,
-        "accepted": 211,
+        "accepted": 213,
         "duplicates": 0,
-        "failed": 112
+        "failed": 110
       },
       {
         "source": "GitHub jau123/nanobanana-trending-prompts",
@@ -130,28 +241,36 @@
         "failed": 43
       },
       {
+        "source": "GitHub songguoxs/gpt4o-image-prompts",
+        "type": "github",
+        "fetched": 1050,
+        "accepted": 990,
+        "duplicates": 0,
+        "failed": 60
+      },
+      {
+        "source": "GitHub freestylefly/awesome-gpt-image-2",
+        "type": "github",
+        "fetched": 546,
+        "accepted": 528,
+        "duplicates": 0,
+        "failed": 18
+      },
+      {
+        "source": "GitHub yukkcat/image-prompts",
+        "type": "prompt_site",
+        "fetched": 1747,
+        "accepted": 1587,
+        "duplicates": 0,
+        "failed": 160
+      },
+      {
         "source": "GitHub YouMind-OpenLab/awesome-nano-banana-pro-prompts",
         "type": "prompt_site",
         "fetched": 23101,
         "accepted": 19988,
         "duplicates": 0,
         "failed": 3113
-      },
-      {
-        "source": "GitHub YouMind-OpenLab/ai-image-prompts-skill",
-        "type": "prompt_site",
-        "fetched": 23100,
-        "accepted": 19987,
-        "duplicates": 0,
-        "failed": 3113
-      },
-      {
-        "source": "GitHub songguoxs/gpt4o-image-prompts",
-        "type": "github",
-        "fetched": 1050,
-        "accepted": 988,
-        "duplicates": 0,
-        "failed": 62
       },
       {
         "source": "GitHub YouMind-OpenLab/gpt-image-2-prompts-search",
@@ -162,12 +281,36 @@
         "failed": 1120
       },
       {
-        "source": "GitHub freestylefly/awesome-gpt-image-2",
-        "type": "github",
-        "fetched": 546,
-        "accepted": 528,
+        "source": "GitHub YouMind-OpenLab/ai-image-prompts-skill",
+        "type": "prompt_site",
+        "fetched": 23100,
+        "accepted": 19987,
         "duplicates": 0,
-        "failed": 18
+        "failed": 3113
+      },
+      {
+        "source": "GitHub ych-chen/awesome-ai-image-prompts",
+        "type": "social",
+        "fetched": 917,
+        "accepted": 831,
+        "duplicates": 0,
+        "failed": 86
+      },
+      {
+        "source": "GitHub davidwuw0811-boop/awesome-gpt-image2-prompts",
+        "type": "github",
+        "fetched": 494,
+        "accepted": 482,
+        "duplicates": 0,
+        "failed": 12
+      },
+      {
+        "source": "GitHub jqy-yo/awesome-gpt-image-2-prompts",
+        "type": "prompt_site",
+        "fetched": 4497,
+        "accepted": 4454,
+        "duplicates": 0,
+        "failed": 43
       }
     ],
     "errorTop": []

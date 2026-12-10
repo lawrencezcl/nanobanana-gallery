@@ -1223,8 +1223,8 @@ export function AdminPortalShell({
                 </h1>
                 <p className="text-xs text-zinc-600 mt-1">
                   {isZh
-                    ? '管理 GitHub Actions 每 4 小时自动同步流水线与 7 大上游开源提示词仓库（当前总库 25,200+）。'
-                    : 'Manage the 4-hour GitHub Actions ingestion cadence across 7 upstream open-source prompt repositories (25,200+ live).'}
+                    ? '管理 GitHub Actions 每 4 小时自动同步流水线与 15 大上游开源提示词仓库（当前总库 35,200+）。'
+                    : 'Manage the 4-hour GitHub Actions ingestion cadence across 15 upstream open-source prompt repositories (35,200+ live).'}
                 </p>
               </div>
               <button

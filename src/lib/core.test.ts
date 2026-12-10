@@ -406,3 +406,83 @@ test('formatReadablePromptPreview converts JSON prompt templates and markdown in
     '中文精选概括：城市烟花庆典',
   );
 });
+
+test('getNextSlideIndex wraps circularly in both directions and handles empty collections', async () => {
+  const { getNextSlideIndex } = await import('./heroThemes');
+  assert.equal(getNextSlideIndex(0, 6, 1), 1);
+  assert.equal(getNextSlideIndex(5, 6, 1), 0);
+  assert.equal(getNextSlideIndex(0, 6, -1), 5);
+  assert.equal(getNextSlideIndex(2, 6, -1), 1);
+  assert.equal(getNextSlideIndex(0, 0, 1), 0);
+});
+
+test('buildThemeSlides resolves 6 curated themes with 4 unique non-overlapping artworks and excludes non-blockbuster technical screenshots', async () => {
+  const { buildThemeSlides, CURATED_HERO_THEMES, isBlockbusterCandidate } = await import('./heroThemes');
+  const pool: PromptCase[] = [
+    mockCase({
+      id: 'bad-excel',
+      titleZh: '谷歌估值分析师 Excel 表格屏幕截图',
+      titleEn: 'Google DCF Valuation Spreadsheet Screenshot',
+      categoryId: 2,
+      model: 'nano-banana-3',
+      imageUrl: 'https://cdn.example.com/bad-excel.webp',
+      qualityScore: 99,
+      views: 99999,
+    }),
+    mockCase({
+      id: 'bad-sprite',
+      titleZh: '透明底像素精灵帧 + 同步声谱图',
+      titleEn: 'Pixel Sprite Sheet & Spectrogram',
+      categoryId: 3,
+      model: 'nano-banana-3',
+      imageUrl: 'https://cdn.example.com/bad-sprite.webp',
+      qualityScore: 99,
+      views: 99999,
+    }),
+  ];
+  assert.equal(isBlockbusterCandidate(pool[0]), false);
+  assert.equal(isBlockbusterCandidate(pool[1]), false);
+
+  const catIds = [1, 2, 3, 7, 12, 4];
+  let idx = 1;
+  for (const catId of catIds) {
+    for (let k = 0; k < 6; k++) {
+      pool.push(
+        mockCase({
+          id: `hero-${idx}`,
+          categoryId: catId,
+          model: k < 2 ? 'nano-banana-3' : 'nano-banana-pro',
+          imageUrl: `https://cdn.example.com/img-${idx}.webp`,
+          qualityScore: 90 + (k % 8),
+          views: 1000 + idx * 10,
+        }),
+      );
+      idx += 1;
+    }
+  }
+
+  const slides = buildThemeSlides(CURATED_HERO_THEMES, pool, 4);
+  assert.equal(slides.length, 6);
+
+  const seenIds = new Set<string>();
+  const seenImgs = new Set<string>();
+  for (const slide of slides) {
+    assert.equal(slide.artworks.length, 4);
+    for (const art of slide.artworks) {
+      assert.notEqual(art.id, 'bad-excel');
+      assert.notEqual(art.id, 'bad-sprite');
+      assert.equal(seenIds.has(art.id), false);
+      assert.equal(seenImgs.has(art.imageUrl || ''), false);
+      seenIds.add(art.id);
+      if (art.imageUrl) seenImgs.add(art.imageUrl);
+    }
+  }
+
+  // Slide 0 is Nano Banana 3 Flagship: every resolved hero artwork must be nano-banana-3
+  assert.ok(slides[0].artworks.every((a) => a.model === 'nano-banana-3'));
+  // Slide 1 is Commercial Product Studio (categoryId 2)
+  assert.ok(slides[1].artworks.every((a) => a.categoryId === 2));
+  // Slide 3 is Architectural 3D & Dioramas (categoryId 7)
+  assert.ok(slides[3].artworks.every((a) => a.categoryId === 7));
+});
+

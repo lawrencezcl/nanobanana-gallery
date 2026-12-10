@@ -42,6 +42,7 @@ export interface CatalogManifest {
   shardSize: number;
   shards: string[];
   categoryCounts: Record<string, number>;
+  modelCounts?: Record<string, number>;
   sources: SourceRunStat[];
   latestSyncRun?: SyncRun;
 }
