@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-10T06:51:56.438Z",
+  "generatedAt": "2026-12-10T08:45:06.044Z",
   "totalCases": 35200,
   "shardSize": 1000,
   "shards": [
@@ -182,10 +182,10 @@
     }
   ],
   "latestSyncRun": {
-    "id": "run-202612100651",
+    "id": "run-202612100845",
     "trigger": "cold_start",
-    "startedAt": "2026-12-10T06:51:56.438Z",
-    "durationSec": 31,
+    "startedAt": "2026-12-10T08:45:06.044Z",
+    "durationSec": 27,
     "casesNew": 35200,
     "casesVariant": 0,
     "casesDup": 25339,
