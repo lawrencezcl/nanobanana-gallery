@@ -4,9 +4,9 @@
     <title>BananaGallery.art — Nano Banana Image Prompts Feed</title>
     <link>https://bananagallery.art/</link>
     <atom:link href="https://bananagallery.art/rss.xml" rel="self" type="application/rss+xml" />
-    <description>Latest curated Nano Banana 3, Pro &amp; 2.1 AI image prompts across 12 creative categories (35,224+ verified prompts).</description>
+    <description>Latest curated Nano Banana 3, Pro &amp; 2.1 AI image prompts across 12 creative categories (35,224 verified prompts).</description>
     <language>zh-CN</language>
-    <lastBuildDate>Thu, 10 Dec 2026 07:26:21 GMT</lastBuildDate>
+    <lastBuildDate>Fri, 11 Dec 2026 04:01:30 GMT</lastBuildDate>
     <ttl>240</ttl>
     <item>
       <title>新宿雨夜 90s 胶片闪灯街头人像</title>
@@ -14,8 +14,9 @@
       <guid isPermaLink="true">https://bananagallery.art/prompt/nb-2026-001</guid>
       <pubDate>Tue, 08 Dec 2026 10:00:00 GMT</pubDate>
       <category>Portraits &amp; Selfies</category>
-      <description>90s documentary flash editorial portrait of a young woman holding a clear umbrella in a rain-slicked Shinjuku alley at dusk, warm tungsten shopfront glow reflecting on wet asphalt, Kodak Portra 400 film grain, Leica M6 3</description>
-      <media:content url="https://bananagallery.art/og-cover.jpg" medium="image" />
+      <description>90s documentary flash editorial portrait of a young woman holding a clear umbrella in a rain-slicked Shinjuku alley at dusk, warm tungsten shopfront glow reflecting on wet asphalt, Kodak Portra 400 film grain, Leica M6 35mm photography</description>
+      <enclosure url="https://bananagallery.art/images/case_portrait_tokyo_1796776314367.jpg" length="0" type="image/jpeg" />
+      <media:content url="https://bananagallery.art/images/case_portrait_tokyo_1796776314367.jpg" medium="image" type="image/jpeg" />
     </item>
     <item>
       <title>植物琥珀香水瓶洞石静物产品海报</title>
@@ -23,8 +24,9 @@
       <guid isPermaLink="true">https://bananagallery.art/prompt/nb-2026-002</guid>
       <pubDate>Tue, 08 Dec 2026 09:30:00 GMT</pubDate>
       <category>Product &amp; E-Commerce</category>
-      <description>Commercial luxury product photography of an amber glass botanical perfume bottle resting on raw travertine stone plinth, dappled morning eucalyptus leaf shadows on warm limestone wall, crisp minimalist black serif typogr</description>
-      <media:content url="https://bananagallery.art/og-cover.jpg" medium="image" />
+      <description>Commercial luxury product photography of an amber glass botanical perfume bottle resting on raw travertine stone plinth, dappled morning eucalyptus leaf shadows on warm limestone wall, crisp minimalist black serif typography</description>
+      <enclosure url="https://bananagallery.art/images/case_product_perfume_1796776313849.jpg" length="0" type="image/jpeg" />
+      <media:content url="https://bananagallery.art/images/case_product_perfume_1796776313849.jpg" medium="image" type="image/jpeg" />
     </item>
     <item>
       <title>包豪斯 2026 瑞士国际主义建筑展海报</title>
@@ -32,8 +34,9 @@
       <guid isPermaLink="true">https://bananagallery.art/prompt/nb-2026-003</guid>
       <pubDate>Tue, 08 Dec 2026 09:00:00 GMT</pubDate>
       <category>Posters &amp; Layout</category>
-      <description>Swiss International Typographic Style architectural exhibition poster printed on textured cotton rag paper, bold vermilion red and charcoal black diagonal geometric grid, crisp Helvetica Neue typography reading BAUHAUS A</description>
-      <media:content url="https://bananagallery.art/og-cover.jpg" medium="image" />
+      <description>Swiss International Typographic Style architectural exhibition poster printed on textured cotton rag paper, bold vermilion red and charcoal black diagonal geometric grid, crisp Helvetica Neue typography reading BAUHAUS ARCHIV 2026</description>
+      <enclosure url="https://bananagallery.art/images/case_poster_swiss_1796776314766.jpg" length="0" type="image/jpeg" />
+      <media:content url="https://bananagallery.art/images/case_poster_swiss_1796776314766.jpg" medium="image" type="image/jpeg" />
     </item>
     <item>
       <title>京都猫咖啡馆午后抹茶水粉绘本插画</title>
@@ -41,8 +44,9 @@
       <guid isPermaLink="true">https://bananagallery.art/prompt/nb-2026-004</guid>
       <pubDate>Tue, 08 Dec 2026 08:30:00 GMT</pubDate>
       <category>Illustration &amp; Art</category>
-      <description>Warm hand-painted gouache picture book illustration of a sunlit wooden Kyoto cat cafe in late afternoon, calico cats napping on tatami mats beside potted monstera and matcha lattes, soft studio Ghibli inspired natural li</description>
-      <media:content url="https://bananagallery.art/og-cover.jpg" medium="image" />
+      <description>Warm hand-painted gouache picture book illustration of a sunlit wooden Kyoto cat cafe in late afternoon, calico cats napping on tatami mats beside potted monstera and matcha lattes, soft studio Ghibli inspired natural light</description>
+      <enclosure url="https://bananagallery.art/images/case_cat_cafe_1796776315501.jpg" length="0" type="image/jpeg" />
+      <media:content url="https://bananagallery.art/images/case_cat_cafe_1796776315501.jpg" medium="image" type="image/jpeg" />
     </item>
     <item>
       <title>蓝调时刻阿尔卑斯湖畔清水混凝土悬挑展馆</title>
@@ -51,7 +55,8 @@
       <pubDate>Tue, 08 Dec 2026 08:00:00 GMT</pubDate>
       <category>3D &amp; Rendering</category>
       <description>Architectural visualization of a cantilevered board-formed concrete museum pavilion overlooking a glassy Alpine lake at blue hour, warm recessed interior gallery glow, Octane Render hyper-realistic reflections, 8K</description>
-      <media:content url="https://bananagallery.art/og-cover.jpg" medium="image" />
+      <enclosure url="https://bananagallery.art/images/case_3d_pavilion_1796776314233.jpg" length="0" type="image/jpeg" />
+      <media:content url="https://bananagallery.art/images/case_3d_pavilion_1796776314233.jpg" medium="image" type="image/jpeg" />
     </item>
     <item>
       <title>土星光环轨道生态玻璃穹顶植物园</title>
@@ -60,7 +65,8 @@
       <pubDate>Tue, 08 Dec 2026 07:30:00 GMT</pubDate>
       <category>Sci-Fi &amp; Fantasy</category>
       <description>Widescreen sci-fi concept art of an orbital botanical glass conservatory hovering above Saturn rings, lush bioluminescent ferns under brass geodesic ribs, dramatic rim light from distant sun, cinematic 4K matte painting</description>
-      <media:content url="https://bananagallery.art/og-cover.jpg" medium="image" />
+      <enclosure url="https://bananagallery.art/images/case_scifi_conservatory_1796776314563.jpg" length="0" type="image/jpeg" />
+      <media:content url="https://bananagallery.art/images/case_scifi_conservatory_1796776314563.jpg" medium="image" type="image/jpeg" />
     </item>
     <item>
       <title>A detailed, high-fashion studio photograp…</title>
@@ -68,8 +74,9 @@
       <guid isPermaLink="true">https://bananagallery.art/prompt/gh-01631</guid>
       <pubDate>Tue, 10 Feb 2026 00:00:00 GMT</pubDate>
       <category>Portraits &amp; Selfies</category>
-      <description>A detailed, high-fashion studio photograph of a woman posing gracefully, wearing a luxurious olive green velvet saree draped elegantly over her shoulder, paired with a matching heavily embroidered sleeveless blouse that </description>
-      <media:content url="https://images.meigen.ai/tweets/2021300975248736723/0.jpg" medium="image" />
+      <description>A detailed, high-fashion studio photograph of a woman posing gracefully, wearing a luxurious olive green velvet saree draped elegantly over her shoulder, paired with a matching heavily embroidered sleeveless blouse that highlights her midri</description>
+      <enclosure url="https://images.meigen.ai/tweets/2021300975248736723/0.jpg" length="0" type="image/jpeg" />
+      <media:content url="https://images.meigen.ai/tweets/2021300975248736723/0.jpg" medium="image" type="image/jpeg" />
     </item>
     <item>
       <title>{ &quot;prompt&quot;: &quot;young western woman with lon…</title>
@@ -77,8 +84,9 @@
       <guid isPermaLink="true">https://bananagallery.art/prompt/gh-01634</guid>
       <pubDate>Tue, 13 Jan 2026 00:00:00 GMT</pubDate>
       <category>Product &amp; E-Commerce</category>
-      <description>{ &quot;prompt&quot;: &quot;young western woman with long blonde hair sitting playfully inside a giant red french fry carton, surrounded by oversized golden-brown fries, some fries floating in the air, she is wearing a textured red swe</description>
-      <media:content url="https://images.meigen.ai/tweets/2011038954896965955/0.jpg" medium="image" />
+      <description>{ &quot;prompt&quot;: &quot;young western woman with long blonde hair sitting playfully inside a giant red french fry carton, surrounded by oversized golden-brown fries, some fries floating in the air, she is wearing a textured red sweater and beige trous</description>
+      <enclosure url="https://images.meigen.ai/tweets/2011038954896965955/0.jpg" length="0" type="image/jpeg" />
+      <media:content url="https://images.meigen.ai/tweets/2011038954896965955/0.jpg" medium="image" type="image/jpeg" />
     </item>
     <item>
       <title>A minimalist cinematic colored poster fea…</title>
@@ -86,8 +94,9 @@
       <guid isPermaLink="true">https://bananagallery.art/prompt/gh-01650</guid>
       <pubDate>Thu, 05 Feb 2026 00:00:00 GMT</pubDate>
       <category>Posters &amp; Layout</category>
-      <description>A minimalist cinematic colored poster featuring a [Character Name]’s portrait from shoulders to the top of the head. The face is reconstructed using a small number of large, square-cut paper fragments arranged in a simpl</description>
-      <media:content url="https://images.meigen.ai/tweets/2019338808009920744/0.jpg" medium="image" />
+      <description>A minimalist cinematic colored poster featuring a [Character Name]’s portrait from shoulders to the top of the head. The face is reconstructed using a small number of large, square-cut paper fragments arranged in a simple grid [around 4x5 o</description>
+      <enclosure url="https://images.meigen.ai/tweets/2019338808009920744/0.jpg" length="0" type="image/jpeg" />
+      <media:content url="https://images.meigen.ai/tweets/2019338808009920744/0.jpg" medium="image" type="image/jpeg" />
     </item>
     <item>
       <title>Create a collection of icons representing…</title>
@@ -95,8 +104,9 @@
       <guid isPermaLink="true">https://bananagallery.art/prompt/gh-01672</guid>
       <pubDate>Thu, 15 Jan 2026 00:00:00 GMT</pubDate>
       <category>Illustration &amp; Art</category>
-      <description>Create a collection of icons representing [a theme], they belong together as a single theme. Put them in a 2x2 grid (no lines). The background is pure white. Make the icons as risograph prints. No text. No color distorti</description>
-      <media:content url="https://images.meigen.ai/tweets/2011857121835458929/0.jpg" medium="image" />
+      <description>Create a collection of icons representing [a theme], they belong together as a single theme. Put them in a 2x2 grid (no lines). The background is pure white. Make the icons as risograph prints. No text. No color distortion. Vibrant and not </description>
+      <enclosure url="https://images.meigen.ai/tweets/2011857121835458929/0.jpg" length="0" type="image/jpeg" />
+      <media:content url="https://images.meigen.ai/tweets/2011857121835458929/0.jpg" medium="image" type="image/jpeg" />
     </item>
     <item>
       <title>[BRAND NAME]. Act as a Senior Editorial D…</title>
@@ -104,8 +114,9 @@
       <guid isPermaLink="true">https://bananagallery.art/prompt/gh-01652</guid>
       <pubDate>Sat, 28 Feb 2026 00:00:00 GMT</pubDate>
       <category>Photography</category>
-      <description>[BRAND NAME]. Act as a Senior Editorial Designer and Typographer. PHASE 1: TYPOGRAPHIC MASK (THE &quot;WINDOW&quot; EFFECT). - Core Element: Use the most iconic slogan or the name of [BRAND NAME] as a massive, ultra-bold, heavy sa</description>
-      <media:content url="https://images.meigen.ai/tweets/2027798913516761522/0.jpg" medium="image" />
+      <description>[BRAND NAME]. Act as a Senior Editorial Designer and Typographer. PHASE 1: TYPOGRAPHIC MASK (THE &quot;WINDOW&quot; EFFECT). - Core Element: Use the most iconic slogan or the name of [BRAND NAME] as a massive, ultra-bold, heavy sans-serif typographic</description>
+      <enclosure url="https://images.meigen.ai/tweets/2027798913516761522/0.jpg" length="0" type="image/jpeg" />
+      <media:content url="https://images.meigen.ai/tweets/2027798913516761522/0.jpg" medium="image" type="image/jpeg" />
     </item>
     <item>
       <title>- A high-fidelity, wide-angle interior sh…</title>
@@ -113,8 +124,9 @@
       <guid isPermaLink="true">https://bananagallery.art/prompt/gh-01632</guid>
       <pubDate>Mon, 26 Jan 2026 00:00:00 GMT</pubDate>
       <category>Characters &amp; IP</category>
-      <description>- A high-fidelity, wide-angle interior shot captures a surreal, mixed-media composition within a modern living room. It features a man resembling the face in the reference photo—using an uploaded face as a reference—wear</description>
-      <media:content url="https://images.meigen.ai/tweets/2015676042460168488/0.jpg" medium="image" />
+      <description>- A high-fidelity, wide-angle interior shot captures a surreal, mixed-media composition within a modern living room. It features a man resembling the face in the reference photo—using an uploaded face as a reference—wearing a bright yellow </description>
+      <enclosure url="https://images.meigen.ai/tweets/2015676042460168488/0.jpg" length="0" type="image/jpeg" />
+      <media:content url="https://images.meigen.ai/tweets/2015676042460168488/0.jpg" medium="image" type="image/jpeg" />
     </item>
     <item>
       <title>inspired by a classic pokemon gameboy scr…</title>
@@ -123,7 +135,8 @@
       <pubDate>Thu, 26 Feb 2026 00:00:00 GMT</pubDate>
       <category>3D &amp; Rendering</category>
       <description>inspired by a classic pokemon gameboy screenshot but it&apos;s highly detailed beautiful pixel art, include cool effects from moves used, modern minimal ui</description>
-      <media:content url="https://images.meigen.ai/tweets/2027157212863631567/0.jpg" medium="image" />
+      <enclosure url="https://images.meigen.ai/tweets/2027157212863631567/0.jpg" length="0" type="image/jpeg" />
+      <media:content url="https://images.meigen.ai/tweets/2027157212863631567/0.jpg" medium="image" type="image/jpeg" />
     </item>
     <item>
       <title>[PERSON NAME]. Act as a high-end sports g…</title>
@@ -131,8 +144,9 @@
       <guid isPermaLink="true">https://bananagallery.art/prompt/gh-01630</guid>
       <pubDate>Wed, 07 Jan 2026 00:00:00 GMT</pubDate>
       <category>Typography Design</category>
-      <description>[PERSON NAME]. Act as a high-end sports graphic designer creating a conceptual tribute poster. The style is a complex &quot;dual exposure photo-grid composite&quot; with mixed-media textures. CENTRAL STRUCTURE (THE VESSEL): The ce</description>
-      <media:content url="https://images.meigen.ai/tweets/2008976966255337666/0.jpg" medium="image" />
+      <description>[PERSON NAME]. Act as a high-end sports graphic designer creating a conceptual tribute poster. The style is a complex &quot;dual exposure photo-grid composite&quot; with mixed-media textures. CENTRAL STRUCTURE (THE VESSEL): The central focus is a lar</description>
+      <enclosure url="https://images.meigen.ai/tweets/2008976966255337666/0.jpg" length="0" type="image/jpeg" />
+      <media:content url="https://images.meigen.ai/tweets/2008976966255337666/0.jpg" medium="image" type="image/jpeg" />
     </item>
     <item>
       <title>A hyper-realistic 3D travel guide infogra…</title>
@@ -140,8 +154,9 @@
       <guid isPermaLink="true">https://bananagallery.art/prompt/gh-01633</guid>
       <pubDate>Sat, 11 Apr 2026 00:00:00 GMT</pubDate>
       <category>Stickers &amp; Assets</category>
-      <description>A hyper-realistic 3D travel guide infographic poster for [COUNTRY]. The country shape is rendered as a raised, textured terrain map floating on a clean light gray surface. Iconic landmarks are placed as miniature 3D scul</description>
-      <media:content url="https://images.meigen.ai/tweets/2043047413770809708/0.jpg" medium="image" />
+      <description>A hyper-realistic 3D travel guide infographic poster for [COUNTRY]. The country shape is rendered as a raised, textured terrain map floating on a clean light gray surface. Iconic landmarks are placed as miniature 3D sculpted models at their</description>
+      <enclosure url="https://images.meigen.ai/tweets/2043047413770809708/0.jpg" length="0" type="image/jpeg" />
+      <media:content url="https://images.meigen.ai/tweets/2043047413770809708/0.jpg" medium="image" type="image/jpeg" />
     </item>
     <item>
       <title>{ &quot;meta&quot;: { &quot;aspect_ratio&quot;: &quot;9:16&quot;, &quot;came…</title>
@@ -149,8 +164,9 @@
       <guid isPermaLink="true">https://bananagallery.art/prompt/gh-01725</guid>
       <pubDate>Fri, 16 Jan 2026 00:00:00 GMT</pubDate>
       <category>Scenes &amp; Environments</category>
-      <description>{ &quot;meta&quot;: { &quot;aspect_ratio&quot;: &quot;9:16&quot;, &quot;camera&quot;: &quot;iPhone rear camera&quot;, &quot;lens&quot;: &quot;35mm&quot;, &quot;quality&quot;: &quot;ultra photorealistic&quot;, &quot;style&quot;: &quot;cold editorial mirror reflection, raw iphone realism, natural skin texture, slight grain&quot; }</description>
-      <media:content url="https://images.meigen.ai/tweets/2012264344998838279/0.jpg" medium="image" />
+      <description>{ &quot;meta&quot;: { &quot;aspect_ratio&quot;: &quot;9:16&quot;, &quot;camera&quot;: &quot;iPhone rear camera&quot;, &quot;lens&quot;: &quot;35mm&quot;, &quot;quality&quot;: &quot;ultra photorealistic&quot;, &quot;style&quot;: &quot;cold editorial mirror reflection, raw iphone realism, natural skin texture, slight grain&quot; }, &quot;scene&quot;: { &quot;locati</description>
+      <enclosure url="https://images.meigen.ai/tweets/2012264344998838279/0.jpg" length="0" type="image/jpeg" />
+      <media:content url="https://images.meigen.ai/tweets/2012264344998838279/0.jpg" medium="image" type="image/jpeg" />
     </item>
     <item>
       <title>Create a funny 4-part story featuring 3 f…</title>
@@ -158,8 +174,9 @@
       <guid isPermaLink="true">https://bananagallery.art/prompt/gh-01656</guid>
       <pubDate>Thu, 26 Feb 2026 00:00:00 GMT</pubDate>
       <category>Memes &amp; Fun</category>
-      <description>Create a funny 4-part story featuring 3 fluffy creatures building a treehouse. The story has emotional highs and lows and ends in a happy moment. Maintain consistent identity across the 3 characters. Generate 4 images in</description>
-      <media:content url="https://images.meigen.ai/tweets/2027094912357761319/0.jpg" medium="image" />
+      <description>Create a funny 4-part story featuring 3 fluffy creatures building a treehouse. The story has emotional highs and lows and ends in a happy moment. Maintain consistent identity across the 3 characters. Generate 4 images in 16:9 format, one at</description>
+      <enclosure url="https://images.meigen.ai/tweets/2027094912357761319/0.jpg" length="0" type="image/jpeg" />
+      <media:content url="https://images.meigen.ai/tweets/2027094912357761319/0.jpg" medium="image" type="image/jpeg" />
     </item>
     <item>
       <title>Create an exploded products with inner me…</title>
@@ -167,8 +184,9 @@
       <guid isPermaLink="true">https://bananagallery.art/prompt/gh-01644</guid>
       <pubDate>Sun, 11 Jan 2026 00:00:00 GMT</pubDate>
       <category>Sci-Fi &amp; Fantasy</category>
-      <description>Create an exploded products with inner mechanics [product], high-end product advertising, white seamless background, exploded view with inner mechanics revealed, outer shell hovering above core, micro screws and componen</description>
-      <media:content url="https://images.meigen.ai/tweets/2010350005870276897/0.jpg" medium="image" />
+      <description>Create an exploded products with inner mechanics [product], high-end product advertising, white seamless background, exploded view with inner mechanics revealed, outer shell hovering above core, micro screws and components suspended, perfec</description>
+      <enclosure url="https://images.meigen.ai/tweets/2010350005870276897/0.jpg" length="0" type="image/jpeg" />
+      <media:content url="https://images.meigen.ai/tweets/2010350005870276897/0.jpg" medium="image" type="image/jpeg" />
     </item>
     <item>
       <title>Create a hyper-realistic winter scene in …</title>
@@ -176,8 +194,9 @@
       <guid isPermaLink="true">https://bananagallery.art/prompt/gh-01636</guid>
       <pubDate>Tue, 06 Jan 2026 00:00:00 GMT</pubDate>
       <category>Portraits &amp; Selfies</category>
-      <description>Create a hyper-realistic winter scene in a vertical 3:4 aspect ratio with cinematic realism and natural detail. The foreground features compacted snow with subtle ice sparkle, cool blue shadows, and cold ambient light. A</description>
-      <media:content url="https://images.meigen.ai/tweets/2008361785322336674/0.jpg" medium="image" />
+      <description>Create a hyper-realistic winter scene in a vertical 3:4 aspect ratio with cinematic realism and natural detail. The foreground features compacted snow with subtle ice sparkle, cool blue shadows, and cold ambient light. A smartphone is place</description>
+      <enclosure url="https://images.meigen.ai/tweets/2008361785322336674/0.jpg" length="0" type="image/jpeg" />
+      <media:content url="https://images.meigen.ai/tweets/2008361785322336674/0.jpg" medium="image" type="image/jpeg" />
     </item>
     <item>
       <title>{ &quot;master_prompt&quot;: { &quot;global_settings&quot;: {…</title>
@@ -185,8 +204,9 @@
       <guid isPermaLink="true">https://bananagallery.art/prompt/gh-01657</guid>
       <pubDate>Sat, 31 Jan 2026 00:00:00 GMT</pubDate>
       <category>Product &amp; E-Commerce</category>
-      <description>{ &quot;master_prompt&quot;: { &quot;global_settings&quot;: { &quot;resolution&quot;: &quot;8K ultra-high-definition&quot;, &quot;aspect_ratio&quot;: &quot;3:4 vertical&quot;, &quot;style&quot;: &quot;hyper-realistic AI-edited commercial product photography&quot;, &quot;sharpness&quot;: &quot;extreme clarity, micr</description>
-      <media:content url="https://images.meigen.ai/tweets/2017420332458774791/0.jpg" medium="image" />
+      <description>{ &quot;master_prompt&quot;: { &quot;global_settings&quot;: { &quot;resolution&quot;: &quot;8K ultra-high-definition&quot;, &quot;aspect_ratio&quot;: &quot;3:4 vertical&quot;, &quot;style&quot;: &quot;hyper-realistic AI-edited commercial product photography&quot;, &quot;sharpness&quot;: &quot;extreme clarity, micro-detail visibility&quot;</description>
+      <enclosure url="https://images.meigen.ai/tweets/2017420332458774791/0.jpg" length="0" type="image/jpeg" />
+      <media:content url="https://images.meigen.ai/tweets/2017420332458774791/0.jpg" medium="image" type="image/jpeg" />
     </item>
     <item>
       <title>{ &quot;image_prompt&quot;: { &quot;type&quot;: &quot;Hyper-realis…</title>
@@ -194,8 +214,9 @@
       <guid isPermaLink="true">https://bananagallery.art/prompt/gh-01658</guid>
       <pubDate>Sun, 01 Feb 2026 00:00:00 GMT</pubDate>
       <category>Posters &amp; Layout</category>
-      <description>{ &quot;image_prompt&quot;: { &quot;type&quot;: &quot;Hyper-realistic food infographic&quot;, &quot;subject&quot;: { &quot;cuisine&quot;: &quot;Indonesian&quot;, &quot;base_element&quot;: &quot;Traditional bowl with steaming hot dish at the bottom&quot;, &quot;levitating_ingredients&quot;: [ &quot;Juicy meat&quot;, &quot;Cr</description>
-      <media:content url="https://images.meigen.ai/tweets/2017865644365255078/0.jpg" medium="image" />
+      <description>{ &quot;image_prompt&quot;: { &quot;type&quot;: &quot;Hyper-realistic food infographic&quot;, &quot;subject&quot;: { &quot;cuisine&quot;: &quot;Indonesian&quot;, &quot;base_element&quot;: &quot;Traditional bowl with steaming hot dish at the bottom&quot;, &quot;levitating_ingredients&quot;: [ &quot;Juicy meat&quot;, &quot;Crispy tofu&quot;, &quot;Glossy </description>
+      <enclosure url="https://images.meigen.ai/tweets/2017865644365255078/0.jpg" length="0" type="image/jpeg" />
+      <media:content url="https://images.meigen.ai/tweets/2017865644365255078/0.jpg" medium="image" type="image/jpeg" />
     </item>
     <item>
       <title>Ultra-realistic candid smartphone photogr…</title>
@@ -203,8 +224,9 @@
       <guid isPermaLink="true">https://bananagallery.art/prompt/gh-01678</guid>
       <pubDate>Thu, 15 Jan 2026 00:00:00 GMT</pubDate>
       <category>Illustration &amp; Art</category>
-      <description>Ultra-realistic candid smartphone photograph, 9:16 vertical. Use the attached image only as a strong visual inspiration for general facial proportions and vibe, while ensuring the generated subject remains fully original</description>
-      <media:content url="https://images.meigen.ai/tweets/2011675822076411914/0.jpg" medium="image" />
+      <description>Ultra-realistic candid smartphone photograph, 9:16 vertical. Use the attached image only as a strong visual inspiration for general facial proportions and vibe, while ensuring the generated subject remains fully original, non-identifiable, </description>
+      <enclosure url="https://images.meigen.ai/tweets/2011675822076411914/0.jpg" length="0" type="image/jpeg" />
+      <media:content url="https://images.meigen.ai/tweets/2011675822076411914/0.jpg" medium="image" type="image/jpeg" />
     </item>
     <item>
       <title>{ &quot;resolution&quot;: &quot;8K UHD&quot;, &quot;aspect_ratio&quot;:…</title>
@@ -212,8 +234,9 @@
       <guid isPermaLink="true">https://bananagallery.art/prompt/gh-01665</guid>
       <pubDate>Thu, 08 Jan 2026 00:00:00 GMT</pubDate>
       <category>Photography</category>
-      <description>{ &quot;resolution&quot;: &quot;8K UHD&quot;, &quot;aspect_ratio&quot;: &quot;3:4&quot;, &quot;image_style&quot;: &quot;hyper-realistic commercial food photography&quot;, &quot;global_settings&quot;: { &quot;quality&quot;: &quot;Ultra-high detail, sharp focus, studio-grade clarity&quot;, &quot;lighting&quot;: &quot;Soft but</description>
-      <media:content url="https://images.meigen.ai/tweets/2009157208240755151/0.jpg" medium="image" />
+      <description>{ &quot;resolution&quot;: &quot;8K UHD&quot;, &quot;aspect_ratio&quot;: &quot;3:4&quot;, &quot;image_style&quot;: &quot;hyper-realistic commercial food photography&quot;, &quot;global_settings&quot;: { &quot;quality&quot;: &quot;Ultra-high detail, sharp focus, studio-grade clarity&quot;, &quot;lighting&quot;: &quot;Soft but controlled studio l</description>
+      <enclosure url="https://images.meigen.ai/tweets/2009157208240755151/0.jpg" length="0" type="image/jpeg" />
+      <media:content url="https://images.meigen.ai/tweets/2009157208240755151/0.jpg" medium="image" type="image/jpeg" />
     </item>
     <item>
       <title>{ &quot;image_description&quot;: { &quot;title&quot;: &quot;Survei…</title>
@@ -221,8 +244,9 @@
       <guid isPermaLink="true">https://bananagallery.art/prompt/gh-01667</guid>
       <pubDate>Mon, 26 Jan 2026 00:00:00 GMT</pubDate>
       <category>Characters &amp; IP</category>
-      <description>{ &quot;image_description&quot;: { &quot;title&quot;: &quot;Surveillance Feed: Defiant Subject in Retail Shop&quot;, &quot;aspect_ratio&quot;: &quot;4:5&quot;, &quot;mood&quot;: &quot;Raw, gritty, confrontational, authentic&quot; }, &quot;visual_elements&quot;: { &quot;subject&quot;: { &quot;framing&quot;: &quot;Centered fr</description>
-      <media:content url="https://images.meigen.ai/tweets/2015679962573889621/0.jpg" medium="image" />
+      <description>{ &quot;image_description&quot;: { &quot;title&quot;: &quot;Surveillance Feed: Defiant Subject in Retail Shop&quot;, &quot;aspect_ratio&quot;: &quot;4:5&quot;, &quot;mood&quot;: &quot;Raw, gritty, confrontational, authentic&quot; }, &quot;visual_elements&quot;: { &quot;subject&quot;: { &quot;framing&quot;: &quot;Centered from mid-torso upward&quot;</description>
+      <enclosure url="https://images.meigen.ai/tweets/2015679962573889621/0.jpg" length="0" type="image/jpeg" />
+      <media:content url="https://images.meigen.ai/tweets/2015679962573889621/0.jpg" medium="image" type="image/jpeg" />
     </item>
     <item>
       <title>Create ONE final image. A clean 3×3 [rati…</title>
@@ -230,8 +254,9 @@
       <guid isPermaLink="true">https://bananagallery.art/prompt/gh-01629</guid>
       <pubDate>Mon, 19 Jan 2026 00:00:00 GMT</pubDate>
       <category>3D &amp; Rendering</category>
-      <description>Create ONE final image. A clean 3×3 [ratio] storyboard grid with nine equal [ratio] sized panels on [4:5] ratio. Use the reference image as the base product reference. Keep the same product, packaging design, branding, m</description>
-      <media:content url="https://images.meigen.ai/tweets/2013268963266904438/0.jpg" medium="image" />
+      <description>Create ONE final image. A clean 3×3 [ratio] storyboard grid with nine equal [ratio] sized panels on [4:5] ratio. Use the reference image as the base product reference. Keep the same product, packaging design, branding, materials, colors, pr</description>
+      <enclosure url="https://images.meigen.ai/tweets/2013268963266904438/0.jpg" length="0" type="image/jpeg" />
+      <media:content url="https://images.meigen.ai/tweets/2013268963266904438/0.jpg" medium="image" type="image/jpeg" />
     </item>
     <item>
       <title>Create a polished multi-page (multiple im…</title>
@@ -239,8 +264,9 @@
       <guid isPermaLink="true">https://bananagallery.art/prompt/gh-01637</guid>
       <pubDate>Tue, 21 Apr 2026 00:00:00 GMT</pubDate>
       <category>Typography Design</category>
-      <description>Create a polished multi-page (multiple images) brand kit for a company called [YOYOYO]. The brand should feel playful, futuristic, vibrant, and design-forward, blending the energy of a toy-inspired product with the sophi</description>
-      <media:content url="https://images.meigen.ai/tweets/2046682439985082441/0.jpg" medium="image" />
+      <description>Create a polished multi-page (multiple images) brand kit for a company called [YOYOYO]. The brand should feel playful, futuristic, vibrant, and design-forward, blending the energy of a toy-inspired product with the sophistication of a premi</description>
+      <enclosure url="https://images.meigen.ai/tweets/2046682439985082441/0.jpg" length="0" type="image/jpeg" />
+      <media:content url="https://images.meigen.ai/tweets/2046682439985082441/0.jpg" medium="image" type="image/jpeg" />
     </item>
     <item>
       <title>{ &quot;resolution&quot;: &quot;8K UHD&quot;, &quot;aspect_ratio&quot;:…</title>
@@ -248,8 +274,9 @@
       <guid isPermaLink="true">https://bananagallery.art/prompt/gh-01639</guid>
       <pubDate>Thu, 08 Jan 2026 00:00:00 GMT</pubDate>
       <category>Stickers &amp; Assets</category>
-      <description>{ &quot;resolution&quot;: &quot;8K UHD&quot;, &quot;aspect_ratio&quot;: &quot;3:4&quot;, &quot;image_style&quot;: &quot;hyper-realistic commercial dessert photography&quot;, &quot;global_settings&quot;: { &quot;quality&quot;: &quot;Ultra-high detail, razor-sharp focus, luxury dessert clarity&quot;, &quot;lighting&quot;</description>
-      <media:content url="https://images.meigen.ai/tweets/2009204329236828239/0.jpg" medium="image" />
+      <description>{ &quot;resolution&quot;: &quot;8K UHD&quot;, &quot;aspect_ratio&quot;: &quot;3:4&quot;, &quot;image_style&quot;: &quot;hyper-realistic commercial dessert photography&quot;, &quot;global_settings&quot;: { &quot;quality&quot;: &quot;Ultra-high detail, razor-sharp focus, luxury dessert clarity&quot;, &quot;lighting&quot;: &quot;Controlled studio</description>
+      <enclosure url="https://images.meigen.ai/tweets/2009204329236828239/0.jpg" length="0" type="image/jpeg" />
+      <media:content url="https://images.meigen.ai/tweets/2009204329236828239/0.jpg" medium="image" type="image/jpeg" />
     </item>
     <item>
       <title>Create a 9-image Instagram feed for this …</title>
@@ -257,8 +284,9 @@
       <guid isPermaLink="true">https://bananagallery.art/prompt/gh-01812</guid>
       <pubDate>Thu, 26 Feb 2026 00:00:00 GMT</pubDate>
       <category>Scenes &amp; Environments</category>
-      <description>Create a 9-image Instagram feed for this product in [the same aesthetic]. Use different locations, angles, and compositions, incorporating people, animals, nature, and various environments while maintaining a cohesive vi</description>
-      <media:content url="https://images.meigen.ai/tweets/2027122256426521040/0.jpg" medium="image" />
+      <description>Create a 9-image Instagram feed for this product in [the same aesthetic]. Use different locations, angles, and compositions, incorporating people, animals, nature, and various environments while maintaining a cohesive visual style. with/wit</description>
+      <enclosure url="https://images.meigen.ai/tweets/2027122256426521040/0.jpg" length="0" type="image/jpeg" />
+      <media:content url="https://images.meigen.ai/tweets/2027122256426521040/0.jpg" medium="image" type="image/jpeg" />
     </item>
     <item>
       <title>{ &quot;overall_theme&quot;: { &quot;description&quot;: &quot;A cu…</title>
@@ -266,8 +294,9 @@
       <guid isPermaLink="true">https://bananagallery.art/prompt/gh-01675</guid>
       <pubDate>Tue, 06 Jan 2026 00:00:00 GMT</pubDate>
       <category>Memes &amp; Fun</category>
-      <description>{ &quot;overall_theme&quot;: { &quot;description&quot;: &quot;A curated series of four ultra-photorealistic vignettes showcasing a luxurious, wellness-focused lifestyle.&quot;, &quot;mood&quot;: &quot;Calm, serene, balanced, sophisticated, peaceful, rejuvenating.&quot;,</description>
-      <media:content url="https://images.meigen.ai/tweets/2008486850378293427/0.jpg" medium="image" />
+      <description>{ &quot;overall_theme&quot;: { &quot;description&quot;: &quot;A curated series of four ultra-photorealistic vignettes showcasing a luxurious, wellness-focused lifestyle.&quot;, &quot;mood&quot;: &quot;Calm, serene, balanced, sophisticated, peaceful, rejuvenating.&quot;, &quot;style&quot;: &quot;Minimalis</description>
+      <enclosure url="https://images.meigen.ai/tweets/2008486850378293427/0.jpg" length="0" type="image/jpeg" />
+      <media:content url="https://images.meigen.ai/tweets/2008486850378293427/0.jpg" medium="image" type="image/jpeg" />
     </item>
     <item>
       <title>Create a complete visual worldbuilding se…</title>
@@ -275,8 +304,9 @@
       <guid isPermaLink="true">https://bananagallery.art/prompt/gh-01674</guid>
       <pubDate>Wed, 22 Apr 2026 00:00:00 GMT</pubDate>
       <category>Sci-Fi &amp; Fantasy</category>
-      <description>Create a complete visual worldbuilding set for a futuristic desert civilization powered by solar technology, multiple images including architecture, characters, clothing, vehicles, and maps, cohesive design language, cin</description>
-      <media:content url="https://images.meigen.ai/tweets/2046866168208916503/0.jpg" medium="image" />
+      <description>Create a complete visual worldbuilding set for a futuristic desert civilization powered by solar technology, multiple images including architecture, characters, clothing, vehicles, and maps, cohesive design language, cinematic realism, ultr</description>
+      <enclosure url="https://images.meigen.ai/tweets/2046866168208916503/0.jpg" length="0" type="image/jpeg" />
+      <media:content url="https://images.meigen.ai/tweets/2046866168208916503/0.jpg" medium="image" type="image/jpeg" />
     </item>
     <item>
       <title>Create a typographic art portrait using t…</title>
@@ -284,8 +314,9 @@
       <guid isPermaLink="true">https://bananagallery.art/prompt/gh-01655</guid>
       <pubDate>Sun, 15 Feb 2026 00:00:00 GMT</pubDate>
       <category>Portraits &amp; Selfies</category>
-      <description>Create a typographic art portrait using the uploaded photo of a person as reference. Display a left-facing side profile portrait. The entire image--including the face. hair. and facial features--must be formed exclusivel</description>
-      <media:content url="https://images.meigen.ai/tweets/2022996169698545867/0.jpg" medium="image" />
+      <description>Create a typographic art portrait using the uploaded photo of a person as reference. Display a left-facing side profile portrait. The entire image--including the face. hair. and facial features--must be formed exclusively from repeated whit</description>
+      <enclosure url="https://images.meigen.ai/tweets/2022996169698545867/0.jpg" length="0" type="image/jpeg" />
+      <media:content url="https://images.meigen.ai/tweets/2022996169698545867/0.jpg" medium="image" type="image/jpeg" />
     </item>
     <item>
       <title>Young beautiful woman with long wavy hair…</title>
@@ -293,8 +324,9 @@
       <guid isPermaLink="true">https://bananagallery.art/prompt/gh-01661</guid>
       <pubDate>Wed, 14 Jan 2026 00:00:00 GMT</pubDate>
       <category>Product &amp; E-Commerce</category>
-      <description>Young beautiful woman with long wavy hair, elegant sleeveless polka dot midi dress black and white pattern, sitting thoughtfully at stylish wine bar counter, hand near lips, luxury wine bottles wall background, Prada nav</description>
-      <media:content url="https://images.meigen.ai/tweets/2011378277001363610/0.jpg" medium="image" />
+      <description>Young beautiful woman with long wavy hair, elegant sleeveless polka dot midi dress black and white pattern, sitting thoughtfully at stylish wine bar counter, hand near lips, luxury wine bottles wall background, Prada navy blue mini bag with</description>
+      <enclosure url="https://images.meigen.ai/tweets/2011378277001363610/0.jpg" length="0" type="image/jpeg" />
+      <media:content url="https://images.meigen.ai/tweets/2011378277001363610/0.jpg" medium="image" type="image/jpeg" />
     </item>
     <item>
       <title>Create an infographic image of [LANDMARK]…</title>
@@ -302,8 +334,9 @@
       <guid isPermaLink="true">https://bananagallery.art/prompt/gh-01666</guid>
       <pubDate>Sat, 03 Jan 2026 00:00:00 GMT</pubDate>
       <category>Posters &amp; Layout</category>
-      <description>Create an infographic image of [LANDMARK], combining a real photograph of the landmark with blueprint-style technical annotations and diagrams overlaid on the image. Include the title “[LANDMARK]” in a hand-drawn box in </description>
-      <media:content url="https://images.meigen.ai/tweets/2007523056822939698/0.jpg" medium="image" />
+      <description>Create an infographic image of [LANDMARK], combining a real photograph of the landmark with blueprint-style technical annotations and diagrams overlaid on the image. Include the title “[LANDMARK]” in a hand-drawn box in the corner. Add whit</description>
+      <enclosure url="https://images.meigen.ai/tweets/2007523056822939698/0.jpg" length="0" type="image/jpeg" />
+      <media:content url="https://images.meigen.ai/tweets/2007523056822939698/0.jpg" medium="image" type="image/jpeg" />
     </item>
     <item>
       <title>[product setup], minimalist product photo…</title>
@@ -311,8 +344,9 @@
       <guid isPermaLink="true">https://bananagallery.art/prompt/gh-01713</guid>
       <pubDate>Thu, 26 Feb 2026 00:00:00 GMT</pubDate>
       <category>Illustration &amp; Art</category>
-      <description>[product setup], minimalist product photo, clean warm studio scene, textured beige wall background, soft directional sunlight creating long shadows, simple tabletop surface, product arranged in a playful concept composit</description>
-      <media:content url="https://images.meigen.ai/tweets/2027021107015143498/0.jpg" medium="image" />
+      <description>[product setup], minimalist product photo, clean warm studio scene, textured beige wall background, soft directional sunlight creating long shadows, simple tabletop surface, product arranged in a playful concept composition, hand drawn whit</description>
+      <enclosure url="https://images.meigen.ai/tweets/2027021107015143498/0.jpg" length="0" type="image/jpeg" />
+      <media:content url="https://images.meigen.ai/tweets/2027021107015143498/0.jpg" medium="image" type="image/jpeg" />
     </item>
     <item>
       <title>Ultra-wide-angle hyper-realistic top-down…</title>
@@ -320,8 +354,9 @@
       <guid isPermaLink="true">https://bananagallery.art/prompt/gh-01709</guid>
       <pubDate>Sat, 31 Jan 2026 00:00:00 GMT</pubDate>
       <category>Photography</category>
-      <description>Ultra-wide-angle hyper-realistic top-down flat lay photography. The central focus is a custom physical conference table meticulously shaped like [SHAPE/NUMBER/SYMBOL]. The table features [MATERIAL/TEXTURE/COLOR] and plac</description>
-      <media:content url="https://images.meigen.ai/tweets/2017641664228085770/0.jpg" medium="image" />
+      <description>Ultra-wide-angle hyper-realistic top-down flat lay photography. The central focus is a custom physical conference table meticulously shaped like [SHAPE/NUMBER/SYMBOL]. The table features [MATERIAL/TEXTURE/COLOR] and placed on a [FLOOR COLOR</description>
+      <enclosure url="https://images.meigen.ai/tweets/2017641664228085770/0.jpg" length="0" type="image/jpeg" />
+      <media:content url="https://images.meigen.ai/tweets/2017641664228085770/0.jpg" medium="image" type="image/jpeg" />
     </item>
     <item>
       <title>请根据[主题]自动生成一张[博物馆图鉴式中文拆解信息图]。 要求整张图兼具真实写实…</title>
@@ -329,8 +364,9 @@
       <guid isPermaLink="true">https://bananagallery.art/prompt/gh-01697</guid>
       <pubDate>Sat, 18 Apr 2026 00:00:00 GMT</pubDate>
       <category>Characters &amp; IP</category>
-      <description>请根据[主题]自动生成一张[博物馆图鉴式中文拆解信息图]。 要求整张图兼具真实写实主视觉、结构拆解、中文标注、材质说明、纹样寓意、色彩含义和核心特征总结。你需要根据[主题]自动判断最合适的主体对象、服饰体系、器物结构、时代风格、关键部件、材质工艺、颜色方案与版式结构，用户无需再提供其他信息。 整体风格应为：国家博物馆展板、历史服饰图鉴、文博专题信息图，而不是普通海报、古风写真、电商详情页或动漫插画。背景采用米白、绢纸白、浅茶色等纸张质感</description>
-      <media:content url="https://images.meigen.ai/tweets/2045504669401653414/0.jpg" medium="image" />
+      <description>请根据[主题]自动生成一张[博物馆图鉴式中文拆解信息图]。 要求整张图兼具真实写实主视觉、结构拆解、中文标注、材质说明、纹样寓意、色彩含义和核心特征总结。你需要根据[主题]自动判断最合适的主体对象、服饰体系、器物结构、时代风格、关键部件、材质工艺、颜色方案与版式结构，用户无需再提供其他信息。 整体风格应为：国家博物馆展板、历史服饰图鉴、文博专题信息图，而不是普通海报、古风写真、电商详情页或动漫插画。背景采用米白、绢纸白、浅茶色等纸张质感，整体高级、克制、专业、可收藏。 版式固</description>
+      <enclosure url="https://images.meigen.ai/tweets/2045504669401653414/0.jpg" length="0" type="image/jpeg" />
+      <media:content url="https://images.meigen.ai/tweets/2045504669401653414/0.jpg" medium="image" type="image/jpeg" />
     </item>
     <item>
       <title>Create a collection of icons representing…</title>
@@ -338,8 +374,9 @@
       <guid isPermaLink="true">https://bananagallery.art/prompt/gh-01635</guid>
       <pubDate>Fri, 09 Jan 2026 00:00:00 GMT</pubDate>
       <category>3D &amp; Rendering</category>
-      <description>Create a collection of icons representing [a theme], they belong together as a single theme. Put them in a 3x3 grid. The background is white. Make the icons in a colorful and tactile 3D style. No text. - dogs with differ</description>
-      <media:content url="https://images.meigen.ai/tweets/2009660363227152653/0.jpg" medium="image" />
+      <description>Create a collection of icons representing [a theme], they belong together as a single theme. Put them in a 3x3 grid. The background is white. Make the icons in a colorful and tactile 3D style. No text. - dogs with different emotions - banan</description>
+      <enclosure url="https://images.meigen.ai/tweets/2009660363227152653/0.jpg" length="0" type="image/jpeg" />
+      <media:content url="https://images.meigen.ai/tweets/2009660363227152653/0.jpg" medium="image" type="image/jpeg" />
     </item>
     <item>
       <title>{ &quot;project_settings&quot;: { &quot;task_type&quot;: &quot;九宫格…</title>
@@ -347,8 +384,9 @@
       <guid isPermaLink="true">https://bananagallery.art/prompt/gh-01641</guid>
       <pubDate>Tue, 06 Jan 2026 00:00:00 GMT</pubDate>
       <category>Typography Design</category>
-      <description>{ &quot;project_settings&quot;: { &quot;task_type&quot;: &quot;九宫格新年祝福肖像（男生版）&quot;, &quot;aspect_ratio&quot;: &quot;1:1&quot;, &quot;grid_layout&quot;: &quot;3x3&quot;, &quot;batch_size&quot;: 1 }, &quot;overall_style&quot;: { &quot;整体风格&quot;: &quot;极简新年祝福风&quot;, &quot;视觉基调&quot;: &quot;干净、温和、克制的节日感&quot;, &quot;背景&quot;: &quot;纯色白墙面，无装饰&quot;, &quot;光线&quot;: &quot;自然柔光，均匀无强阴影&quot;,</description>
-      <media:content url="https://images.meigen.ai/tweets/2008421241091154115/0.jpg" medium="image" />
+      <description>{ &quot;project_settings&quot;: { &quot;task_type&quot;: &quot;九宫格新年祝福肖像（男生版）&quot;, &quot;aspect_ratio&quot;: &quot;1:1&quot;, &quot;grid_layout&quot;: &quot;3x3&quot;, &quot;batch_size&quot;: 1 }, &quot;overall_style&quot;: { &quot;整体风格&quot;: &quot;极简新年祝福风&quot;, &quot;视觉基调&quot;: &quot;干净、温和、克制的节日感&quot;, &quot;背景&quot;: &quot;纯色白墙面，无装饰&quot;, &quot;光线&quot;: &quot;自然柔光，均匀无强阴影&quot;, &quot;色彩重点&quot;: &quot;中国红（服装 + 文</description>
+      <enclosure url="https://images.meigen.ai/tweets/2008421241091154115/0.jpg" length="0" type="image/jpeg" />
+      <media:content url="https://images.meigen.ai/tweets/2008421241091154115/0.jpg" medium="image" type="image/jpeg" />
     </item>
     <item>
       <title>{ &quot;meta&quot;: { &quot;image_quality&quot;: &quot;High&quot;, &quot;ima…</title>
@@ -356,8 +394,9 @@
       <guid isPermaLink="true">https://bananagallery.art/prompt/gh-01638</guid>
       <pubDate>Tue, 27 Jan 2026 00:00:00 GMT</pubDate>
       <category>Stickers &amp; Assets</category>
-      <description>{ &quot;meta&quot;: { &quot;image_quality&quot;: &quot;High&quot;, &quot;image_type&quot;: &quot;Photo&quot; }, &quot;global_context&quot;: { &quot;scene_description&quot;: &quot;Close-up portrait of a young person&apos;s face covered with colorful paper stickers and glossy adhesive residue. Central</description>
-      <media:content url="https://images.meigen.ai/tweets/2016189962090381695/0.jpg" medium="image" />
+      <description>{ &quot;meta&quot;: { &quot;image_quality&quot;: &quot;High&quot;, &quot;image_type&quot;: &quot;Photo&quot; }, &quot;global_context&quot;: { &quot;scene_description&quot;: &quot;Close-up portrait of a young person&apos;s face covered with colorful paper stickers and glossy adhesive residue. Central focus on eyes, nose</description>
+      <enclosure url="https://images.meigen.ai/tweets/2016189962090381695/0.jpg" length="0" type="image/jpeg" />
+      <media:content url="https://images.meigen.ai/tweets/2016189962090381695/0.jpg" medium="image" type="image/jpeg" />
     </item>
     <item>
       <title>星舰驾驶舱数据图重打光</title>
@@ -365,8 +404,9 @@
       <guid isPermaLink="true">https://bananagallery.art/prompt/gh-00019</guid>
       <pubDate>Thu, 10 Dec 2026 00:00:00 GMT</pubDate>
       <category>Scenes &amp; Environments</category>
-      <description>1. 法线图 Normal Convert this exact 16:9 image into a clean, physically accurate view-space RGB surface normal map, preserving EVERY SINGLE PIXEL POSITION, silhouette, perspective line, and object geometry with 100% strict </description>
-      <media:content url="https://pub-62cf7640cd0f4066b60933bd2e9b85ef.r2.dev/github-repo-media/awesome-nano-banana-3-prompt-library/nano-banana-3/2026-12-10/2130707662077898957/image-1.jpg" medium="image" />
+      <description>1. 法线图 Normal Convert this exact 16:9 image into a clean, physically accurate view-space RGB surface normal map, preserving EVERY SINGLE PIXEL POSITION, silhouette, perspective line, and object geometry with 100% strict pixel-for-pixel alig</description>
+      <enclosure url="https://pub-62cf7640cd0f4066b60933bd2e9b85ef.r2.dev/github-repo-media/awesome-nano-banana-3-prompt-library/nano-banana-3/2026-12-10/2130707662077898957/image-1.jpg" length="0" type="image/jpeg" />
+      <media:content url="https://pub-62cf7640cd0f4066b60933bd2e9b85ef.r2.dev/github-repo-media/awesome-nano-banana-3-prompt-library/nano-banana-3/2026-12-10/2130707662077898957/image-1.jpg" medium="image" type="image/jpeg" />
     </item>
     <item>
       <title>把肖像表情改为爱因斯坦式吐舌</title>
@@ -375,7 +415,8 @@
       <pubDate>Thu, 10 Dec 2026 00:00:00 GMT</pubDate>
       <category>Memes &amp; Fun</category>
       <description>Change the expression of the person to have him tongue out like Einstein</description>
-      <media:content url="https://pub-62cf7640cd0f4066b60933bd2e9b85ef.r2.dev/github-repo-media/awesome-nano-banana-3-prompt-library/nano-banana-3/2026-12-10/2130768603888939330/image-1.jpg" medium="image" />
+      <enclosure url="https://pub-62cf7640cd0f4066b60933bd2e9b85ef.r2.dev/github-repo-media/awesome-nano-banana-3-prompt-library/nano-banana-3/2026-12-10/2130768603888939330/image-1.jpg" length="0" type="image/jpeg" />
+      <media:content url="https://pub-62cf7640cd0f4066b60933bd2e9b85ef.r2.dev/github-repo-media/awesome-nano-banana-3-prompt-library/nano-banana-3/2026-12-10/2130768603888939330/image-1.jpg" medium="image" type="image/jpeg" />
     </item>
     <item>
       <title>A [person type] standing full-body near t…</title>
@@ -383,8 +424,9 @@
       <guid isPermaLink="true">https://bananagallery.art/prompt/gh-01700</guid>
       <pubDate>Sun, 21 Dec 2025 00:00:00 GMT</pubDate>
       <category>Sci-Fi &amp; Fantasy</category>
-      <description>A [person type] standing full-body near the edge of the frame, slightly to the left, in [real-world incomplete / empty / damaged environment]. The camera is positioned behind and slightly to the right of the person, capt</description>
-      <media:content url="https://images.meigen.ai/tweets/2002826415939682584/0.jpg" medium="image" />
+      <description>A [person type] standing full-body near the edge of the frame, slightly to the left, in [real-world incomplete / empty / damaged environment]. The camera is positioned behind and slightly to the right of the person, capturing them from a th</description>
+      <enclosure url="https://images.meigen.ai/tweets/2002826415939682584/0.jpg" length="0" type="image/jpeg" />
+      <media:content url="https://images.meigen.ai/tweets/2002826415939682584/0.jpg" medium="image" type="image/jpeg" />
     </item>
     <item>
       <title>Paparazzi-style extreme close-up photo of…</title>
@@ -392,8 +434,9 @@
       <guid isPermaLink="true">https://bananagallery.art/prompt/gh-01659</guid>
       <pubDate>Wed, 14 Jan 2026 00:00:00 GMT</pubDate>
       <category>Portraits &amp; Selfies</category>
-      <description>Paparazzi-style extreme close-up photo of a woman with striking facial features, caught off-guard while turning toward the camera. Face and shoulders only, shot from a low angle. Strong harsh on-camera flash, grainy high</description>
-      <media:content url="https://images.meigen.ai/tweets/2011304086847832089/0.jpg" medium="image" />
+      <description>Paparazzi-style extreme close-up photo of a woman with striking facial features, caught off-guard while turning toward the camera. Face and shoulders only, shot from a low angle. Strong harsh on-camera flash, grainy high-ISO, raw candid str</description>
+      <enclosure url="https://images.meigen.ai/tweets/2011304086847832089/0.jpg" length="0" type="image/jpeg" />
+      <media:content url="https://images.meigen.ai/tweets/2011304086847832089/0.jpg" medium="image" type="image/jpeg" />
     </item>
     <item>
       <title>Create a hyper-real, studio portrait usin…</title>
@@ -401,8 +444,9 @@
       <guid isPermaLink="true">https://bananagallery.art/prompt/gh-01682</guid>
       <pubDate>Fri, 30 Jan 2026 00:00:00 GMT</pubDate>
       <category>Product &amp; E-Commerce</category>
-      <description>Create a hyper-real, studio portrait using [USER_PHOTO] as the exact identity reference (same face, hairstyle, skin texture, and age). Depict the person as a confident [PROFESSION] sitting casually on a modern white ergo</description>
-      <media:content url="https://images.meigen.ai/tweets/2017190762346078697/0.jpg" medium="image" />
+      <description>Create a hyper-real, studio portrait using [USER_PHOTO] as the exact identity reference (same face, hairstyle, skin texture, and age). Depict the person as a confident [PROFESSION] sitting casually on a modern white ergonomic office chair, </description>
+      <enclosure url="https://images.meigen.ai/tweets/2017190762346078697/0.jpg" length="0" type="image/jpeg" />
+      <media:content url="https://images.meigen.ai/tweets/2017190762346078697/0.jpg" medium="image" type="image/jpeg" />
     </item>
     <item>
       <title>この商品広告をプロのデザイナー目線でリデザインして。 今のトレンド、ターゲットに合…</title>
@@ -411,7 +455,8 @@
       <pubDate>Tue, 21 Apr 2026 00:00:00 GMT</pubDate>
       <category>Posters &amp; Layout</category>
       <description>この商品広告をプロのデザイナー目線でリデザインして。 今のトレンド、ターゲットに合わせた洗練されたデザインで。</description>
-      <media:content url="https://images.meigen.ai/tweets/2046498264774791514/0.jpg" medium="image" />
+      <enclosure url="https://images.meigen.ai/tweets/2046498264774791514/0.jpg" length="0" type="image/jpeg" />
+      <media:content url="https://images.meigen.ai/tweets/2046498264774791514/0.jpg" medium="image" type="image/jpeg" />
     </item>
     <item>
       <title>A minimalist, black-and-white flat vector…</title>
@@ -419,8 +464,9 @@
       <guid isPermaLink="true">https://bananagallery.art/prompt/gh-01735</guid>
       <pubDate>Sun, 22 Mar 2026 00:00:00 GMT</pubDate>
       <category>Illustration &amp; Art</category>
-      <description>A minimalist, black-and-white flat vector illustration portrait of [NAME], rendered in the expressive &quot;Notion avatar&quot; art style. LINE WORK &amp; VIBE: Style: Use THICK, UNIFORM black outlines (monoline weight). The lines sho</description>
-      <media:content url="https://images.meigen.ai/tweets/2035793669911896120/0.jpg" medium="image" />
+      <description>A minimalist, black-and-white flat vector illustration portrait of [NAME], rendered in the expressive &quot;Notion avatar&quot; art style. LINE WORK &amp; VIBE: Style: Use THICK, UNIFORM black outlines (monoline weight). The lines should feel organic, sm</description>
+      <enclosure url="https://images.meigen.ai/tweets/2035793669911896120/0.jpg" length="0" type="image/jpeg" />
+      <media:content url="https://images.meigen.ai/tweets/2035793669911896120/0.jpg" medium="image" type="image/jpeg" />
     </item>
     <item>
       <title>A high-detail, cinematic shot of an astro…</title>
@@ -428,8 +474,9 @@
       <guid isPermaLink="true">https://bananagallery.art/prompt/gh-01719</guid>
       <pubDate>Tue, 06 Jan 2026 00:00:00 GMT</pubDate>
       <category>Photography</category>
-      <description>A high-detail, cinematic shot of an astronaut floating in outer space with the Earth&apos;s blue curvature and atmosphere in the background. The astronaut is wearing a realistic, weathered white space suit. They are holding a</description>
-      <media:content url="https://images.meigen.ai/tweets/2008495362529493218/0.jpg" medium="image" />
+      <description>A high-detail, cinematic shot of an astronaut floating in outer space with the Earth&apos;s blue curvature and atmosphere in the background. The astronaut is wearing a realistic, weathered white space suit. They are holding a metallic thermos fr</description>
+      <enclosure url="https://images.meigen.ai/tweets/2008495362529493218/0.jpg" length="0" type="image/jpeg" />
+      <media:content url="https://images.meigen.ai/tweets/2008495362529493218/0.jpg" medium="image" type="image/jpeg" />
     </item>
     <item>
       <title>{ &quot;reference_images&quot;: { &quot;scene_reference&quot;…</title>
@@ -437,8 +484,9 @@
       <guid isPermaLink="true">https://bananagallery.art/prompt/gh-01698</guid>
       <pubDate>Sat, 24 Jan 2026 00:00:00 GMT</pubDate>
       <category>Characters &amp; IP</category>
-      <description>{ &quot;reference_images&quot;: { &quot;scene_reference&quot;: &quot;ATTACHED_IMAGE&quot;, &quot;usage_rule&quot;: &quot;Use this image as the sole and exact source for scene layout, object placement, and composition. Do not reinterpret or replace the scene.&quot; }, &quot;c</description>
-      <media:content url="https://images.meigen.ai/tweets/2015125749804454163/0.jpg" medium="image" />
+      <description>{ &quot;reference_images&quot;: { &quot;scene_reference&quot;: &quot;ATTACHED_IMAGE&quot;, &quot;usage_rule&quot;: &quot;Use this image as the sole and exact source for scene layout, object placement, and composition. Do not reinterpret or replace the scene.&quot; }, &quot;concept&quot;: { &quot;type&quot;: &quot;</description>
+      <enclosure url="https://images.meigen.ai/tweets/2015125749804454163/0.jpg" length="0" type="image/jpeg" />
+      <media:content url="https://images.meigen.ai/tweets/2015125749804454163/0.jpg" medium="image" type="image/jpeg" />
     </item>
     <item>
       <title>A simple black-and-white illustration of …</title>
@@ -446,8 +494,9 @@
       <guid isPermaLink="true">https://bananagallery.art/prompt/gh-01640</guid>
       <pubDate>Sun, 12 Apr 2026 00:00:00 GMT</pubDate>
       <category>3D &amp; Rendering</category>
-      <description>A simple black-and-white illustration of a [subject] in [outfit], [doing action], with a [facial expression] expression, in a Notion-style minimalist editorial aesthetic, clean line art, flat monochrome design, simple sh</description>
-      <media:content url="https://images.meigen.ai/tweets/2043284009116160473/0.jpg" medium="image" />
+      <description>A simple black-and-white illustration of a [subject] in [outfit], [doing action], with a [facial expression] expression, in a Notion-style minimalist editorial aesthetic, clean line art, flat monochrome design, simple shapes, subtle hand-dr</description>
+      <enclosure url="https://images.meigen.ai/tweets/2043284009116160473/0.jpg" length="0" type="image/jpeg" />
+      <media:content url="https://images.meigen.ai/tweets/2043284009116160473/0.jpg" medium="image" type="image/jpeg" />
     </item>
     <item>
       <title>You are an experienced UI designer embrac…</title>
@@ -455,8 +504,9 @@
       <guid isPermaLink="true">https://bananagallery.art/prompt/gh-01649</guid>
       <pubDate>Thu, 26 Feb 2026 00:00:00 GMT</pubDate>
       <category>Typography Design</category>
-      <description>You are an experienced UI designer embracing modern, minimalistic design, shadows, glass, and soft colors. Your role is to create a professional, beautiful mockup that is ready for delivery based on these requirements: &lt;</description>
-      <media:content url="https://images.meigen.ai/tweets/2027064868847689902/0.jpg" medium="image" />
+      <description>You are an experienced UI designer embracing modern, minimalistic design, shadows, glass, and soft colors. Your role is to create a professional, beautiful mockup that is ready for delivery based on these requirements: &lt;requirements&gt; ## 1. </description>
+      <enclosure url="https://images.meigen.ai/tweets/2027064868847689902/0.jpg" length="0" type="image/jpeg" />
+      <media:content url="https://images.meigen.ai/tweets/2027064868847689902/0.jpg" medium="image" type="image/jpeg" />
     </item>
     <item>
       <title>[BRAND NAME] | [HEADLINE] | [SUB-TEXT] | …</title>
@@ -464,8 +514,9 @@
       <guid isPermaLink="true">https://bananagallery.art/prompt/gh-01642</guid>
       <pubDate>Tue, 24 Feb 2026 00:00:00 GMT</pubDate>
       <category>Stickers &amp; Assets</category>
-      <description>[BRAND NAME] | [HEADLINE] | [SUB-TEXT] | [CTA]. Act as a Senior Art Director. PHASE 1: INTEGRATED COMPOSITION &amp; OVERLAP. - Layout: Seamless fusion of 2D graphics and 3D photography. - Overlap Logic: The subject and their</description>
-      <media:content url="https://images.meigen.ai/tweets/2026316195977146728/0.jpg" medium="image" />
+      <description>[BRAND NAME] | [HEADLINE] | [SUB-TEXT] | [CTA]. Act as a Senior Art Director. PHASE 1: INTEGRATED COMPOSITION &amp; OVERLAP. - Layout: Seamless fusion of 2D graphics and 3D photography. - Overlap Logic: The subject and their primary &quot;Product Pr</description>
+      <enclosure url="https://images.meigen.ai/tweets/2026316195977146728/0.jpg" length="0" type="image/jpeg" />
+      <media:content url="https://images.meigen.ai/tweets/2026316195977146728/0.jpg" medium="image" type="image/jpeg" />
     </item>
     <item>
       <title>用谷歌地图链接生成阿瓦拉塔画面</title>
@@ -474,7 +525,8 @@
       <pubDate>Thu, 10 Dec 2026 00:00:00 GMT</pubDate>
       <category>Scenes &amp; Environments</category>
       <description>a birdview photo of https://t.co/7qFctHmAU3</description>
-      <media:content url="https://pub-62cf7640cd0f4066b60933bd2e9b85ef.r2.dev/github-repo-media/awesome-nano-banana-3-prompt-library/nano-banana-3/2026-12-10/2130792479515431064/image-1.jpg" medium="image" />
+      <enclosure url="https://pub-62cf7640cd0f4066b60933bd2e9b85ef.r2.dev/github-repo-media/awesome-nano-banana-3-prompt-library/nano-banana-3/2026-12-10/2130792479515431064/image-1.jpg" length="0" type="image/jpeg" />
+      <media:content url="https://pub-62cf7640cd0f4066b60933bd2e9b85ef.r2.dev/github-repo-media/awesome-nano-banana-3-prompt-library/nano-banana-3/2026-12-10/2130792479515431064/image-1.jpg" medium="image" type="image/jpeg" />
     </item>
     <item>
       <title>故宫雪中的织金马面裙</title>
@@ -482,8 +534,9 @@
       <guid isPermaLink="true">https://bananagallery.art/prompt/gh-00045</guid>
       <pubDate>Thu, 10 Dec 2026 00:00:00 GMT</pubDate>
       <category>Memes &amp; Fun</category>
-      <description>《朱墙映雪》｜故宫大雪 · 织金马面裙 【一、画面任务】 生成一张冬日故宫真人时装人像。大雪落在慈宁宫花园的一角，一位年轻成年中国女子身穿石榴红织金马面裙，在红墙与廊檐交接处驻足，转眼看向镜头。神态端庄从容，衣裙华贵，画面开阔。第一眼看见雪中清亮的眉眼，视线随后落到完整的马面裙门与织金底襕。 【二、规格与构图】 3:4 竖幅，全身入镜，长边目标 4096 像素。人物位于画面右侧三分之一处，约占画面高度四分之三，发髻和鞋履完整，脚下留一段</description>
-      <media:content url="https://awesome.raphael.app/materials/52936e23-ede5-440a-ae45-16129534a8ca.jpg" medium="image" />
+      <description>《朱墙映雪》｜故宫大雪 · 织金马面裙 【一、画面任务】 生成一张冬日故宫真人时装人像。大雪落在慈宁宫花园的一角，一位年轻成年中国女子身穿石榴红织金马面裙，在红墙与廊檐交接处驻足，转眼看向镜头。神态端庄从容，衣裙华贵，画面开阔。第一眼看见雪中清亮的眉眼，视线随后落到完整的马面裙门与织金底襕。 【二、规格与构图】 3:4 竖幅，全身入镜，长边目标 4096 像素。人物位于画面右侧三分之一处，约占画面高度四分之三，发髻和鞋履完整，脚下留一段积雪石路。正面偏约 20° 取景，同时看</description>
+      <enclosure url="https://awesome.raphael.app/materials/52936e23-ede5-440a-ae45-16129534a8ca.jpg" length="0" type="image/jpeg" />
+      <media:content url="https://awesome.raphael.app/materials/52936e23-ede5-440a-ae45-16129534a8ca.jpg" medium="image" type="image/jpeg" />
     </item>
     <item>
       <title>A handcrafted felt miniature illustration…</title>
@@ -491,8 +544,9 @@
       <guid isPermaLink="true">https://bananagallery.art/prompt/gh-01734</guid>
       <pubDate>Thu, 15 Jan 2026 00:00:00 GMT</pubDate>
       <category>Sci-Fi &amp; Fantasy</category>
-      <description>A handcrafted felt miniature illustration of [Celebrity] reimagined as a soft wool doll character. The figure has simplified facial features, button-like eyes, subtle smile, and carefully crafted felt textures. He is wea</description>
-      <media:content url="https://images.meigen.ai/tweets/2011634592810438835/0.jpg" medium="image" />
+      <description>A handcrafted felt miniature illustration of [Celebrity] reimagined as a soft wool doll character. The figure has simplified facial features, button-like eyes, subtle smile, and carefully crafted felt textures. He is wearing an outfit inspi</description>
+      <enclosure url="https://images.meigen.ai/tweets/2011634592810438835/0.jpg" length="0" type="image/jpeg" />
+      <media:content url="https://images.meigen.ai/tweets/2011634592810438835/0.jpg" medium="image" type="image/jpeg" />
     </item>
     <item>
       <title>Ultra-realistic 8K full body portrait of …</title>
@@ -500,8 +554,9 @@
       <guid isPermaLink="true">https://bananagallery.art/prompt/gh-01693</guid>
       <pubDate>Thu, 15 Jan 2026 00:00:00 GMT</pubDate>
       <category>Portraits &amp; Selfies</category>
-      <description>Ultra-realistic 8K full body portrait of [PERSON’S FULL NAME], wearing a clean and pressed white social shirt with folded collar and a small lapel microphone, dark navy-blue dress pants and polished brown social shoes. C</description>
-      <media:content url="https://images.meigen.ai/tweets/2011898760650170378/0.jpg" medium="image" />
+      <description>Ultra-realistic 8K full body portrait of [PERSON’S FULL NAME], wearing a clean and pressed white social shirt with folded collar and a small lapel microphone, dark navy-blue dress pants and polished brown social shoes. Casually and unpreten</description>
+      <enclosure url="https://images.meigen.ai/tweets/2011898760650170378/0.jpg" length="0" type="image/jpeg" />
+      <media:content url="https://images.meigen.ai/tweets/2011898760650170378/0.jpg" medium="image" type="image/jpeg" />
     </item>
     <item>
       <title>A high-end commercial food photograph of …</title>
@@ -509,8 +564,9 @@
       <guid isPermaLink="true">https://bananagallery.art/prompt/gh-01684</guid>
       <pubDate>Thu, 15 Jan 2026 00:00:00 GMT</pubDate>
       <category>Product &amp; E-Commerce</category>
-      <description>A high-end commercial food photograph of the same two tacos from the reference image, preserving their exact structure, fillings, proportions, and arrangement. The camera angle is slightly adjusted to a more flattering t</description>
-      <media:content url="https://images.meigen.ai/tweets/2011770206839062641/0.jpg" medium="image" />
+      <description>A high-end commercial food photograph of the same two tacos from the reference image, preserving their exact structure, fillings, proportions, and arrangement. The camera angle is slightly adjusted to a more flattering three-quarter close-u</description>
+      <enclosure url="https://images.meigen.ai/tweets/2011770206839062641/0.jpg" length="0" type="image/jpeg" />
+      <media:content url="https://images.meigen.ai/tweets/2011770206839062641/0.jpg" medium="image" type="image/jpeg" />
     </item>
     <item>
       <title>[PERSON \ BRAND] visualized as the centra…</title>
@@ -518,8 +574,9 @@
       <guid isPermaLink="true">https://bananagallery.art/prompt/gh-01685</guid>
       <pubDate>Tue, 06 Jan 2026 00:00:00 GMT</pubDate>
       <category>Posters &amp; Layout</category>
-      <description>[PERSON \ BRAND] visualized as the central masterpiece of a surreal avant-garde collage, style of modern mixed media editorial illustration. The subject is composed of high-contrast black and white stippled halftone text</description>
-      <media:content url="https://images.meigen.ai/tweets/2008633447095349411/0.jpg" medium="image" />
+      <description>[PERSON \ BRAND] visualized as the central masterpiece of a surreal avant-garde collage, style of modern mixed media editorial illustration. The subject is composed of high-contrast black and white stippled halftone textures blended with vi</description>
+      <enclosure url="https://images.meigen.ai/tweets/2008633447095349411/0.jpg" length="0" type="image/jpeg" />
+      <media:content url="https://images.meigen.ai/tweets/2008633447095349411/0.jpg" medium="image" type="image/jpeg" />
     </item>
     <item>
       <title>Ultra-realistic top-down photograph of de…</title>
@@ -527,8 +584,9 @@
       <guid isPermaLink="true">https://bananagallery.art/prompt/gh-01778</guid>
       <pubDate>Mon, 23 Feb 2026 00:00:00 GMT</pubDate>
       <category>Illustration &amp; Art</category>
-      <description>Ultra-realistic top-down photograph of detergent foam forming a precise [subject / logo / symbol / shape] on a polished black marble surface. Thick, airy white foam with realistic bubbles of varying sizes, natural transl</description>
-      <media:content url="https://images.meigen.ai/tweets/2025933939647586694/0.jpg" medium="image" />
+      <description>Ultra-realistic top-down photograph of detergent foam forming a precise [subject / logo / symbol / shape] on a polished black marble surface. Thick, airy white foam with realistic bubbles of varying sizes, natural translucency, wet shine, a</description>
+      <enclosure url="https://images.meigen.ai/tweets/2025933939647586694/0.jpg" length="0" type="image/jpeg" />
+      <media:content url="https://images.meigen.ai/tweets/2025933939647586694/0.jpg" medium="image" type="image/jpeg" />
     </item>
     <item>
       <title>Use the uploaded image as the exact visua…</title>
@@ -536,8 +594,9 @@
       <guid isPermaLink="true">https://bananagallery.art/prompt/gh-01800</guid>
       <pubDate>Wed, 04 Mar 2026 00:00:00 GMT</pubDate>
       <category>Photography</category>
-      <description>Use the uploaded image as the exact visual reference for jar design, label, strawberries, raspberries, flowers, leaves, condensation droplets, red gradient background, and reflective surface. Camera: Locked front-facing </description>
-      <media:content url="https://images.meigen.ai/tweets/2029019321364824452/0.jpg" medium="image" />
+      <description>Use the uploaded image as the exact visual reference for jar design, label, strawberries, raspberries, flowers, leaves, condensation droplets, red gradient background, and reflective surface. Camera: Locked front-facing camera. No zoom. No </description>
+      <enclosure url="https://images.meigen.ai/tweets/2029019321364824452/0.jpg" length="0" type="image/jpeg" />
+      <media:content url="https://images.meigen.ai/tweets/2029019321364824452/0.jpg" medium="image" type="image/jpeg" />
     </item>
     <item>
       <title>A detailed, collectible-style 3D render o…</title>
@@ -545,8 +604,9 @@
       <guid isPermaLink="true">https://bananagallery.art/prompt/gh-01785</guid>
       <pubDate>Thu, 19 Mar 2026 00:00:00 GMT</pubDate>
       <category>Characters &amp; IP</category>
-      <description>A detailed, collectible-style 3D render of a linear procession of twelve identical figures, viewed in a dynamic diagonal 3/4 perspective down the line. The figures are arranged on a dark, gradient studio floor with a pro</description>
-      <media:content url="https://images.meigen.ai/tweets/2034672885021675997/0.jpg" medium="image" />
+      <description>A detailed, collectible-style 3D render of a linear procession of twelve identical figures, viewed in a dynamic diagonal 3/4 perspective down the line. The figures are arranged on a dark, gradient studio floor with a progressively shallower</description>
+      <enclosure url="https://images.meigen.ai/tweets/2034672885021675997/0.jpg" length="0" type="image/jpeg" />
+      <media:content url="https://images.meigen.ai/tweets/2034672885021675997/0.jpg" medium="image" type="image/jpeg" />
     </item>
   </channel>
 </rss>

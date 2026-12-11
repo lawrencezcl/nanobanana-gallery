@@ -2,16 +2,31 @@ import { useEffect, useState } from 'react';
 import type { Language } from '../types/case';
 import { TRANSLATIONS } from '../i18n/translations';
 
-export type AppRoute = 'explore' | 'pavilion' | 'categories' | 'admin' | 'about';
+export type AppRoute =
+  | 'explore'
+  | 'pavilion'
+  | 'categories'
+  | 'pricing'
+  | 'login'
+  | 'account'
+  | 'admin'
+  | 'about';
 
 interface HeaderProps {
   lang: Language;
   route: AppRoute;
+  memberEmail?: string | null;
   onNavigate: (route: AppRoute) => void;
   onToggleLang: () => void;
 }
 
-export function Header({ lang, route, onNavigate, onToggleLang }: HeaderProps) {
+export function Header({
+  lang,
+  route,
+  memberEmail,
+  onNavigate,
+  onToggleLang,
+}: HeaderProps) {
   const t = TRANSLATIONS[lang];
   const [scrollProgress, setScrollProgress] = useState(0);
 
@@ -36,17 +51,20 @@ export function Header({ lang, route, onNavigate, onToggleLang }: HeaderProps) {
     };
   }, [route]);
 
-  // Public navigation strictly excludes /admin so end-users never see or access backend management
+  // Public 3-zone single-row header (strictly excludes /admin; max 5 concise single-line links)
   const navItems: { id: AppRoute; label: string; shortLabel: string; href: string }[] = [
     { id: 'explore', label: t.nav.explore, shortLabel: lang === 'zh' ? '灵感' : 'Explore', href: '/' },
     { id: 'pavilion', label: t.nav.pavilion, shortLabel: '3D', href: '/3d' },
     { id: 'categories', label: t.nav.categories, shortLabel: lang === 'zh' ? '分类' : 'Topics', href: '/categories' },
-    { id: 'about', label: t.nav.about, shortLabel: lang === 'zh' ? '合规' : 'About', href: '/about' },
+    { id: 'pricing', label: lang === 'zh' ? 'Pro 定价' : 'Pricing', shortLabel: lang === 'zh' ? '定价' : 'Pro', href: '/pricing' },
+    memberEmail
+      ? { id: 'account', label: lang === 'zh' ? '会员中心' : 'Account', shortLabel: lang === 'zh' ? '账户' : 'Account', href: '/account' }
+      : { id: 'login', label: lang === 'zh' ? '登录' : 'Sign In', shortLabel: lang === 'zh' ? '登录' : 'Sign In', href: '/login' },
   ];
 
   return (
     <header className="sticky top-0 z-40 h-15 bg-[var(--surface-canvas)]/92 backdrop-blur-md border-b border-[var(--border-hairline)] transition-colors">
-      <div className="max-w-[1760px] mx-auto h-full px-4 sm:px-6 lg:px-10 flex items-center justify-between gap-3 sm:gap-8">
+      <div className="max-w-[1760px] mx-auto h-full px-3 sm:px-6 lg:px-10 flex items-center justify-between gap-2 sm:gap-8">
         {/* Zone 1: Single-line Brand Wordmark */}
         <a
           href="/"
@@ -54,13 +72,13 @@ export function Header({ lang, route, onNavigate, onToggleLang }: HeaderProps) {
             e.preventDefault();
             onNavigate('explore');
           }}
-          className="min-h-[44px] sm:min-h-[40px] inline-flex items-center font-display text-base sm:text-lg font-bold tracking-tight text-zinc-950 dark:text-zinc-50 whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-900 dark:focus-visible:ring-[#F5C400] rounded-sm"
+          className="min-h-[44px] sm:min-h-[40px] inline-flex items-center font-display text-[13px] sm:text-lg font-bold tracking-tight text-zinc-950 dark:text-zinc-50 whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-900 dark:focus-visible:ring-[#F5C400] rounded-sm"
         >
-          BananaGallery<span className="text-zinc-400 dark:text-zinc-500 font-medium">.art</span>
+          BananaGallery<span className="hidden sm:inline text-zinc-400 dark:text-zinc-500 font-medium">.art</span>
         </a>
 
-        {/* Zone 2: 3 Clean Public Single-Line Navigation Links */}
-        <nav aria-label="Primary" className="flex items-center gap-3 sm:gap-7">
+        {/* Zone 2: 5 Clean Public Single-Line Navigation Links */}
+        <nav aria-label="Primary" className="flex items-center gap-1.5 sm:gap-7 min-w-0 overflow-x-auto no-scrollbar">
           {navItems.map((item) => {
             const active = route === item.id;
             return (
@@ -72,7 +90,7 @@ export function Header({ lang, route, onNavigate, onToggleLang }: HeaderProps) {
                   onNavigate(item.id);
                 }}
                 aria-current={active ? 'page' : undefined}
-                className={`min-h-[44px] sm:min-h-[40px] px-1.5 inline-flex items-center text-xs sm:text-sm font-medium whitespace-nowrap shrink-0 border-b-2 transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-900 dark:focus-visible:ring-[#F5C400] ${
+                className={`min-h-[44px] sm:min-h-[40px] px-1 sm:px-1.5 inline-flex items-center text-[11px] sm:text-sm font-medium whitespace-nowrap shrink-0 border-b-2 transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-900 dark:focus-visible:ring-[#F5C400] ${
                   active
                     ? 'text-zinc-950 dark:text-zinc-50 border-[#EAB308]'
                     : 'text-zinc-600 dark:text-zinc-400 border-transparent hover:text-zinc-950 dark:hover:text-zinc-100 hover:border-zinc-300 dark:hover:border-zinc-700'
@@ -91,7 +109,7 @@ export function Header({ lang, route, onNavigate, onToggleLang }: HeaderProps) {
             type="button"
             onClick={onToggleLang}
             aria-label={lang === 'zh' ? 'Switch interface to English' : '切换界面为中文'}
-            className="btn-tactile min-h-[40px] px-4 text-xs font-semibold text-zinc-950 bg-[#F5C400] hover:bg-[#E5B800] rounded-lg whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-950 dark:focus-visible:ring-[#F5C400] focus-visible:ring-offset-2 dark:focus-visible:ring-offset-zinc-950"
+            className="btn-tactile min-h-[34px] sm:min-h-[40px] px-2.5 sm:px-4 text-xs font-semibold text-zinc-950 bg-[#F5C400] hover:bg-[#E5B800] rounded-lg whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-950 dark:focus-visible:ring-[#F5C400] focus-visible:ring-offset-2 dark:focus-visible:ring-offset-zinc-950"
           >
             {t.nav.langToggle}
           </button>

@@ -33,6 +33,9 @@ export function buildRoutePath(
   promptId?: string | null,
 ): string {
   if (route === 'admin') return '/admin';
+  if (route === 'pricing') return '/pricing';
+  if (route === 'login') return '/login';
+  if (route === 'account') return '/account';
   if (promptId) return `/prompt/${encodeURIComponent(promptId)}`;
   if (route === 'pavilion') return '/3d';
   if (route === 'about') return '/about';
@@ -65,7 +68,9 @@ export function buildSeoMetadata(ctx: SeoContext): SeoMetadata {
   const path = buildRoutePath(
     ctx.route,
     ctx.category?.slug ?? null,
-    ctx.route === 'admin' ? null : ctx.activeCase?.id ?? null,
+    ctx.route === 'admin' || ctx.route === 'pricing' || ctx.route === 'login' || ctx.route === 'account'
+      ? null
+      : ctx.activeCase?.id ?? null,
   );
   const canonicalUrl = `${origin}${path}`;
   const defaultOgImage = `${origin}/og-cover.jpg`;
@@ -89,6 +94,45 @@ export function buildSeoMetadata(ctx: SeoContext): SeoMetadata {
     };
   }
 
+  if (ctx.route === 'login' || ctx.route === 'account') {
+    const isAccount = ctx.route === 'account';
+    return {
+      title: isAccount
+        ? isZh
+          ? `会员中心与云端收藏 — ${SITE_NAME}`
+          : `Member Account & Cloud Bookmarks — ${SITE_NAME}`
+        : isZh
+          ? `无密码邮箱登录 — ${SITE_NAME}`
+          : `Sign In with Magic Link — ${SITE_NAME}`,
+      description: isZh
+        ? `管理您的 ${SITE_NAME} 会员权益、云端收藏夹与批量提示词导出。`
+        : `Manage your ${SITE_NAME} Pro membership, synced cloud bookmarks, and batch prompt exports.`,
+      canonicalUrl,
+      robots: 'noindex, nofollow',
+      ogImage: defaultOgImage,
+      ogType: 'website',
+      locale: isZh ? 'zh_CN' : 'en_US',
+      alternateLocale: isZh ? 'en_US' : 'zh_CN',
+      ...hreflangs,
+    };
+  }
+
+  if (ctx.route === 'pricing') {
+    return {
+      title: isZh ? `定价与 Pro 会员方案 — ${SITE_NAME}` : `Pricing & Pro Plans — ${SITE_NAME}`,
+      description: isZh
+        ? `免费浏览全站 ${countLabel} 条 Nano Banana 提示词，升级 Pro（$8/月）或 Studio（$24/月）解锁跨设备云端收藏夹、CSV/JSON 批量导出与 API 额度。`
+        : `Browse all ${countLabel} Nano Banana prompts free forever. Upgrade to Pro ($8/mo) or Studio ($24/mo) for cloud bookmarks, batch CSV/JSON exports, and API access.`,
+      canonicalUrl,
+      robots: 'index, follow, max-image-preview:large',
+      ogImage: defaultOgImage,
+      ogType: 'website',
+      locale: isZh ? 'zh_CN' : 'en_US',
+      alternateLocale: isZh ? 'en_US' : 'zh_CN',
+      ...hreflangs,
+    };
+  }
+
   if (ctx.activeCase) {
     const caseTitle = (isZh ? ctx.activeCase.titleZh : ctx.activeCase.titleEn).trim();
     const rawDesc = ctx.activeCase.promptZhSummary || ctx.activeCase.promptText;
@@ -98,7 +142,7 @@ export function buildSeoMetadata(ctx: SeoContext): SeoMetadata {
         ? ctx.activeCase.imageUrl
         : ctx.activeCase.imageUrl && ctx.activeCase.imageUrl.startsWith('/')
           ? `${origin}${ctx.activeCase.imageUrl}`
-          : defaultOgImage;
+          : `${origin}/og/p/${encodeURIComponent(ctx.activeCase.id)}.svg`;
 
     return {
       title: `${caseTitle} | ${SITE_NAME}`,
@@ -144,8 +188,8 @@ export function buildSeoMetadata(ctx: SeoContext): SeoMetadata {
         ? `12 大类 Nano Banana 提示词目录 — ${SITE_NAME}`
         : `12 Nano Banana Prompt Categories — ${SITE_NAME}`,
       description: isZh
-        ? `按人像自拍、产品电商、海报版式、3D 渲染、文字设计等 12 大创作分类浏览 ${countLabel}+ 条 Nano Banana 提示词与实测图例。`
-        : `Browse ${countLabel}+ curated Nano Banana prompts across 12 disciplines including portraits, e-commerce, posters, 3D renders, and typography.`,
+        ? `按人像自拍、产品电商、海报版式、3D 渲染、文字设计等 12 大创作分类浏览 ${countLabel} 条 Nano Banana 提示词与实测图例。`
+        : `Browse ${countLabel} curated Nano Banana prompts across 12 disciplines including portraits, e-commerce, posters, 3D renders, and typography.`,
       canonicalUrl,
       robots: 'index, follow, max-image-preview:large, max-snippet:-1',
       ogImage: defaultOgImage,
@@ -166,7 +210,7 @@ export function buildSeoMetadata(ctx: SeoContext): SeoMetadata {
         : `Step inside the interactive Three.js 3D Architectural Pavilion on BananaGallery.art featuring Rotunda, Helix, and Atelier scenes with live studio lighting and prompt inspection.`,
       canonicalUrl,
       robots: 'index, follow, max-image-preview:large',
-      ogImage: defaultOgImage,
+      ogImage: `${origin}/images/case_3d_pavilion_1796776314233.jpg`,
       ogType: 'website',
       locale: isZh ? 'zh_CN' : 'en_US',
       alternateLocale: isZh ? 'en_US' : 'zh_CN',
@@ -180,8 +224,8 @@ export function buildSeoMetadata(ctx: SeoContext): SeoMetadata {
         ? `关于、数据溯源与版权合规 — ${SITE_NAME}`
         : `About, Provenance & Takedown — ${SITE_NAME}`,
       description: isZh
-        ? '了解 BananaGallery.art 的 5 大开源提示词信源、pHash/SimHash 双层去重标准、C2PA 凭证标注与 24 小时版权下架通道。'
-        : 'Learn about BananaGallery.art open-source curation across 5 repositories, dual-layer deduplication, C2PA provenance, and 24-hour takedown policy.',
+        ? '了解 BananaGallery.art 的 15 大开源提示词信源、pHash/SimHash 双层去重标准、C2PA 凭证标注与 24 小时版权下架通道。'
+        : 'Learn about BananaGallery.art open-source curation across 15 repositories, dual-layer deduplication, C2PA provenance, and 24-hour takedown policy.',
       canonicalUrl,
       robots: 'index, follow, max-image-preview:large',
       ogImage: defaultOgImage,
@@ -213,11 +257,29 @@ export function buildRouteJsonLd(ctx: SeoContext): Record<string, unknown> | nul
   const origin = normalizeOrigin(ctx.origin);
   const isZh = ctx.lang === 'zh';
 
-  if (ctx.route === 'admin') return null;
+  if (ctx.route === 'admin' || ctx.route === 'login' || ctx.route === 'account') return null;
+
+  if (ctx.route === 'pricing') {
+    return {
+      '@context': 'https://schema.org',
+      '@type': 'WebPage',
+      name: isZh ? `定价与 Pro 会员 — ${SITE_NAME}` : `Pricing & Pro Plans — ${SITE_NAME}`,
+      url: `${origin}/pricing`,
+      inLanguage: isZh ? 'zh-CN' : 'en',
+      isPartOf: { '@id': `${origin}/#website` },
+    };
+  }
 
   if (ctx.activeCase) {
     const promptUrl = `${origin}/prompt/${encodeURIComponent(ctx.activeCase.id)}`;
     const title = isZh ? ctx.activeCase.titleZh : ctx.activeCase.titleEn;
+    const contentImage =
+      ctx.activeCase.imageUrl && ctx.activeCase.imageUrl.startsWith('http')
+        ? ctx.activeCase.imageUrl
+        : ctx.activeCase.imageUrl && ctx.activeCase.imageUrl.startsWith('/')
+          ? `${origin}${ctx.activeCase.imageUrl}`
+          : `${origin}/og/p/${encodeURIComponent(ctx.activeCase.id)}.svg`;
+
     const breadcrumbItems: Array<Record<string, unknown>> = [
       {
         '@type': 'ListItem',
@@ -250,7 +312,7 @@ export function buildRouteJsonLd(ctx: SeoContext): Record<string, unknown> | nul
           name: title,
           headline: title,
           description: ctx.activeCase.promptText,
-          contentUrl: ctx.activeCase.imageUrl || `${origin}/og-cover.jpg`,
+          contentUrl: contentImage,
           url: promptUrl,
           width: ctx.activeCase.width,
           height: ctx.activeCase.height,
@@ -267,6 +329,43 @@ export function buildRouteJsonLd(ctx: SeoContext): Record<string, unknown> | nul
         {
           '@type': 'BreadcrumbList',
           itemListElement: breadcrumbItems,
+        },
+        {
+          '@type': 'CreativeWork',
+          '@id': `${promptUrl}#prompt`,
+          name: title,
+          headline: title,
+          text: ctx.activeCase.promptText,
+          image: contentImage,
+          url: promptUrl,
+          datePublished: ctx.activeCase.publishedAt,
+          inLanguage: isZh ? 'zh-CN' : 'en',
+          author: {
+            '@type': 'Person',
+            name: ctx.activeCase.source.author || 'Community Creator',
+          },
+          keywords: [ctx.activeCase.model, ...ctx.activeCase.styleTags].join(', '),
+        },
+        {
+          '@type': 'HowTo',
+          '@id': `${promptUrl}#howto`,
+          name: isZh
+            ? `如何使用 ${ctx.activeCase.model} 生成「${title}」`
+            : `How to generate "${title}" with ${ctx.activeCase.model}`,
+          step: [
+            {
+              '@type': 'HowToStep',
+              position: 1,
+              name: isZh ? '复制完整提示词' : 'Copy full prompt',
+              text: ctx.activeCase.promptText,
+            },
+            {
+              '@type': 'HowToStep',
+              position: 2,
+              name: isZh ? '配置模型与画幅参数' : 'Configure model & aspect ratio',
+              text: `Model: ${ctx.activeCase.model}, Aspect Ratio: ${ctx.activeCase.aspectRatio}, Resolution: ${ctx.activeCase.resolution}.`,
+            },
+          ],
         },
       ],
     };
@@ -339,9 +438,11 @@ export function buildRouteJsonLd(ctx: SeoContext): Record<string, unknown> | nul
     '@context': 'https://schema.org',
     '@type': 'Dataset',
     name: 'BananaGallery.art Open-Source Nano Banana Prompt Dataset',
-    description: `Curated bilingual dataset of ${ctx.totalPublished.toLocaleString()}+ verified Nano Banana 3, Pro, and 2.1 text-to-image prompts across 12 creative categories with pHash/SimHash deduplication.`,
+    description: `Curated bilingual dataset of ${ctx.totalPublished.toLocaleString()} verified Nano Banana 3, Pro, and 2.1 text-to-image prompts across 12 creative categories with pHash/SimHash deduplication.`,
     url: `${origin}/`,
     identifier: `${origin}/data/catalog-manifest.json`,
+    license: 'https://creativecommons.org/licenses/by/4.0/',
+    variableMeasured: ['promptText', 'model', 'aspectRatio', 'resolution', 'category', 'qualityScore'],
     inLanguage: ['zh-CN', 'en'],
     keywords: [
       'Nano Banana prompts',

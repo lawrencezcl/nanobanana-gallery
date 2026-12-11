@@ -724,6 +724,109 @@ test('selectPavilionWaveCases & formatCountdownMMSS support theme switching and 
   );
 });
 
+test('validateEmail accepts clean addresses and blocks malformed or disposable domains', async () => {
+  const { validateEmail } = await import('./growthLogic');
+  assert.deepEqual(validateEmail('  Creator@Studio.Design  '), {
+    valid: true,
+    normalized: 'creator@studio.design',
+  });
+  assert.equal(validateEmail('not-an-email').reason, 'invalid_format');
+  assert.equal(validateEmail('test@mailinator.com').reason, 'disposable_domain');
+  assert.equal(validateEmail('anon@tempmail.com').reason, 'disposable_domain');
+});
+
+test('formatPromptsAsCsv emits UTF-8 BOM, escapes RFC 4180 cells, and neutralizes formula injection', async () => {
+  const { formatPromptsAsCsv } = await import('./growthLogic');
+  const csv = formatPromptsAsCsv([
+    {
+      id: 'nb-2026-001',
+      titleZh: '新宿雨夜, "胶片" 人像',
+      titleEn: '=HYPERLINK("http://evil.test","click")',
+      model: 'nano-banana-3',
+      aspectRatio: '3:4',
+      resolution: '4K',
+      promptText: 'Line 1\nLine 2',
+      imageUrl: 'https://bananagallery.art/images/case_portrait_tokyo_1796776314367.jpg',
+    },
+  ]);
+  assert.ok(csv.startsWith('\uFEFFid,title_zh,title_en'));
+  assert.ok(csv.includes('"\'=HYPERLINK(""http://evil.test"",""click"")"'));
+  assert.ok(csv.includes('"新宿雨夜, ""胶片"" 人像"'));
+  assert.ok(csv.includes('"Line 1\nLine 2"'));
+});
+
+test('getPlanEntitlements and buildSocialShareUrls enforce plan limits and valid share URLs', async () => {
+  const { getPlanEntitlements, buildSocialShareUrls } = await import('./growthLogic');
+  assert.equal(getPlanEntitlements('free').canBatchExport, false);
+  assert.equal(getPlanEntitlements('free').maxBookmarks, 50);
+  assert.equal(getPlanEntitlements('pro').canBatchExport, true);
+  assert.equal(getPlanEntitlements('pro').maxBookmarks, null);
+  assert.equal(getPlanEntitlements('studio').apiMonthlyQuota, 10000);
+
+  const share = buildSocialShareUrls(
+    'nb-2026-001',
+    'Shinjuku Flash Portrait',
+    '/images/case_portrait_tokyo_1796776314367.jpg',
+  );
+  assert.equal(share.permalink, 'https://bananagallery.art/prompt/nb-2026-001');
+  assert.ok(share.xUrl.includes('twitter.com/intent/tweet'));
+  assert.ok(share.pinterestUrl.includes('pinterest.com/pin/create/button'));
+  assert.ok(share.weiboUrl.includes('service.weibo.com/share'));
+});
+
+test('SEO v2 routes (/pricing, /login, /account) and CreativeWork+HowTo+Dataset license JSON-LD', async () => {
+  const { buildRoutePath, buildSeoMetadata, buildRouteJsonLd } = await import('./seo');
+  assert.equal(buildRoutePath('pricing', null), '/pricing');
+  assert.equal(buildRoutePath('login', null), '/login');
+  assert.equal(buildRoutePath('account', null), '/account');
+
+  const pricingMeta = buildSeoMetadata({
+    origin: 'https://bananagallery.art',
+    route: 'pricing',
+    lang: 'en',
+    totalPublished: 35224,
+    category: null,
+    activeCase: null,
+  });
+  assert.ok(pricingMeta.title.includes('Pricing'));
+  assert.ok(pricingMeta.robots.includes('index, follow'));
+
+  const loginMeta = buildSeoMetadata({
+    origin: 'https://bananagallery.art',
+    route: 'login',
+    lang: 'zh',
+    totalPublished: 35224,
+    category: null,
+    activeCase: null,
+  });
+  assert.equal(loginMeta.robots, 'noindex, nofollow');
+
+  const homeLd = buildRouteJsonLd({
+    origin: 'https://bananagallery.art',
+    route: 'explore',
+    lang: 'en',
+    totalPublished: 35224,
+    category: null,
+    activeCase: null,
+  });
+  assert.equal(homeLd?.license, 'https://creativecommons.org/licenses/by/4.0/');
+  assert.ok(Array.isArray(homeLd?.variableMeasured));
+
+  const promptLd = buildRouteJsonLd({
+    origin: 'https://bananagallery.art',
+    route: 'explore',
+    lang: 'en',
+    totalPublished: 35224,
+    category: CATEGORIES[0],
+    activeCase: mockCase({ id: 'nb-2026-001' }),
+  });
+  const graphTypes = (promptLd?.['@graph'] as Array<{ '@type': string }>).map((n) => n['@type']);
+  assert.ok(graphTypes.includes('ImageObject'));
+  assert.ok(graphTypes.includes('CreativeWork'));
+  assert.ok(graphTypes.includes('HowTo'));
+  assert.ok(graphTypes.includes('BreadcrumbList'));
+});
+
 
 
 

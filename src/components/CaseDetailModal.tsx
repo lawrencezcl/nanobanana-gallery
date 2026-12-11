@@ -19,7 +19,10 @@ import {
   type AnatomyKind,
 } from '../lib/promptAnatomy';
 import { findSimilarCases } from '../lib/searchAndFilter';
+import { buildSocialShareUrls } from '../lib/growthLogic';
+import { track } from '../lib/track';
 import { CaseArtwork } from './CaseArtwork';
+import { NewsletterForm } from './NewsletterForm';
 
 const ANATOMY_BAR_BG: Record<AnatomyKind, string> = {
   subject: 'bg-amber-500',
@@ -123,12 +126,19 @@ export function CaseDetailModal({
   const composition = computeAnatomyComposition(segments);
   const similarCases = findSimilarCases(item, allCases, 4);
 
+  const shareLinks = buildSocialShareUrls(
+    item.id,
+    title,
+    item.imageUrl,
+    typeof window !== 'undefined' ? window.location.origin : 'https://bananagallery.art',
+  );
+
   const handleCopyPermalink = () => {
-    const shareUrl = `${window.location.origin}/prompt/${encodeURIComponent(item.id)}`;
     if (navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(shareUrl).catch(() => {});
+      navigator.clipboard.writeText(shareLinks.permalink).catch(() => {});
     }
     setLinkCopied(true);
+    track('share', { channel: 'copy_link', id: item.id });
     onShareLink?.(item);
     window.setTimeout(() => setLinkCopied(false), 1800);
   };
@@ -497,11 +507,63 @@ export function CaseDetailModal({
                   </p>
                 </div>
               </div>
+              {/* Social Share Bar (Copy Link, X, Pinterest, Weibo) */}
+              <div className="pt-3 border-t border-zinc-200 dark:border-zinc-800 space-y-2">
+                <p className="text-[11px] font-medium text-zinc-500 dark:text-zinc-400">
+                  {isZh ? '分享此提示词卡片' : 'Share this prompt'}
+                </p>
+                <div className="flex flex-wrap items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={handleCopyPermalink}
+                    className="min-h-[34px] px-3 rounded-lg border border-zinc-200 dark:border-zinc-700 text-xs font-medium text-zinc-700 dark:text-zinc-200 hover:border-zinc-900 dark:hover:border-[#F5C400] transition-colors cursor-pointer"
+                  >
+                    {linkCopied ? (isZh ? '已复制链接' : 'Copied') : isZh ? '复制链接' : 'Copy Link'}
+                  </button>
+                  <a
+                    href={shareLinks.xUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    onClick={() => track('share', { channel: 'x', id: item.id })}
+                    className="min-h-[34px] px-3 rounded-lg border border-zinc-200 dark:border-zinc-700 text-xs font-medium text-zinc-700 dark:text-zinc-200 hover:border-zinc-900 dark:hover:border-[#F5C400] inline-flex items-center transition-colors"
+                  >
+                    X / Twitter
+                  </a>
+                  <a
+                    href={shareLinks.pinterestUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    onClick={() => track('share', { channel: 'pinterest', id: item.id })}
+                    className="min-h-[34px] px-3 rounded-lg border border-zinc-200 dark:border-zinc-700 text-xs font-medium text-zinc-700 dark:text-zinc-200 hover:border-zinc-900 dark:hover:border-[#F5C400] inline-flex items-center transition-colors"
+                  >
+                    Pinterest
+                  </a>
+                  <a
+                    href={shareLinks.weiboUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    onClick={() => track('share', { channel: 'weibo', id: item.id })}
+                    className="min-h-[34px] px-3 rounded-lg border border-zinc-200 dark:border-zinc-700 text-xs font-medium text-zinc-700 dark:text-zinc-200 hover:border-zinc-900 dark:hover:border-[#F5C400] inline-flex items-center transition-colors"
+                  >
+                    {isZh ? '微博' : 'Weibo'}
+                  </a>
+                </div>
+              </div>
+
+              {/* Embedded Weekly Prompt Digest Signup */}
+              <div className="pt-4 border-t border-zinc-200 dark:border-zinc-800 space-y-2.5">
+                <p className="text-xs font-semibold text-zinc-900 dark:text-zinc-100">
+                  {isZh
+                    ? '喜欢这条提示词？每周收 10 条精选'
+                    : 'Like this prompt? Get 10 curated prompts every week'}
+                </p>
+                <NewsletterForm lang={lang} source="modal" compact />
+              </div>
             </div>
           </div>
         </div>
 
-        {/* Similar Cases Strip */}
+        {/* Similar Cases Strip (Crawlable <a href="/prompt/..."> links) */}
         {similarCases.length > 0 && (
           <div className="p-5 sm:p-6 border-t border-zinc-200 dark:border-zinc-800 bg-[#FAFAFA] dark:bg-zinc-950">
             <h3 className="font-display text-sm font-semibold text-zinc-950 dark:text-zinc-100 mb-4">
@@ -511,10 +573,15 @@ export function CaseDetailModal({
               {similarCases.map((sim) => {
                 const simTitle = isZh ? sim.titleZh : sim.titleEn;
                 return (
-                  <button
+                  <a
                     key={sim.id}
-                    type="button"
-                    onClick={() => onSelectCase(sim)}
+                    href={`/prompt/${encodeURIComponent(sim.id)}`}
+                    onClick={(e) => {
+                      if (!e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey && e.button === 0) {
+                        e.preventDefault();
+                        onSelectCase(sim);
+                      }
+                    }}
                     className="group text-left bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-xl overflow-hidden cursor-pointer hover:border-zinc-400 dark:hover:border-zinc-600 transition-colors"
                   >
                     <div className="aspect-[4/3] overflow-hidden">
@@ -528,7 +595,7 @@ export function CaseDetailModal({
                         {MODEL_LABEL[sim.model] || sim.model} · {sim.resolution}
                       </p>
                     </div>
-                  </button>
+                  </a>
                 );
               })}
             </div>

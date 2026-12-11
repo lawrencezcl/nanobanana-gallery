@@ -1,15 +1,16 @@
 /**
- * Cloudflare Pages Edge SEO Middleware
+ * Cloudflare Pages Edge SEO, Pre-rendering & Security Middleware (v2.0)
  *
- * 1. 301 canonical host redirect: www.bananagallery.art -> bananagallery.art
- * 2. Prevents duplicate indexing on *.pages.dev preview hostnames via X-Robots-Tag: noindex, nofollow
- * 3. Protects /admin* with X-Robots-Tag: noindex, nofollow & Cache-Control: no-store
- * 4. Streaming HTMLRewriter Edge-SSR metadata & JSON-LD injection for:
- *    - / (with ?lang=en bilingual support)
- *    - /categories
- *    - /category/:slug (CollectionPage + BreadcrumbList)
- *    - /prompt/:id (actual artwork og:image + ImageObject + BreadcrumbList via cached seo-prompt-index.json)
- *    - /about (AboutPage)
+ * 1. Canonical 301 redirects:
+ *    - www.bananagallery.art -> bananagallery.art
+ *    - /sitemap-images.xml, /image-sitemap.xml, /sitemap-index.xml -> /sitemap.xml
+ * 2. Prevents duplicate indexing on *.pages.dev preview hosts via X-Robots-Tag: noindex, nofollow
+ * 3. Protects /admin*, /account*, /login* with noindex + Cache-Control: no-store
+ * 4. Sets Edge caching (`public, max-age=0, s-maxage=300, stale-while-revalidate=86400`) on content HTML
+ *    and adds security headers (HSTS, X-Content-Type-Options, Referrer-Policy, Permissions-Policy, CSP-Report-Only)
+ * 5. Streaming HTMLRewriter Edge-SSR metadata, Entity JSON-LD, AND semantic HTML body injection inside `#root`
+ *    so Googlebot, Bingbot, OAI-SearchBot, PerplexityBot, and ClaudeBot see >1,500 chars & real `<a href="/prompt/...">`
+ *    links immediately without executing JS — while React 19 createRoot() cleanly replaces `#root` on hydration.
  */
 
 interface EdgeEnv {
@@ -28,12 +29,31 @@ interface EdgePromptRecord {
   t: string;
   te: string;
   d: string;
+  p?: string;
   i: string;
   c: string;
   cn: string;
   ce: string;
   m: string;
+  ar?: string;
+  res?: string;
+  au?: string;
   dt: string;
+}
+
+interface EdgeCategoryLinkItem {
+  id: string;
+  t: string;
+  te: string;
+  d: string;
+  m: string;
+  c: string;
+}
+
+interface EdgeCategoryLinksIndex {
+  totalCatalogCount: number;
+  featured: EdgeCategoryLinkItem[];
+  byCategory: Record<string, { count: number; items: EdgeCategoryLinkItem[] }>;
 }
 
 interface HtmlRewriterElement {
@@ -55,6 +75,12 @@ declare const HTMLRewriter: new () => HtmlRewriterInstance;
 
 const SITE_URL = 'https://bananagallery.art';
 const SITE_NAME = 'BananaGallery.art';
+
+const SITEMAP_ALIAS_PATHS = new Set([
+  '/sitemap-images.xml',
+  '/image-sitemap.xml',
+  '/sitemap-index.xml',
+]);
 
 const CATEGORY_MAP: Record<
   string,
@@ -135,6 +161,7 @@ const CATEGORY_MAP: Record<
 };
 
 let cachedPromptIndex: Record<string, EdgePromptRecord> | null = null;
+let cachedCategoryLinks: EdgeCategoryLinksIndex | null = null;
 
 async function getPromptIndex(
   env: EdgeEnv,
@@ -153,6 +180,32 @@ async function getPromptIndex(
   }
 }
 
+async function getCategoryLinksIndex(
+  env: EdgeEnv,
+  requestUrl: string,
+): Promise<EdgeCategoryLinksIndex | null> {
+  if (cachedCategoryLinks) return cachedCategoryLinks;
+  if (!env.ASSETS) return null;
+  try {
+    const assetUrl = new URL('/data/seo-category-links.json', requestUrl);
+    const res = await env.ASSETS.fetch(new Request(assetUrl.toString()));
+    if (!res.ok) return null;
+    cachedCategoryLinks = (await res.json()) as EdgeCategoryLinksIndex;
+    return cachedCategoryLinks;
+  } catch {
+    return null;
+  }
+}
+
+function escapeHtml(str: string): string {
+  return String(str ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
 function escapeJsonForScript(obj: unknown): string {
   return JSON.stringify(obj).replace(/</g, '\\u003c').replace(/>/g, '\\u003e');
 }
@@ -160,12 +213,64 @@ function escapeJsonForScript(obj: unknown): string {
 function isStaticOrApiPath(pathname: string): boolean {
   if (
     pathname.startsWith('/api/') ||
+    pathname.startsWith('/og/') ||
     pathname.startsWith('/assets/') ||
-    pathname.startsWith('/data/')
+    pathname.startsWith('/data/') ||
+    pathname.startsWith('/images/')
   ) {
     return true;
   }
   return /\.(js|css|json|xml|txt|svg|png|jpe?g|webp|ico|woff2?|map)$/i.test(pathname);
+}
+
+function applySecurityHeaders(headers: Headers): void {
+  headers.set('Strict-Transport-Security', 'max-age=31536000; includeSubDomains');
+  headers.set('X-Content-Type-Options', 'nosniff');
+  headers.set('Referrer-Policy', 'strict-origin-when-cross-origin');
+  headers.set('Permissions-Policy', 'camera=(), microphone=(), geolocation=()');
+  headers.set(
+    'Content-Security-Policy-Report-Only',
+    "default-src 'self'; img-src 'self' https: data: blob:; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; connect-src 'self' https:; frame-ancestors 'self'",
+  );
+}
+
+function renderSsrNav(isEn: boolean): string {
+  return `<header style="border-bottom:1px solid #e4e4e7;padding:16px 24px;max-width:1200px;margin:0 auto;display:flex;justify-content:space-between;align-items:center;gap:16px;font-family:system-ui,sans-serif;">
+    <a href="/" style="font-weight:700;font-size:18px;color:#18181b;text-decoration:none;">BananaGallery.art</a>
+    <nav aria-label="Primary" style="display:flex;gap:18px;font-size:14px;">
+      <a href="/">${isEn ? 'Explore' : '探索灵感'}</a>
+      <a href="/3d">${isEn ? '3D Pavilion' : '3D 展馆'}</a>
+      <a href="/categories">${isEn ? 'Categories' : '分类目录'}</a>
+      <a href="/pricing">${isEn ? 'Pricing' : 'Pro 定价'}</a>
+      <a href="/about">${isEn ? 'About' : '关于与合规'}</a>
+    </nav>
+  </header>`;
+}
+
+function renderCategoryListHtml(isEn: boolean, linksIndex: EdgeCategoryLinksIndex | null): string {
+  const entries = Object.entries(CATEGORY_MAP)
+    .map(([slug, meta]) => {
+      const count = linksIndex?.byCategory?.[slug]?.count;
+      const countText = count ? ` (${count.toLocaleString()})` : '';
+      return `<li><a href="/category/${escapeHtml(slug)}">${escapeHtml(isEn ? meta.nameEn : meta.nameZh)}${escapeHtml(countText)}</a> — ${escapeHtml(isEn ? meta.descEn : meta.descZh)}</li>`;
+    })
+    .join('');
+  return `<section aria-label="Categories"><h2>${isEn ? '12 Curated Nano Banana Prompt Categories' : '12 大 Nano Banana 提示词分类'}</h2><ul>${entries}</ul></section>`;
+}
+
+function renderPromptLinksListHtml(items: EdgeCategoryLinkItem[], isEn: boolean, heading: string): string {
+  if (!items || items.length === 0) return '';
+  const lis = items
+    .map((item) => {
+      const title = isEn ? item.te || item.t : item.t || item.te;
+      return `<li><article><h3><a href="/prompt/${escapeHtml(encodeURIComponent(item.id))}">${escapeHtml(title)}</a></h3><p>${escapeHtml(item.d)} (${escapeHtml(item.m)})</p></article></li>`;
+    })
+    .join('');
+  return `<section><h2>${escapeHtml(heading)}</h2><ul>${lis}</ul></section>`;
+}
+
+function renderSsrShell(innerHtml: string, isEn: boolean): string {
+  return `${renderSsrNav(isEn)}<main style="max-width:1200px;margin:0 auto;padding:24px;font-family:system-ui,sans-serif;line-height:1.65;color:#18181b;">${innerHtml}</main><footer style="max-width:1200px;margin:24px auto;padding:16px 24px;border-top:1px solid #e4e4e7;font-size:13px;color:#71717a;"><a href="/rss.xml">RSS Feed</a> · <a href="/sitemap.xml">XML Sitemap</a> · <a href="/llms.txt">llms.txt</a> · <a href="/pricing">${isEn ? 'Pricing' : '定价'}</a> · <a href="/about">${isEn ? 'About & Provenance' : '关于与合规'}</a></footer>`;
 }
 
 interface ResolvedSeo {
@@ -179,6 +284,7 @@ interface ResolvedSeo {
   ogLocale: string;
   ogLocaleAlt: string;
   jsonLd: Record<string, unknown> | null;
+  ssrBodyHtml: string;
 }
 
 export async function onRequest(context: PagesMiddlewareContext): Promise<Response> {
@@ -191,18 +297,29 @@ export async function onRequest(context: PagesMiddlewareContext): Promise<Respon
     return Response.redirect(target, 301);
   }
 
+  // 2. Canonical 301 redirect for common sitemap alias probes (prevent 200 HTML fallback)
+  if (SITEMAP_ALIAS_PATHS.has(url.pathname.toLowerCase())) {
+    return Response.redirect(`${SITE_URL}/sitemap.xml`, 301);
+  }
+
   const isPreviewHost = hostname.endsWith('.pages.dev');
   const isAdminPath = url.pathname === '/admin' || url.pathname.startsWith('/admin/');
+  const isPrivateAuthPath =
+    isAdminPath ||
+    url.pathname === '/account' ||
+    url.pathname.startsWith('/account/') ||
+    url.pathname === '/login' ||
+    url.pathname.startsWith('/login/');
 
   // Fast-path static assets & API routes
   if (isStaticOrApiPath(url.pathname)) {
     const res = await context.next();
+    const headers = new Headers(res.headers);
+    applySecurityHeaders(headers);
     if (isPreviewHost) {
-      const headers = new Headers(res.headers);
       headers.set('X-Robots-Tag', 'noindex, nofollow');
-      return new Response(res.body, { status: res.status, statusText: res.statusText, headers });
     }
-    return res;
+    return new Response(res.body, { status: res.status, statusText: res.statusText, headers });
   }
 
   const response = await context.next();
@@ -214,15 +331,22 @@ export async function onRequest(context: PagesMiddlewareContext): Promise<Respon
   }
 
   const headers = new Headers(response.headers);
-  if (isPreviewHost || isAdminPath) {
+  applySecurityHeaders(headers);
+
+  if (isPreviewHost || isPrivateAuthPath) {
     headers.set('X-Robots-Tag', 'noindex, nofollow');
   }
-  if (isAdminPath) {
+  if (isPrivateAuthPath) {
     headers.set('Cache-Control', 'no-store');
+  } else {
+    headers.set('Cache-Control', 'public, max-age=0, s-maxage=300, stale-while-revalidate=86400');
+    headers.set('Vary', 'Accept-Language');
   }
 
   const isEn = url.searchParams.get('lang') === 'en';
   const pathname = url.pathname.replace(/\/+$/, '') || '/';
+  const linksIndex = await getCategoryLinksIndex(context.env, context.request.url);
+  const totalCountLabel = (linksIndex?.totalCatalogCount || 35224).toLocaleString();
   let seo: ResolvedSeo | null = null;
 
   if (isAdminPath) {
@@ -237,16 +361,56 @@ export async function onRequest(context: PagesMiddlewareContext): Promise<Respon
       ogLocale: isEn ? 'en_US' : 'zh_CN',
       ogLocaleAlt: isEn ? 'zh_CN' : 'en_US',
       jsonLd: null,
+      ssrBodyHtml: renderSsrShell(`<h1>${isEn ? 'Admin Console' : '管理后台'}</h1><p>Restricted operations console.</p>`, isEn),
     };
   } else if (pathname.startsWith('/prompt/')) {
     const rawId = decodeURIComponent(pathname.slice('/prompt/'.length).split('/')[0] || '');
     const index = await getPromptIndex(context.env, context.request.url);
     const rec = index?.[rawId];
     const promptUrl = `${SITE_URL}/prompt/${encodeURIComponent(rawId)}`;
+    const fallbackOgCard = `${SITE_URL}/og/p/${encodeURIComponent(rawId)}.svg`;
+
     if (rec) {
       const titleCore = isEn ? rec.te || rec.t : rec.t || rec.te;
       const catName = isEn ? rec.ce : rec.cn;
-      const ogImage = rec.i && rec.i.startsWith('https://') ? rec.i : `${SITE_URL}/og-cover.jpg`;
+      const fullPrompt = rec.p || rec.d;
+      const hasDistinctArtwork =
+        Boolean(rec.i) &&
+        rec.i.startsWith('https://') &&
+        !rec.i.endsWith('/og-cover.jpg');
+      const ogImage = hasDistinctArtwork ? rec.i : fallbackOgCard;
+      const relatedItems = (linksIndex?.byCategory?.[rec.c]?.items || [])
+        .filter((it) => it.id !== rawId)
+        .slice(0, 12);
+
+      const ssrBodyHtml = renderSsrShell(
+        `<nav aria-label="Breadcrumb"><a href="/">${SITE_NAME}</a> / <a href="/categories">${isEn ? 'Categories' : '分类目录'}</a> / <a href="/category/${escapeHtml(rec.c)}">${escapeHtml(catName)}</a> / <span>${escapeHtml(titleCore)}</span></nav>
+        <h1>${escapeHtml(titleCore)}</h1>
+        <p>${isEn ? 'Curated Nano Banana AI image generation prompt template with structured parameters, model provenance, and one-click copy.' : '收录于 BananaGallery.art 的 Nano Banana 文生图提示词模板，提供完整原文、模型参数与结构拆解。'}</p>
+        <section>
+          <h2>${isEn ? 'Full Prompt Text' : '完整原始提示词 Prompt'}</h2>
+          <blockquote><pre style="white-space:pre-wrap;background:#f4f4f5;padding:16px;border-radius:10px;">${escapeHtml(fullPrompt)}</pre></blockquote>
+          <dl>
+            <dt>ID</dt><dd>${escapeHtml(rawId)}</dd>
+            <dt>${isEn ? 'Model' : '模型版本'}</dt><dd>${escapeHtml(rec.m)}</dd>
+            <dt>${isEn ? 'Category' : '创作分类'}</dt><dd><a href="/category/${escapeHtml(rec.c)}">${escapeHtml(catName)}</a></dd>
+            <dt>${isEn ? 'Aspect Ratio & Resolution' : '画幅比例与分辨率'}</dt><dd>${escapeHtml(rec.ar || '3:4')} · ${escapeHtml(rec.res || '4K')}</dd>
+            <dt>${isEn ? 'Creator Attribution' : '作者署名'}</dt><dd>${escapeHtml(rec.au || 'Community Creator')}</dd>
+            <dt>${isEn ? 'Published' : '收录日期'}</dt><dd>${escapeHtml(rec.dt)}</dd>
+          </dl>
+        </section>
+        <section>
+          <h2>${isEn ? 'How to Use This Prompt' : '如何复用此提示词'}</h2>
+          <ol>
+            <li>${isEn ? 'Copy the complete prompt above with one click.' : '点击页面中的一键复制按钮获取完整提示词。'}</li>
+            <li>${isEn ? `Paste into ${rec.m} or Gemini Image Generation and select ${rec.ar || '3:4'} aspect ratio.` : `粘贴至 ${rec.m} 或 Gemini 文生图工具，并设置 ${rec.ar || '3:4'} 画幅比例。`}</li>
+            <li>${isEn ? 'Adjust the subject, lighting, or typography segments highlighted in Prompt Anatomy.' : '根据提示词结构拆解微调主体、光线或文字排版参数。'}</li>
+          </ol>
+        </section>
+        ${renderPromptLinksListHtml(relatedItems, isEn, isEn ? `More ${catName} Prompts` : `更多「${catName}」精选提示词`)}`,
+        isEn,
+      );
+
       seo = {
         langAttr: isEn ? 'en' : 'zh-CN',
         title: `${titleCore} | ${SITE_NAME}`,
@@ -257,9 +421,25 @@ export async function onRequest(context: PagesMiddlewareContext): Promise<Respon
         ogImage,
         ogLocale: isEn ? 'en_US' : 'zh_CN',
         ogLocaleAlt: isEn ? 'zh_CN' : 'en_US',
+        ssrBodyHtml,
         jsonLd: {
           '@context': 'https://schema.org',
           '@graph': [
+            {
+              '@type': 'CreativeWork',
+              '@id': `${promptUrl}#prompt`,
+              name: titleCore,
+              headline: titleCore,
+              text: fullPrompt,
+              description: rec.d,
+              url: promptUrl,
+              image: ogImage,
+              datePublished: rec.dt,
+              inLanguage: isEn ? 'en' : 'zh-CN',
+              author: { '@type': 'Person', name: rec.au || 'Community Creator' },
+              isPartOf: { '@id': `${SITE_URL}/#website` },
+              keywords: `${rec.m}, ${catName}, Nano Banana prompt`,
+            },
             {
               '@type': 'ImageObject',
               '@id': `${promptUrl}#image`,
@@ -273,15 +453,29 @@ export async function onRequest(context: PagesMiddlewareContext): Promise<Respon
               keywords: `${rec.m}, ${catName}, Nano Banana prompt`,
             },
             {
+              '@type': 'HowTo',
+              '@id': `${promptUrl}#howto`,
+              name: isEn ? `How to generate "${titleCore}" with ${rec.m}` : `如何使用 ${rec.m} 生成「${titleCore}」`,
+              step: [
+                {
+                  '@type': 'HowToStep',
+                  position: 1,
+                  name: isEn ? 'Copy prompt text' : '复制完整提示词',
+                  text: fullPrompt,
+                },
+                {
+                  '@type': 'HowToStep',
+                  position: 2,
+                  name: isEn ? 'Configure model & aspect ratio' : '设置模型与画幅参数',
+                  text: `Model: ${rec.m}, Aspect Ratio: ${rec.ar || '3:4'}, Resolution: ${rec.res || '4K'}.`,
+                },
+              ],
+            },
+            {
               '@type': 'BreadcrumbList',
               itemListElement: [
                 { '@type': 'ListItem', position: 1, name: SITE_NAME, item: `${SITE_URL}/` },
-                {
-                  '@type': 'ListItem',
-                  position: 2,
-                  name: catName,
-                  item: `${SITE_URL}/category/${rec.c}`,
-                },
+                { '@type': 'ListItem', position: 2, name: catName, item: `${SITE_URL}/category/${rec.c}` },
                 { '@type': 'ListItem', position: 3, name: titleCore, item: promptUrl },
               ],
             },
@@ -289,6 +483,7 @@ export async function onRequest(context: PagesMiddlewareContext): Promise<Respon
         },
       };
     } else {
+      const featured = (linksIndex?.featured || []).slice(0, 12);
       seo = {
         langAttr: isEn ? 'en' : 'zh-CN',
         title: `Prompt ${rawId} | ${SITE_NAME}`,
@@ -296,10 +491,29 @@ export async function onRequest(context: PagesMiddlewareContext): Promise<Respon
         canonical: promptUrl,
         robots: isPreviewHost ? 'noindex, nofollow' : 'index, follow, max-image-preview:large',
         ogType: 'article',
-        ogImage: `${SITE_URL}/og-cover.jpg`,
+        ogImage: fallbackOgCard,
         ogLocale: isEn ? 'en_US' : 'zh_CN',
         ogLocaleAlt: isEn ? 'zh_CN' : 'en_US',
-        jsonLd: null,
+        ssrBodyHtml: renderSsrShell(
+          `<h1>Nano Banana Prompt ${escapeHtml(rawId)}</h1>
+          <p>${isEn ? `Explore prompt ${rawId} inside the ${totalCountLabel}-item BananaGallery.art archive with syntax anatomy and one-click copy.` : `在 BananaGallery.art ${totalCountLabel} 条 Nano Banana 提示词档案库中查看 ${rawId} 及其结构拆解。`}</p>
+          ${renderPromptLinksListHtml(featured, isEn, isEn ? 'Featured Prompts' : '精选提示词推荐')}
+          ${renderCategoryListHtml(isEn, linksIndex)}`,
+          isEn,
+        ),
+        jsonLd: {
+          '@context': 'https://schema.org',
+          '@graph': [
+            {
+              '@type': 'CreativeWork',
+              '@id': `${promptUrl}#prompt`,
+              name: `Nano Banana Prompt ${rawId}`,
+              url: promptUrl,
+              image: fallbackOgCard,
+              isPartOf: { '@id': `${SITE_URL}/#website` },
+            },
+          ],
+        },
       };
     }
   } else if (pathname.startsWith('/category/')) {
@@ -309,20 +523,31 @@ export async function onRequest(context: PagesMiddlewareContext): Promise<Respon
       const catName = isEn ? cat.nameEn : cat.nameZh;
       const catDesc = isEn ? cat.descEn : cat.descZh;
       const catUrl = `${SITE_URL}/category/${slug}`;
+      const catItems = linksIndex?.byCategory?.[slug]?.items || linksIndex?.featured || [];
+      const catCount = linksIndex?.byCategory?.[slug]?.count || 2000;
+
       seo = {
         langAttr: isEn ? 'en' : 'zh-CN',
         title: isEn
           ? `${catName} Nano Banana Prompts — ${SITE_NAME}`
           : `${catName} Nano Banana 提示词库 — ${SITE_NAME}`,
         description: isEn
-          ? `Explore curated ${catName} prompts for Nano Banana 3 & Pro: ${catDesc} One-click copy & prompt anatomy.`
-          : `浏览精选${catName} Nano Banana 3 / Pro 文生图案例与原始提示词：${catDesc}支持筛选与一键复制。`,
+          ? `Explore ${catCount.toLocaleString()} curated ${catName} prompts for Nano Banana 3 & Pro: ${catDesc} One-click copy & prompt anatomy.`
+          : `浏览 ${catCount.toLocaleString()} 条精选${catName} Nano Banana 3 / Pro 文生图案例与原始提示词：${catDesc}支持筛选与一键复制。`,
         canonical: catUrl,
         robots: isPreviewHost ? 'noindex, nofollow' : 'index, follow, max-image-preview:large, max-snippet:-1',
         ogType: 'website',
         ogImage: `${SITE_URL}/og-cover.jpg`,
         ogLocale: isEn ? 'en_US' : 'zh_CN',
         ogLocaleAlt: isEn ? 'zh_CN' : 'en_US',
+        ssrBodyHtml: renderSsrShell(
+          `<nav aria-label="Breadcrumb"><a href="/">${SITE_NAME}</a> / <a href="/categories">${isEn ? 'Categories' : '分类目录'}</a> / <span>${escapeHtml(catName)}</span></nav>
+          <h1>${escapeHtml(catName)} — ${isEn ? `${catCount.toLocaleString()} Nano Banana Prompts` : `${catCount.toLocaleString()} 条 Nano Banana 提示词`}</h1>
+          <p>${escapeHtml(catDesc)}</p>
+          ${renderPromptLinksListHtml(catItems, isEn, isEn ? `Top ${catName} Prompt Templates` : `精选「${catName}」提示词模板`)}
+          ${renderCategoryListHtml(isEn, linksIndex)}`,
+          isEn,
+        ),
         jsonLd: {
           '@context': 'https://schema.org',
           '@graph': [
@@ -338,12 +563,7 @@ export async function onRequest(context: PagesMiddlewareContext): Promise<Respon
               '@type': 'BreadcrumbList',
               itemListElement: [
                 { '@type': 'ListItem', position: 1, name: SITE_NAME, item: `${SITE_URL}/` },
-                {
-                  '@type': 'ListItem',
-                  position: 2,
-                  name: isEn ? 'Categories' : '分类目录',
-                  item: `${SITE_URL}/categories`,
-                },
+                { '@type': 'ListItem', position: 2, name: isEn ? 'Categories' : '分类目录', item: `${SITE_URL}/categories` },
                 { '@type': 'ListItem', position: 3, name: catName, item: catUrl },
               ],
             },
@@ -351,22 +571,118 @@ export async function onRequest(context: PagesMiddlewareContext): Promise<Respon
         },
       };
     }
+  } else if (pathname === '/3d') {
+    const urlStr = `${SITE_URL}/3d`;
+    const featured = (linksIndex?.featured || []).slice(0, 12);
+    seo = {
+      langAttr: isEn ? 'en' : 'zh-CN',
+      title: isEn
+        ? `3D Architectural Pavilion — ${SITE_NAME}`
+        : `3D 建筑空间展馆 — ${SITE_NAME}`,
+      description: isEn
+        ? 'Step inside the interactive Three.js 3D Architectural Pavilion on BananaGallery.art with Rotunda, Helix, and Atelier spaces, rotating themes every 2 minutes, and direct prompt inspection.'
+        : '步入 BananaGallery.art 实时 Three.js 3D 建筑空间展馆：穹顶回廊、双螺旋星环与全景导演剖析台三大沉浸场景，每 2 分钟轮换精选画作并直达提示词拆解。',
+      canonical: urlStr,
+      robots: isPreviewHost ? 'noindex, nofollow' : 'index, follow, max-image-preview:large',
+      ogType: 'website',
+      ogImage: `${SITE_URL}/images/case_3d_pavilion_1796776314233.jpg`,
+      ogLocale: isEn ? 'en_US' : 'zh_CN',
+      ogLocaleAlt: isEn ? 'zh_CN' : 'en_US',
+      ssrBodyHtml: renderSsrShell(
+        `<h1>${isEn ? 'BananaGallery.art 3D Architectural Pavilion' : 'BananaGallery.art 3D 建筑空间展馆'}</h1>
+        <p>${isEn ? 'Interactive WebGL/Three.js architectural museum showcasing Nano Banana 3 & Pro flagship works across Rotunda, Helix, and Atelier exhibition spaces with 2-minute curated theme rotation.' : '基于 Three.js 实时 PBR 渲染的建筑空间展馆，支持穹顶回廊、双螺旋星环与导演剖析台三大展厅、三套影棚布光及每 2 分钟展品轮换。'}</p>
+        ${renderPromptLinksListHtml(featured, isEn, isEn ? 'Featured Pavilion Artworks' : '展馆当前重点展品')}`,
+        isEn,
+      ),
+      jsonLd: {
+        '@context': 'https://schema.org',
+        '@type': 'WebPage',
+        name: isEn ? `3D Architectural Pavilion — ${SITE_NAME}` : `3D 建筑空间展馆 — ${SITE_NAME}`,
+        url: urlStr,
+        isPartOf: { '@id': `${SITE_URL}/#website` },
+      },
+    };
+  } else if (pathname === '/pricing') {
+    const urlStr = `${SITE_URL}/pricing`;
+    seo = {
+      langAttr: isEn ? 'en' : 'zh-CN',
+      title: isEn
+        ? `Pricing & Pro Plans — ${SITE_NAME}`
+        : `定价与 Pro 会员方案 — ${SITE_NAME}`,
+      description: isEn
+        ? 'Compare Free, Pro ($8/mo), and Studio ($24/mo) plans on BananaGallery.art: unlimited cloud bookmarks, batch CSV/JSON prompt exports, full 35,224 prompt search, and API access.'
+        : '对比 BananaGallery.art Free 免费版、Pro（$8/月）与 Studio（$24/月）方案：跨设备云端收藏夹、CSV/JSON 批量导出、全库深度检索与 API 额度。',
+      canonical: urlStr,
+      robots: isPreviewHost ? 'noindex, nofollow' : 'index, follow, max-image-preview:large',
+      ogType: 'website',
+      ogImage: `${SITE_URL}/og-cover.jpg`,
+      ogLocale: isEn ? 'en_US' : 'zh_CN',
+      ogLocaleAlt: isEn ? 'zh_CN' : 'en_US',
+      ssrBodyHtml: renderSsrShell(
+        `<h1>${isEn ? 'Pricing & Pro Membership — BananaGallery.art' : '定价与 Pro 会员方案 — BananaGallery.art'}</h1>
+        <p>${isEn ? 'Browse and copy all 35,224 Nano Banana prompts free forever. Upgrade to Pro or Studio for cloud bookmark collections, batch CSV/JSON export, and API access.' : '免费浏览与复制全站 35,224 条 Nano Banana 提示词；升级 Pro 或 Studio 解锁跨设备云端收藏夹、CSV/JSON 批量导出与 API 调用。'}</p>
+        <section>
+          <h2>Free — $0</h2><p>Full browsing across 35,224 prompts, bilingual search, prompt anatomy, local bookmarks (up to 50), weekly newsletter.</p>
+          <h2>Pro — $8/month ($72/year)</h2><p>Unlimited cloud bookmarks & custom folders, batch CSV/JSON export with UTF-8 BOM, advanced multi-facet filter presets, priority 7-day free trial.</p>
+          <h2>Studio — $24/month ($216/year)</h2><p>Everything in Pro plus 5 team seats, 10,000/month Read-Only JSON API requests, and commercial curation workflow exports.</p>
+        </section>`,
+        isEn,
+      ),
+      jsonLd: {
+        '@context': 'https://schema.org',
+        '@type': 'WebPage',
+        name: isEn ? `Pricing & Pro Plans — ${SITE_NAME}` : `定价与 Pro 会员 — ${SITE_NAME}`,
+        url: urlStr,
+        isPartOf: { '@id': `${SITE_URL}/#website` },
+      },
+    };
+  } else if (pathname === '/login' || pathname === '/account') {
+    const isAccount = pathname === '/account';
+    seo = {
+      langAttr: isEn ? 'en' : 'zh-CN',
+      title: isAccount
+        ? isEn
+          ? `Member Account & Cloud Bookmarks — ${SITE_NAME}`
+          : `会员中心与云端收藏 — ${SITE_NAME}`
+        : isEn
+          ? `Sign In with Magic Link — ${SITE_NAME}`
+          : `无密码邮箱登录 — ${SITE_NAME}`,
+      description: `Manage your ${SITE_NAME} membership, cloud bookmarks, and prompt exports.`,
+      canonical: `${SITE_URL}${pathname}`,
+      robots: 'noindex, nofollow',
+      ogType: 'website',
+      ogImage: `${SITE_URL}/og-cover.jpg`,
+      ogLocale: isEn ? 'en_US' : 'zh_CN',
+      ogLocaleAlt: isEn ? 'zh_CN' : 'en_US',
+      ssrBodyHtml: renderSsrShell(
+        `<h1>${isAccount ? (isEn ? 'Member Account' : '会员中心') : isEn ? 'Passwordless Email Sign In' : '无密码邮箱登录'}</h1><p>${SITE_NAME}</p>`,
+        isEn,
+      ),
+      jsonLd: null,
+    };
   } else if (pathname === '/categories') {
     const urlStr = `${SITE_URL}/categories`;
+    const featured = (linksIndex?.featured || []).slice(0, 16);
     seo = {
       langAttr: isEn ? 'en' : 'zh-CN',
       title: isEn
         ? `12 Nano Banana Prompt Categories — ${SITE_NAME}`
         : `12 大类 Nano Banana 提示词目录 — ${SITE_NAME}`,
       description: isEn
-        ? 'Browse 35,200+ curated Nano Banana 3 & Pro AI image prompts across 12 disciplines from portraits and e-commerce to 3D renders and typography.'
-        : '按人像自拍、产品电商、海报版式、3D 渲染、文字设计等 12 大创作分类浏览 35,200+ 条 Nano Banana 提示词与实测图例。',
+        ? `Browse ${totalCountLabel} curated Nano Banana 3 & Pro AI image prompts across 12 disciplines from portraits and e-commerce to 3D renders and typography.`
+        : `按人像自拍、产品电商、海报版式、3D 渲染、文字设计等 12 大创作分类浏览 ${totalCountLabel} 条 Nano Banana 提示词与实测图例。`,
       canonical: urlStr,
       robots: isPreviewHost ? 'noindex, nofollow' : 'index, follow, max-image-preview:large, max-snippet:-1',
       ogType: 'website',
       ogImage: `${SITE_URL}/og-cover.jpg`,
       ogLocale: isEn ? 'en_US' : 'zh_CN',
       ogLocaleAlt: isEn ? 'zh_CN' : 'en_US',
+      ssrBodyHtml: renderSsrShell(
+        `<h1>${isEn ? `12 Nano Banana Prompt Categories (${totalCountLabel} Prompts)` : `12 大类 Nano Banana 提示词目录（共 ${totalCountLabel} 条）`}</h1>
+        ${renderCategoryListHtml(isEn, linksIndex)}
+        ${renderPromptLinksListHtml(featured, isEn, isEn ? 'Featured Prompts Across Categories' : '跨分类精选提示词')}`,
+        isEn,
+      ),
       jsonLd: {
         '@context': 'https://schema.org',
         '@type': 'CollectionPage',
@@ -391,6 +707,12 @@ export async function onRequest(context: PagesMiddlewareContext): Promise<Respon
       ogImage: `${SITE_URL}/og-cover.jpg`,
       ogLocale: isEn ? 'en_US' : 'zh_CN',
       ogLocaleAlt: isEn ? 'zh_CN' : 'en_US',
+      ssrBodyHtml: renderSsrShell(
+        `<h1>${isEn ? 'About BananaGallery.art, Provenance & Takedown' : '关于 BananaGallery.art、数据溯源与版权合规'}</h1>
+        <p>${isEn ? `BananaGallery.art indexes ${totalCountLabel} deduplicated Nano Banana 3, Pro, and 2.1 AI image prompts aggregated every 4 hours from 15 public open-source repositories with C2PA provenance markers and a 24-hour creator takedown SLA.` : `BananaGallery.art 每 4 小时从 15 个公开开源仓库采集并经 pHash + 64-bit SimHash 双层去重收录 ${totalCountLabel} 条 Nano Banana 提示词，完整保留作者署名、C2PA 标识与 24 小时下架通道。`}</p>
+        ${renderCategoryListHtml(isEn, linksIndex)}`,
+        isEn,
+      ),
       jsonLd: {
         '@context': 'https://schema.org',
         '@type': 'AboutPage',
@@ -399,15 +721,17 @@ export async function onRequest(context: PagesMiddlewareContext): Promise<Respon
         isPartOf: { '@id': `${SITE_URL}/#website` },
       },
     };
-  } else if (isEn || isPreviewHost) {
+  } else {
+    // Homepage '/' (ALWAYS inject rich Edge-SSR body for both zh and en crawlers!)
+    const featured = (linksIndex?.featured || []).slice(0, 20);
     seo = {
       langAttr: isEn ? 'en' : 'zh-CN',
       title: isEn
-        ? `${SITE_NAME} — 35,200+ Nano Banana Image Prompts`
-        : `${SITE_NAME} — 35,200+ Nano Banana 提示词灵感库`,
+        ? `${SITE_NAME} — ${totalCountLabel} Nano Banana Image Prompts`
+        : `${SITE_NAME} — ${totalCountLabel} 条 Nano Banana 提示词灵感库`,
       description: isEn
-        ? 'Explore 35,200+ curated Nano Banana 3, Pro & 2.1 AI image prompts across 12 categories with bilingual search, prompt anatomy breakdown, and one-click copy.'
-        : 'BananaGallery.art 聚合 35,200+ 条 Nano Banana 3 / Pro / 2.1 高清文生图案例与原始提示词，覆盖人像、电商、海报、3D、字体等 12 大类，支持中英文检索与一键复制。',
+        ? `Explore ${totalCountLabel} curated Nano Banana 3, Pro & 2.1 AI image prompts across 12 categories with bilingual search, prompt anatomy breakdown, and one-click copy.`
+        : `BananaGallery.art 聚合 ${totalCountLabel} 条 Nano Banana 3 / Pro / 2.1 高清文生图案例与原始提示词，覆盖人像、电商、海报、3D、字体等 12 大类，支持中英文检索与一键复制。`,
       canonical: `${SITE_URL}/`,
       robots: isPreviewHost
         ? 'noindex, nofollow'
@@ -416,6 +740,13 @@ export async function onRequest(context: PagesMiddlewareContext): Promise<Respon
       ogImage: `${SITE_URL}/og-cover.jpg`,
       ogLocale: isEn ? 'en_US' : 'zh_CN',
       ogLocaleAlt: isEn ? 'zh_CN' : 'en_US',
+      ssrBodyHtml: renderSsrShell(
+        `<h1>${isEn ? `BananaGallery.art — ${totalCountLabel} Curated Nano Banana 3 & Pro Image Prompts` : `BananaGallery.art — ${totalCountLabel} 条 Nano Banana 3 / Pro 图文提示词灵感库`}</h1>
+        <p>${isEn ? `Discover reusable Nano Banana 3, Nano Banana Pro, and Nano Banana 2.1 text-to-image prompts across 12 creative disciplines with bilingual Chinese & English search, syntax anatomy breakdown, interactive 3D Architectural Pavilion, and one-click copy.` : `聚合 15 大开源提示词仓库，每 4 小时自动去重收录 ${totalCountLabel} 条 Nano Banana 3 / Pro / 2.1 高清实测案例与原始提示词，支持中英文检索、语法拆解、3D 建筑展馆与一键复制。`}</p>
+        ${renderPromptLinksListHtml(featured, isEn, isEn ? 'Featured Curated Nano Banana Prompts' : '精选 Nano Banana 旗舰提示词案例')}
+        ${renderCategoryListHtml(isEn, linksIndex)}`,
+        isEn,
+      ),
       jsonLd: null,
     };
   }
@@ -531,6 +862,13 @@ export async function onRequest(context: PagesMiddlewareContext): Promise<Respon
             `\n    <script id="nanobanana-edge-jsonld" type="application/ld+json">${escapeJsonForScript(targetSeo.jsonLd)}</script>`,
             { html: true },
           );
+        }
+      },
+    })
+    .on('#root', {
+      element(el) {
+        if (targetSeo.ssrBodyHtml) {
+          el.setInnerContent(targetSeo.ssrBodyHtml, { html: true });
         }
       },
     })

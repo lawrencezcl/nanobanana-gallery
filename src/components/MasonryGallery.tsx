@@ -136,9 +136,14 @@ export function MasonryGallery({
                 >
                   {/* Artwork surface + Hover quick-copy & bookmark overlay */}
                   <div className="relative overflow-hidden">
-                    <button
-                      type="button"
-                      onClick={() => onSelectCase(item)}
+                    <a
+                      href={`/prompt/${encodeURIComponent(item.id)}`}
+                      onClick={(e) => {
+                        if (!e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey && e.button === 0) {
+                          e.preventDefault();
+                          onSelectCase(item);
+                        }
+                      }}
                       aria-label={`${t.card.viewDetail}: ${title}`}
                       className="block w-full text-left cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-zinc-950 dark:focus-visible:ring-[#F5C400]"
                     >
@@ -148,7 +153,7 @@ export function MasonryGallery({
                         priority={idx < 5}
                         className="transition-transform duration-300 group-hover:scale-[1.02]"
                       />
-                    </button>
+                    </a>
 
                     {onToggleSave && (
                       <button
@@ -216,21 +221,31 @@ export function MasonryGallery({
                   {/* Clean unboxed editorial metadata (Zero-Pill Discipline + Touch-accessible quick copy) */}
                   <div className="p-4 space-y-2">
                     <div className="flex items-start justify-between gap-2">
-                      <button
-                        type="button"
-                        onClick={() => onSelectCase(item)}
+                      <a
+                        href={`/prompt/${encodeURIComponent(item.id)}`}
+                        onClick={(e) => {
+                          if (!e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey && e.button === 0) {
+                            e.preventDefault();
+                            onSelectCase(item);
+                          }
+                        }}
                         className="text-left font-medium text-sm text-zinc-950 dark:text-zinc-100 leading-snug line-clamp-2 hover:underline underline-offset-2 cursor-pointer"
                       >
                         {title}
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => onSelectCase(item)}
+                      </a>
+                      <a
+                        href={`/prompt/${encodeURIComponent(item.id)}`}
+                        onClick={(e) => {
+                          if (!e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey && e.button === 0) {
+                            e.preventDefault();
+                            onSelectCase(item);
+                          }
+                        }}
                         aria-label={`${t.card.viewDetail} ${item.id}`}
                         className="w-8 h-8 -mr-1.5 -mt-1 inline-flex items-center justify-center text-zinc-400 dark:text-zinc-500 hover:text-zinc-950 dark:hover:text-zinc-100 shrink-0 cursor-pointer rounded-lg"
                       >
                         <ArrowUpRight className="w-4 h-4" aria-hidden="true" />
-                      </button>
+                      </a>
                     </div>
 
                     <p className="text-xs text-zinc-500 dark:text-zinc-400 line-clamp-2 leading-relaxed">

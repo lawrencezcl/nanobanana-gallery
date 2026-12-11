@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import type { AspectRatio, PromptCase } from '../types/case';
+import { track } from '../lib/track';
 
 const ASPECT_CLASS: Record<AspectRatio, string> = {
   '1:1': 'aspect-square',
@@ -544,13 +545,21 @@ export function CaseArtwork({
 
   if (item.imageUrl && !imgFailed) {
     return (
-      <div className={`relative w-full overflow-hidden bg-zinc-100 ${frameClass} ${className}`}>
+      <div className={`relative w-full overflow-hidden bg-zinc-100 dark:bg-zinc-900 ${frameClass} ${className}`}>
         <img
           src={item.imageUrl}
           alt={alt}
+          width={item.width || 1024}
+          height={item.height || 1024}
           loading={priority ? 'eager' : 'lazy'}
+          decoding="async"
           referrerPolicy="no-referrer"
-          onError={() => setImgFailed(true)}
+          onError={() => {
+            setImgFailed(true);
+            if (item.imageUrl) {
+              track('broken_image', { id: item.id, url: item.imageUrl });
+            }
+          }}
           className="w-full h-full object-cover block"
         />
       </div>

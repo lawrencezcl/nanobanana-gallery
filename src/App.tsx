@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ArrowRight, ArrowUp, Box, Check } from 'lucide-react';
 import type {
   CaseStatus,
@@ -22,6 +22,14 @@ import {
 import { applySeoToDocument, buildRoutePath } from './lib/seo';
 import { logoutAdmin, type AdminSession } from './lib/adminAuth';
 import {
+  fetchMemberMe,
+  logoutMember,
+  syncMemberBookmarks,
+  type MemberSession,
+  type MemberUser,
+} from './lib/growthApi';
+import { track } from './lib/track';
+import {
   loadOrCreateTasteProfile,
   recordTasteSignal,
   saveTasteProfile,
@@ -34,9 +42,12 @@ import { FilterBar } from './components/FilterBar';
 import { MasonryGallery } from './components/MasonryGallery';
 import { CaseDetailModal } from './components/CaseDetailModal';
 import { ProvenanceDiagram } from './components/ProvenanceDiagram';
-import { Pavilion3DView } from './components/Pavilion3DView';
 import { CategoryDirectoryView } from './components/CategoryDirectoryView';
 import { AboutComplianceView } from './components/AboutComplianceView';
+import { PricingView } from './components/PricingView';
+import { LoginView } from './components/LoginView';
+import { AccountView } from './components/AccountView';
+import { NewsletterForm } from './components/NewsletterForm';
 import { AdminLoginGate } from './components/AdminLoginGate';
 import {
   AdminPortalShell,
@@ -44,6 +55,11 @@ import {
   type CaseEditPayload,
   type NewCasePayload,
 } from './components/AdminPortalShell';
+
+// Lazy-load Three.js 3D Architectural Pavilion so homepage JS excludes the ~500 KB WebGL engine
+const Pavilion3DView = lazy(() =>
+  import('./components/Pavilion3DView').then((m) => ({ default: m.Pavilion3DView })),
+);
 
 const STORAGE_KEYS = {
   overrides: 'nanobanana_overrides_v2',
@@ -106,6 +122,11 @@ export default function App() {
   const [adminSession, setAdminSession] = useState<AdminSession | null>(null);
   const [auditLog, setAuditLog] = useState<AdminAuditEntry[]>([]);
 
+  // Member session (Magic Link auth) — restored via HttpOnly cookie on mount; Bearer token in memory
+  const [memberUser, setMemberUser] = useState<MemberUser | null>(null);
+  const [memberToken, setMemberToken] = useState<string | null>(null);
+  const [magicLinkToken, setMagicLinkToken] = useState<string | null>(null);
+
   const [overrides, setOverrides] = useState<AdminOverrides>(() => {
     const loaded = loadJson<Partial<AdminOverrides>>(STORAGE_KEYS.overrides, EMPTY_OVERRIDES);
     return {
@@ -117,6 +138,7 @@ export default function App() {
   const [manifest, setManifest] = useState<CatalogManifest | null>(null);
   const [remoteCases, setRemoteCases] = useState<PromptCase[]>([]);
   const [loadedShards, setLoadedShards] = useState(0);
+  const shardLoadingRef = useRef(false);
 
   const [syncRuns, setSyncRuns] = useState<SyncRun[]>(() =>
     loadJson<SyncRun[]>(STORAGE_KEYS.runs, INITIAL_SYNC_RUNS),
@@ -130,6 +152,7 @@ export default function App() {
   const [activeCaseId, setActiveCaseId] = useState<string | null>(null);
   const [copiedId, setCopiedId] = useState<string | null>(null);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
+  const [showCopyNewsletterNudge, setShowCopyNewsletterNudge] = useState(false);
   const [savedIdList, setSavedIdList] = useState<string[]>(() =>
     loadJson<string[]>(STORAGE_KEYS.saved, []),
   );
@@ -145,6 +168,7 @@ export default function App() {
 
   const searchInputRef = useRef<HTMLInputElement | null>(null);
   const gallerySectionRef = useRef<HTMLDivElement | null>(null);
+  const footerNewsletterRef = useRef<HTMLDivElement | null>(null);
   const toastTimerRef = useRef<number | null>(null);
 
   const savedIds = useMemo(() => new Set(savedIdList), [savedIdList]);
@@ -161,12 +185,24 @@ export default function App() {
     setAuditLog((prev) => [entry, ...prev].slice(0, 50));
   };
 
-  // Progressively load the 10,200+ GitHub-harvested sharded catalog from /data/
+  // Restore member session from HttpOnly cookie if already signed in
+  useEffect(() => {
+    fetchMemberMe().then((u) => {
+      if (u) {
+        setMemberUser(u);
+        if (u.bookmarks.length > 0) {
+          setSavedIdList((prev) => Array.from(new Set([...prev, ...u.bookmarks])));
+        }
+      }
+    });
+  }, []);
+
+  // Load ONLY catalog-manifest + shard-00 on initial mount (~400 KB instead of 13 MB!)
   useEffect(() => {
     const controller = new AbortController();
     let cancelled = false;
 
-    async function loadShardedCatalog() {
+    async function loadInitialCatalog() {
       const mf = await fetchCatalogManifest(controller.signal);
       if (cancelled || !mf) return;
 
@@ -185,35 +221,76 @@ export default function App() {
       if (cancelled) return;
       setRemoteCases(firstShard);
       setLoadedShards(1);
-
-      const remaining = mf.shards.slice(1);
-      for (let i = 0; i < remaining.length; i += 2) {
-        if (cancelled) return;
-        const batchNames = remaining.slice(i, i + 2);
-        const batchResults = await Promise.all(
-          batchNames.map((name) => fetchCatalogShard(name, controller.signal)),
-        );
-        if (cancelled) return;
-        const flattened = batchResults.flat();
-        if (flattened.length > 0) {
-          setRemoteCases((prev) => [...prev, ...flattened]);
-        }
-        setLoadedShards((n) => n + batchNames.length);
-      }
     }
 
-    loadShardedCatalog();
+    loadInitialCatalog();
     return () => {
       cancelled = true;
       controller.abort();
     };
   }, []);
 
-  // Sync clean SEO pathname (/prompt/:id, /category/:slug, /categories, /about, /admin), ?q=, and ?lang=
+  // Load remaining shards progressively ONLY on demand (search, filter, category, deep prompt link, load more, or admin)
+  const ensureRemainingShardsLoaded = useCallback(async () => {
+    if (!manifest || shardLoadingRef.current || loadedShards >= manifest.shards.length) return;
+    shardLoadingRef.current = true;
+    try {
+      const remaining = manifest.shards.slice(Math.max(1, loadedShards));
+      for (let i = 0; i < remaining.length; i += 3) {
+        const batchNames = remaining.slice(i, i + 3);
+        const batchResults = await Promise.all(
+          batchNames.map((name) => fetchCatalogShard(name)),
+        );
+        const flattened = batchResults.flat();
+        if (flattened.length > 0) {
+          setRemoteCases((prev) => {
+            const seen = new Set(prev.map((c) => c.id));
+            const unique = flattened.filter((c) => !seen.has(c.id));
+            return unique.length > 0 ? [...prev, ...unique] : prev;
+          });
+        }
+        setLoadedShards((n) => Math.min(manifest.shards.length, n + batchNames.length));
+      }
+    } finally {
+      shardLoadingRef.current = false;
+    }
+  }, [manifest, loadedShards]);
+
+  // Trigger on-demand shard hydration when searching, filtering, browsing categories/3d/admin, or opening a deep prompt URL
+  useEffect(() => {
+    if (!manifest || loadedShards === 0 || loadedShards >= manifest.shards.length) return;
+    const needsFullCatalog =
+      filters.query.trim().length > 0 ||
+      filters.categorySlug !== null ||
+      filters.models.length > 0 ||
+      filters.aspectRatios.length > 0 ||
+      filters.resolutions.length > 0 ||
+      filters.styleTags.length > 0 ||
+      route === 'categories' ||
+      route === 'admin' ||
+      visibleLimit > 600 ||
+      (activeCaseId !== null && !SEED_CASES.some((s) => s.id === activeCaseId) && !remoteCases.some((c) => c.id === activeCaseId));
+
+    if (needsFullCatalog) {
+      ensureRemainingShardsLoaded();
+    }
+  }, [
+    manifest,
+    loadedShards,
+    filters,
+    route,
+    visibleLimit,
+    activeCaseId,
+    remoteCases,
+    ensureRemainingShardsLoaded,
+  ]);
+
+  // Sync clean SEO pathname (/prompt/:id, /category/:slug, /categories, /3d, /pricing, /login, /account, /about, /admin), ?q=, and ?lang=
   useEffect(() => {
     const syncFromLocation = () => {
       const hashPath = window.location.hash.replace(/^#/, '');
       const path = hashPath.startsWith('/') ? hashPath : window.location.pathname;
+      const params = new URLSearchParams(window.location.search);
 
       if (path.startsWith('/admin')) {
         setRoute('admin');
@@ -221,6 +298,20 @@ export default function App() {
         setActiveCaseId(null);
       } else if (path.startsWith('/3d')) {
         setRoute('pavilion');
+        setSelectedCategorySlug(null);
+        setActiveCaseId(null);
+      } else if (path.startsWith('/pricing')) {
+        setRoute('pricing');
+        setSelectedCategorySlug(null);
+        setActiveCaseId(null);
+      } else if (path.startsWith('/login')) {
+        setRoute('login');
+        setSelectedCategorySlug(null);
+        setActiveCaseId(null);
+        const tokenParam = params.get('t');
+        setMagicLinkToken(tokenParam || null);
+      } else if (path.startsWith('/account')) {
+        setRoute('account');
         setSelectedCategorySlug(null);
         setActiveCaseId(null);
       } else if (path.startsWith('/prompt/')) {
@@ -247,7 +338,6 @@ export default function App() {
         setActiveCaseId(null);
       }
 
-      const params = new URLSearchParams(window.location.search);
       const q = params.get('q');
       if (q && q.trim().length > 0) {
         setFilters((prev) => (prev.query === q ? prev : { ...prev, query: q }));
@@ -420,7 +510,8 @@ export default function App() {
   }, [allShardsLoaded, manifest, overrides, publishedCases]);
 
   const totalPublishedDisplay = useMemo(() => {
-    if (allShardsLoaded || !manifest) return publishedCases.length;
+    if (allShardsLoaded) return publishedCases.length;
+    if (!manifest) return Math.max(publishedCases.length, 35224);
     let sum = 0;
     for (const val of categoryCounts.values()) sum += val;
     return Math.max(publishedCases.length, sum);
@@ -428,7 +519,8 @@ export default function App() {
 
   const nb3CountDisplay = useMemo(() => {
     const liveNb3 = publishedCases.filter((c) => c.model === 'nano-banana-3').length;
-    if (allShardsLoaded || !manifest?.modelCounts) return liveNb3;
+    if (allShardsLoaded) return liveNb3;
+    if (!manifest?.modelCounts) return Math.max(liveNb3, 15701);
     const manifestNb3 = manifest.modelCounts['nano-banana-3'] || 0;
     const seedNb3 = [...overrides.addedCases, ...SEED_CASES].filter(
       (c) => (overrides.statusById[c.id] ?? c.status) === 'published' && c.model === 'nano-banana-3',
@@ -570,6 +662,8 @@ export default function App() {
       navigator.clipboard.writeText(item.promptText).catch(() => {});
     }
     setCopiedId(item.id);
+    setShowCopyNewsletterNudge(true);
+    track('copy_prompt', { id: item.id, model: item.model, categoryId: item.categoryId });
     triggerToast(lang === 'zh' ? '提示词已复制到剪贴板' : 'Prompt copied to clipboard');
     handleRecordTaste({
       categoryId: item.categoryId,
@@ -587,6 +681,29 @@ export default function App() {
     window.setTimeout(() => {
       setCopiedId((current) => (current === item.id ? null : current));
     }, 1800);
+  };
+
+  const handleMemberAuthenticated = (session: MemberSession) => {
+    setMemberUser(session.user);
+    setMemberToken(session.token);
+    setMagicLinkToken(null);
+    const merged = Array.from(new Set([...savedIdList, ...(session.user.bookmarks || [])]));
+    setSavedIdList(merged);
+    if (merged.length > 0) {
+      syncMemberBookmarks(merged, session.token).catch(() => {});
+    }
+    setRoute('account');
+    pushCleanUrl('/account');
+    triggerToast(lang === 'zh' ? '登录成功，欢迎回来！' : 'Signed in successfully!');
+  };
+
+  const handleMemberLogout = async () => {
+    await logoutMember(memberToken);
+    setMemberUser(null);
+    setMemberToken(null);
+    setRoute('explore');
+    pushCleanUrl('/');
+    triggerToast(lang === 'zh' ? '已安全退出登录' : 'Signed out');
   };
 
   const handleShareLink = () => {
@@ -908,22 +1025,33 @@ export default function App() {
     );
   }
 
-  // FULL-VIEWPORT INTERACTIVE 3D ARCHITECTURAL PAVILION (/3d)
+  // FULL-VIEWPORT INTERACTIVE 3D ARCHITECTURAL PAVILION (/3d — dynamically code-split)
   if (route === 'pavilion') {
     return (
       <>
-        <Pavilion3DView
-          lang={lang}
-          allCases={publishedCases}
-          copiedId={copiedId}
-          tasteProfile={tasteProfile}
-          initialLighting={theme === 'dark' ? 'darkroom' : 'daylight'}
-          onExitToGallery={() => handleNavigate('explore')}
-          onToggleLang={() => setLang((prev) => (prev === 'zh' ? 'en' : 'zh'))}
-          onInspectCase={handleSelectCase}
-          onCopyPrompt={handleCopyPrompt}
-          onRecordTaste={handleRecordTaste}
-        />
+        <Suspense
+          fallback={
+            <div className="min-h-screen bg-[#09090B] text-zinc-100 flex flex-col items-center justify-center gap-3 p-6">
+              <div className="w-8 h-8 rounded-full border-2 border-[#F5C400] border-t-transparent animate-spin" />
+              <p className="text-xs font-mono text-zinc-400">
+                {lang === 'zh' ? '正在加载 Three.js 3D 建筑空间展馆...' : 'Loading Three.js 3D Architectural Pavilion...'}
+              </p>
+            </div>
+          }
+        >
+          <Pavilion3DView
+            lang={lang}
+            allCases={publishedCases}
+            copiedId={copiedId}
+            tasteProfile={tasteProfile}
+            initialLighting={theme === 'dark' ? 'darkroom' : 'daylight'}
+            onExitToGallery={() => handleNavigate('explore')}
+            onToggleLang={() => setLang((prev) => (prev === 'zh' ? 'en' : 'zh'))}
+            onInspectCase={handleSelectCase}
+            onCopyPrompt={handleCopyPrompt}
+            onRecordTaste={handleRecordTaste}
+          />
+        </Suspense>
 
         <CaseDetailModal
           lang={lang}
@@ -968,6 +1096,7 @@ export default function App() {
       <Header
         lang={lang}
         route={route}
+        memberEmail={memberUser?.email ?? null}
         onNavigate={handleNavigate}
         onToggleLang={() => setLang((prev) => (prev === 'zh' ? 'en' : 'zh'))}
       />
@@ -1207,6 +1336,49 @@ export default function App() {
           />
         )}
 
+        {route === 'pricing' && (
+          <PricingView
+            lang={lang}
+            totalPublished={totalPublishedDisplay}
+            memberUser={memberUser}
+            memberToken={memberToken}
+            onNavigateLogin={() => handleNavigate('login')}
+            onNavigateAccount={() => handleNavigate('account')}
+            onPlanUpdated={(updated) => setMemberUser(updated)}
+          />
+        )}
+
+        {route === 'login' && (
+          <LoginView
+            lang={lang}
+            initialToken={magicLinkToken}
+            onAuthenticated={handleMemberAuthenticated}
+            onNavigatePricing={() => handleNavigate('pricing')}
+          />
+        )}
+
+        {route === 'account' &&
+          (memberUser ? (
+            <AccountView
+              lang={lang}
+              memberUser={memberUser}
+              memberToken={memberToken}
+              savedIds={savedIds}
+              allCases={cases}
+              onSelectCase={handleSelectCase}
+              onSyncBookmarksComplete={(merged) => setSavedIdList(merged)}
+              onNavigatePricing={() => handleNavigate('pricing')}
+              onLogout={handleMemberLogout}
+            />
+          ) : (
+            <LoginView
+              lang={lang}
+              initialToken={magicLinkToken}
+              onAuthenticated={handleMemberAuthenticated}
+              onNavigatePricing={() => handleNavigate('pricing')}
+            />
+          ))}
+
         {route === 'about' && (
           <AboutComplianceView
             lang={lang}
@@ -1216,19 +1388,31 @@ export default function App() {
         )}
       </main>
 
-      {/* Semantic Editorial Footer with Crawlable 12-Category Internal Links & Feeds (Public Only) */}
+      {/* Semantic Editorial Footer with Newsletter Subscription, 12-Category Internal Links & Feeds (Public Only) */}
       <footer className="border-t border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 mt-16">
         <div className="max-w-[1760px] mx-auto px-4 sm:px-6 lg:px-10 py-10 space-y-8">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
-            <div className="lg:col-span-4 space-y-2.5">
-              <p className="font-display text-base font-bold text-zinc-950 dark:text-zinc-50">
-                BananaGallery.art
-              </p>
-              <p className="text-xs text-zinc-500 dark:text-zinc-400 leading-relaxed max-w-sm">
-                {lang === 'zh'
-                  ? '面向设计师、摄影师与 AI 创作者的 35,200+ 条 Nano Banana 3 / Pro / 2.1 中英双语提示词视觉档案库。'
-                  : 'Curated bilingual archive of 35,200+ Nano Banana 3, Pro & 2.1 text-to-image prompts for designers, photographers, and AI creators.'}
-              </p>
+            <div ref={footerNewsletterRef} className="lg:col-span-5 space-y-4">
+              <div className="space-y-1.5">
+                <p className="font-display text-base font-bold text-zinc-950 dark:text-zinc-50">
+                  BananaGallery.art
+                </p>
+                <p className="text-xs text-zinc-500 dark:text-zinc-400 leading-relaxed max-w-md">
+                  {lang === 'zh'
+                    ? `面向设计师、摄影师与 AI 创作者的 ${totalPublishedDisplay.toLocaleString()} 条 Nano Banana 3 / Pro / 2.1 中英双语提示词视觉档案库。`
+                    : `Curated bilingual archive of ${totalPublishedDisplay.toLocaleString()} Nano Banana 3, Pro & 2.1 text-to-image prompts for designers, photographers, and AI creators.`}
+                </p>
+              </div>
+
+              <div className="space-y-2 max-w-md">
+                <p className="text-xs font-semibold text-zinc-900 dark:text-zinc-100">
+                  {lang === 'zh'
+                    ? '每周精选 10 条高转化提示词周报'
+                    : 'Weekly Digest: 10 Curated Nano Banana Prompts'}
+                </p>
+                <NewsletterForm lang={lang} source="footer" />
+              </div>
+
               <div className="flex flex-wrap items-center gap-3 pt-1 text-xs text-zinc-500 dark:text-zinc-400">
                 <a
                   href="/rss.xml"
@@ -1249,6 +1433,16 @@ export default function App() {
                   llms.txt
                 </a>
                 <a
+                  href="/pricing"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    handleNavigate('pricing');
+                  }}
+                  className="hover:text-zinc-950 dark:hover:text-white underline underline-offset-4 cursor-pointer"
+                >
+                  {lang === 'zh' ? 'Pro 定价' : 'Pricing'}
+                </a>
+                <a
                   href="/about"
                   onClick={(e) => {
                     e.preventDefault();
@@ -1263,7 +1457,7 @@ export default function App() {
 
             <nav
               aria-label={lang === 'zh' ? '12 大分类导航' : '12 Prompt Categories'}
-              className="lg:col-span-8"
+              className="lg:col-span-7"
             >
               <p className="text-[11px] font-mono tracking-wider text-zinc-400 dark:text-zinc-500 mb-3">
                 {lang === 'zh' ? '12 大提示词专题目录' : '12 Curated Prompt Categories'}
@@ -1320,7 +1514,7 @@ export default function App() {
         </div>
       </footer>
 
-      {/* Case Detail Lightbox Modal with Prev/Next Navigation, Share Permalink & Bookmarking */}
+      {/* Case Detail Lightbox Modal with Prev/Next Navigation, Share Bar, Newsletter & Bookmarking */}
       <CaseDetailModal
         lang={lang}
         item={activeCase}
@@ -1350,15 +1544,28 @@ export default function App() {
         </button>
       )}
 
-      {/* Crisp Floating Action Confirmation Toast */}
+      {/* Crisp Floating Action Confirmation Toast + Subtle Post-Copy Digest Jump */}
       {toastMessage && (
         <div
           role="status"
           aria-live="polite"
-          className="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 bg-zinc-950 dark:bg-zinc-100 text-white dark:text-zinc-950 text-xs font-medium rounded-xl shadow-lg border border-zinc-800 dark:border-zinc-200 inline-flex items-center gap-2 whitespace-nowrap"
+          className="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 bg-zinc-950 dark:bg-zinc-100 text-white dark:text-zinc-950 text-xs font-medium rounded-xl shadow-lg border border-zinc-800 dark:border-zinc-200 inline-flex items-center gap-2.5 whitespace-nowrap"
         >
           <Check className="w-4 h-4 text-[#F5C400] dark:text-emerald-600" aria-hidden="true" />
           <span>{toastMessage}</span>
+          {showCopyNewsletterNudge && (
+            <button
+              type="button"
+              onClick={() => {
+                setToastMessage(null);
+                setShowCopyNewsletterNudge(false);
+                footerNewsletterRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+              }}
+              className="pl-2 border-l border-zinc-700 dark:border-zinc-300 text-[#F5C400] dark:text-zinc-900 font-semibold underline underline-offset-2 cursor-pointer"
+            >
+              {lang === 'zh' ? '每周收 10 条精选？' : 'Weekly 10 prompts?'}
+            </button>
+          )}
         </div>
       )}
     </div>
