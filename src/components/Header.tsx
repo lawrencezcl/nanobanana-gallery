@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import type { Language } from '../types/case';
 import { TRANSLATIONS } from '../i18n/translations';
 import { getCurrentSiteBrand } from '../lib/siteBrand';
+import { PWAInstallButton } from './PWAInstallPrompt';
 
 export type AppRoute =
   | 'explore'
@@ -84,8 +85,8 @@ export function Header({
           )}
         </a>
 
-        {/* Zone 2: 5 Clean Public Single-Line Navigation Links */}
-        <nav aria-label="Primary" className="flex items-center gap-1.5 sm:gap-7 min-w-0 overflow-x-auto no-scrollbar">
+        {/* Zone 2: 5 Clean Public Single-Line Navigation Links (mobile uses native-like MobileBottomNav) */}
+        <nav aria-label="Primary" className="hidden sm:flex items-center gap-5 lg:gap-7 min-w-0 overflow-x-auto no-scrollbar">
           {navItems.map((item) => {
             const active = route === item.id;
             return (
@@ -110,8 +111,9 @@ export function Header({
           })}
         </nav>
 
-        {/* Zone 3: Single Primary Utility Action (Language Switch) */}
-        <div className="flex items-center shrink-0">
+        {/* Zone 3: PWA Install Trigger + Language Switch */}
+        <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+          <PWAInstallButton lang={lang} variant="header" />
           <button
             type="button"
             onClick={onToggleLang}

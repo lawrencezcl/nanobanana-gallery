@@ -51,6 +51,18 @@ import { AccountView } from './components/AccountView';
 import { NewsletterForm } from './components/NewsletterForm';
 import { AdminLoginGate } from './components/AdminLoginGate';
 import {
+  getDynamicThemeColor,
+  loadOfflineBookmarkSnapshots,
+  mergeOfflineBookmarkSnapshots,
+  saveOfflineBookmarkSnapshots,
+} from './lib/pwa';
+import {
+  MobileInstallBanner,
+  OfflineIndicator,
+  PWAInstallButton,
+} from './components/PWAInstallPrompt';
+import { MobileBottomNav } from './components/MobileBottomNav';
+import {
   AdminPortalShell,
   type AdminAuditEntry,
   type CaseEditPayload,
@@ -200,6 +212,9 @@ export default function App() {
   const [showCopyNewsletterNudge, setShowCopyNewsletterNudge] = useState(false);
   const [savedIdList, setSavedIdList] = useState<string[]>(() =>
     loadJson<string[]>(STORAGE_KEYS.saved, []),
+  );
+  const [savedSnapshots, setSavedSnapshots] = useState<Record<string, PromptCase>>(() =>
+    loadOfflineBookmarkSnapshots(),
   );
   const [savedOnly, setSavedOnly] = useState(false);
   const [desktopCols, setDesktopCols] = useState<4 | 5>(5);
@@ -462,12 +477,30 @@ export default function App() {
       }
       const themeColorMeta = document.querySelector('meta[name="theme-color"]');
       if (themeColorMeta) {
-        themeColorMeta.setAttribute('content', theme === 'dark' ? '#09090B' : '#FAFAFA');
+        themeColorMeta.setAttribute('content', getDynamicThemeColor(theme));
       }
     } catch {
       // Ignore storage quota issues
     }
   }, [theme]);
+
+  // Keep a bounded offline cache of bookmarked prompts so Saved works even without network
+  useEffect(() => {
+    const loadedPool = [...overrides.addedCases, ...SEED_CASES, ...remoteCases];
+    setSavedSnapshots((prev) => {
+      const next = mergeOfflineBookmarkSnapshots(prev, savedIdList, loadedPool);
+      const prevKeys = Object.keys(prev);
+      const nextKeys = Object.keys(next);
+      if (
+        prevKeys.length === nextKeys.length &&
+        nextKeys.every((k) => prev[k] === next[k])
+      ) {
+        return prev;
+      }
+      saveOfflineBookmarkSnapshots(next);
+      return next;
+    });
+  }, [savedIdList, remoteCases, overrides.addedCases]);
 
   useEffect(() => {
     const onScroll = () => {
@@ -494,9 +527,18 @@ export default function App() {
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [route]);
 
-  // Merge user-added cases, curated seed cases, and 10,200+ sharded GitHub cases with compact overrides
+  // Merge user-added cases, curated seed cases, sharded cases, and offline-cached bookmarks
   const cases = useMemo(() => {
-    const combined = [...overrides.addedCases, ...SEED_CASES, ...remoteCases];
+    const base = [...overrides.addedCases, ...SEED_CASES, ...remoteCases];
+    const existingIds = new Set(base.map((c) => c.id));
+    const offlineOnlySaved: PromptCase[] = [];
+    for (const id of savedIdList) {
+      if (!existingIds.has(id) && savedSnapshots[id]) {
+        offlineOnlySaved.push(savedSnapshots[id]);
+        existingIds.add(id);
+      }
+    }
+    const combined = offlineOnlySaved.length > 0 ? [...base, ...offlineOnlySaved] : base;
     const hasStatusOverrides = Object.keys(overrides.statusById).length > 0;
     const hasCatOverrides = Object.keys(overrides.categoryById).length > 0;
     const hasEdits = Object.keys(overrides.editsById).length > 0;
@@ -1220,7 +1262,7 @@ export default function App() {
 
   // PUBLIC GALLERY APPLICATION (Zero links or references to /admin)
   return (
-    <div className="min-h-screen flex flex-col bg-[var(--surface-canvas)] text-zinc-950 dark:text-zinc-50 transition-colors">
+    <div className="min-h-screen flex flex-col bg-[var(--surface-canvas)] text-zinc-950 dark:text-zinc-50 transition-colors pb-18 sm:pb-0">
       <a
         href="#main-gallery"
         className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:px-4 focus:py-2 focus:bg-[#F5C400] focus:text-zinc-950 focus:text-xs focus:font-semibold focus:rounded-lg"
@@ -1595,6 +1637,7 @@ export default function App() {
                 >
                   {t.nav.about}
                 </a>
+                <PWAInstallButton lang={lang} variant="footer" />
               </div>
             </div>
 
@@ -1675,25 +1718,63 @@ export default function App() {
         onReportTakedown={handleReportTakedown}
       />
 
-      {/* Floating Back-to-Top Action (44x44px touch target) */}
+      {/* Floating Back-to-Top Action (44x44px touch target, clear of mobile bottom nav) */}
       {showBackToTop && (
         <button
           type="button"
           onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
           aria-label={lang === 'zh' ? '返回顶部' : 'Back to top'}
           title={lang === 'zh' ? '返回顶部' : 'Back to top'}
-          className="fixed bottom-6 right-5 z-40 w-11 h-11 rounded-xl bg-zinc-950 dark:bg-[#F5C400] text-white dark:text-zinc-950 border border-zinc-800 dark:border-[#E5B800] shadow-lg inline-flex items-center justify-center hover:scale-105 transition-transform cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F5C400]"
+          className="fixed bottom-20 sm:bottom-6 right-4 sm:right-5 z-40 w-11 h-11 rounded-xl bg-zinc-950 dark:bg-[#F5C400] text-white dark:text-zinc-950 border border-zinc-800 dark:border-[#E5B800] shadow-lg inline-flex items-center justify-center hover:scale-105 transition-transform cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F5C400]"
         >
           <ArrowUp className="w-5 h-5" aria-hidden="true" />
         </button>
       )}
+
+      {/* PWA Mobile Install Banner & Offline Status Indicator */}
+      <MobileInstallBanner lang={lang} hidden={Boolean(activeCase)} />
+      <OfflineIndicator
+        lang={lang}
+        savedCount={savedIds.size}
+        onOpenSaved={() => {
+          setRoute('explore');
+          setSavedOnly(true);
+          setVisibleLimit(PAGE_STEP);
+          gallerySectionRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }}
+      />
+
+      {/* Native-Style Mobile Bottom Navigation (sm:hidden, safe-area inset aware) */}
+      <MobileBottomNav
+        lang={lang}
+        route={route}
+        savedOnly={savedOnly}
+        savedCount={savedIds.size}
+        memberEmail={memberUser?.email ?? null}
+        onNavigate={(target) => {
+          if (target === 'explore') {
+            setSavedOnly(false);
+          }
+          handleNavigate(target);
+        }}
+        onOpenSaved={() => {
+          if (route !== 'explore') {
+            handleNavigate('explore');
+          }
+          setSavedOnly(true);
+          setVisibleLimit(PAGE_STEP);
+          window.requestAnimationFrame(() => {
+            gallerySectionRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          });
+        }}
+      />
 
       {/* Crisp Floating Action Confirmation Toast + Subtle Post-Copy Digest Jump */}
       {toastMessage && (
         <div
           role="status"
           aria-live="polite"
-          className="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 bg-zinc-950 dark:bg-zinc-100 text-white dark:text-zinc-950 text-xs font-medium rounded-xl shadow-lg border border-zinc-800 dark:border-zinc-200 inline-flex items-center gap-2.5 whitespace-nowrap"
+          className="fixed bottom-20 sm:bottom-6 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 bg-zinc-950 dark:bg-zinc-100 text-white dark:text-zinc-950 text-xs font-medium rounded-xl shadow-lg border border-zinc-800 dark:border-zinc-200 inline-flex items-center gap-2.5 whitespace-nowrap"
         >
           <Check className="w-4 h-4 text-[#F5C400] dark:text-emerald-600" aria-hidden="true" />
           <span>{toastMessage}</span>

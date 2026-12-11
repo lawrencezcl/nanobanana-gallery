@@ -78,6 +78,7 @@ declare const HTMLRewriter: new () => HtmlRewriterInstance;
 interface EdgeBrand {
   siteUrl: string;
   siteName: string;
+  shortName: string;
   domain: string;
   isAlternateDomain: boolean;
 }
@@ -85,11 +86,11 @@ interface EdgeBrand {
 const PRIMARY_SITE_URL = 'https://bananagallery.art';
 const PRIMARY_SITE_NAME = 'BananaGallery.art';
 
-const KNOWN_EDGE_BRANDS: Record<string, { siteName: string; domain: string }> = {
-  'bananagallery.art': { siteName: 'BananaGallery.art', domain: 'bananagallery.art' },
-  'bananagallery.site': { siteName: 'BananaGallery.site', domain: 'bananagallery.site' },
-  'bananagallery.cn': { siteName: 'BananaGallery.cn', domain: 'bananagallery.cn' },
-  'nanobananagallery.com': { siteName: 'NanoBananaGallery.com', domain: 'nanobananagallery.com' },
+const KNOWN_EDGE_BRANDS: Record<string, { siteName: string; shortName: string; domain: string }> = {
+  'bananagallery.art': { siteName: 'BananaGallery.art', shortName: 'BananaArt', domain: 'bananagallery.art' },
+  'bananagallery.site': { siteName: 'BananaGallery.site', shortName: 'BananaSite', domain: 'bananagallery.site' },
+  'bananagallery.cn': { siteName: 'BananaGallery.cn', shortName: 'BananaCN', domain: 'bananagallery.cn' },
+  'nanobananagallery.com': { siteName: 'NanoBananaGallery.com', shortName: 'NanoBanana', domain: 'nanobananagallery.com' },
 };
 
 const BOUND_WWW_HOSTS = new Set([
@@ -106,6 +107,7 @@ function resolveEdgeBrand(hostname: string): EdgeBrand {
     return {
       siteUrl: `https://${known.domain}`,
       siteName: known.siteName,
+      shortName: known.shortName,
       domain: known.domain,
       isAlternateDomain: known.domain !== 'bananagallery.art',
     };
@@ -114,6 +116,7 @@ function resolveEdgeBrand(hostname: string): EdgeBrand {
     return {
       siteUrl: PRIMARY_SITE_URL,
       siteName: PRIMARY_SITE_NAME,
+      shortName: 'BananaArt',
       domain: 'bananagallery.art',
       isAlternateDomain: false,
     };
@@ -121,6 +124,7 @@ function resolveEdgeBrand(hostname: string): EdgeBrand {
   return {
     siteUrl: `https://${clean}`,
     siteName: clean,
+    shortName: clean.slice(0, 12),
     domain: clean,
     isAlternateDomain: true,
   };
@@ -277,7 +281,7 @@ function isStaticOrApiPath(pathname: string): boolean {
   ) {
     return true;
   }
-  return /\.(js|css|json|xml|txt|svg|png|jpe?g|webp|ico|woff2?|map)$/i.test(pathname);
+  return /\.(js|css|json|webmanifest|xml|txt|svg|png|jpe?g|webp|ico|woff2?|map)$/i.test(pathname);
 }
 
 function applySecurityHeaders(headers: Headers): void {
@@ -509,12 +513,29 @@ export async function onRequest(context: PagesMiddlewareContext): Promise<Respon
     applySecurityHeaders(headers);
     if (
       url.pathname === '/data/catalog-manifest.json' ||
-      url.pathname === '/data/catalog-audit-report.json'
+      url.pathname === '/data/catalog-audit-report.json' ||
+      url.pathname === '/sw.js' ||
+      url.pathname === '/registerSW.js'
     ) {
       headers.set('Cache-Control', 'public, max-age=0, must-revalidate');
     }
     if (isPreviewHost) {
       headers.set('X-Robots-Tag', 'noindex, nofollow');
+    }
+
+    // Rewrite Web App Manifest per custom domain so home-screen installs carry the active brand name
+    if (url.pathname.toLowerCase() === '/manifest.webmanifest' && res.ok) {
+      headers.set('Content-Type', 'application/manifest+json; charset=utf-8');
+      headers.set('Vary', 'Host');
+      if (brand.isAlternateDomain) {
+        const text = await res.text();
+        const rewritten = text
+          .replace(/BananaGallery\.art/g, SITE_NAME)
+          .replace(/"short_name"\s*:\s*"[^"]*"/g, `"short_name":"${brand.shortName}"`);
+        headers.delete('content-length');
+        return new Response(rewritten, { status: res.status, statusText: res.statusText, headers });
+      }
+      return new Response(res.body, { status: res.status, statusText: res.statusText, headers });
     }
 
     // Rewrite robots.txt, sitemap.xml, rss.xml, and llms.txt to match active custom domain
@@ -1016,6 +1037,11 @@ export async function onRequest(context: PagesMiddlewareContext): Promise<Respon
     .on('meta[name="application-name"]', {
       element(el) {
         el.setAttribute('content', SITE_NAME);
+      },
+    })
+    .on('meta[name="apple-mobile-web-app-title"]', {
+      element(el) {
+        el.setAttribute('content', brand.shortName);
       },
     })
     .on('meta[name="author"]', {

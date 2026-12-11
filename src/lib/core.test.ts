@@ -1113,3 +1113,65 @@ test('resolveSiteBrand, buildSeoMetadata, buildRouteJsonLd, and growthLogic adap
   }
 });
 
+test('PWA pure helpers classify platforms, enforce install banner cooldowns, and preserve offline bookmark snapshots', async () => {
+  const {
+    detectPwaPlatform,
+    shouldShowInstallBanner,
+    mergeOfflineBookmarkSnapshots,
+    getDynamicThemeColor,
+  } = await import('./pwa');
+
+  // Platform classification
+  assert.equal(detectPwaPlatform('Mozilla/5.0 Chrome/120', true, true), 'installed');
+  assert.equal(detectPwaPlatform('Mozilla/5.0 Chrome/120', false, true), 'native_prompt');
+  assert.equal(
+    detectPwaPlatform('Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15', false, false),
+    'ios_safari',
+  );
+  assert.equal(detectPwaPlatform('Mozilla/5.0 (Windows NT 10.0; Win64; x64) Firefox/130', false, false), 'browser_guide');
+
+  // Install banner visibility & 7-day dismiss cooldown
+  const now = Date.parse('2026-12-11T12:00:00Z');
+  assert.equal(shouldShowInstallBanner({ isInstalled: true, dismissedAt: null, nowMs: now }), false);
+  assert.equal(shouldShowInstallBanner({ isInstalled: false, dismissedAt: null, nowMs: now }), true);
+  assert.equal(
+    shouldShowInstallBanner({
+      isInstalled: false,
+      dismissedAt: now - 3 * 24 * 60 * 60 * 1000,
+      nowMs: now,
+    }),
+    false,
+  );
+  assert.equal(
+    shouldShowInstallBanner({
+      isInstalled: false,
+      dismissedAt: now - 8 * 24 * 60 * 60 * 1000,
+      nowMs: now,
+    }),
+    true,
+  );
+
+  // Offline bookmark snapshots preserve cached entries not loaded from network & prune unsaved items
+  const cachedOfflineItem = mockCase({ id: 'offline-saved-99', titleEn: 'Offline Cached Prompt' });
+  const freshLoadedItem = mockCase({ id: 'fresh-saved-1', titleEn: 'Fresh Loaded Prompt' });
+  const obsoleteItem = mockCase({ id: 'unsaved-old', titleEn: 'Unsaved Prompt' });
+
+  const merged = mergeOfflineBookmarkSnapshots(
+    {
+      'offline-saved-99': cachedOfflineItem,
+      'unsaved-old': obsoleteItem,
+    },
+    ['offline-saved-99', 'fresh-saved-1'],
+    [freshLoadedItem],
+  );
+  assert.deepEqual(Object.keys(merged).sort(), ['fresh-saved-1', 'offline-saved-99']);
+  assert.equal(merged['offline-saved-99'].titleEn, 'Offline Cached Prompt');
+  assert.equal(merged['fresh-saved-1'].titleEn, 'Fresh Loaded Prompt');
+  assert.equal(merged['unsaved-old'], undefined);
+
+  // Dynamic status-bar theme-color
+  assert.equal(getDynamicThemeColor('light'), '#FAF9F6');
+  assert.equal(getDynamicThemeColor('dark'), '#08080A');
+});
+
+
