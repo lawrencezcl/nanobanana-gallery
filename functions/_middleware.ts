@@ -291,9 +291,15 @@ export async function onRequest(context: PagesMiddlewareContext): Promise<Respon
   const url = new URL(context.request.url);
   const hostname = url.hostname.toLowerCase();
 
-  // 1. Canonical 301 redirect: www.bananagallery.art -> bananagallery.art
-  if (hostname === 'www.bananagallery.art') {
-    const target = `${SITE_URL}${url.pathname}${url.search}`;
+  // 1. Canonical 301 redirect: www.<domain> -> apex domain across all bound custom domains
+  if (
+    hostname === 'www.bananagallery.art' ||
+    hostname === 'www.bananagallery.site' ||
+    hostname === 'www.bananagallery.cn' ||
+    hostname === 'www.nanobananagallery.com'
+  ) {
+    const apexHost = hostname.slice(4);
+    const target = `https://${apexHost}${url.pathname}${url.search}`;
     return Response.redirect(target, 301);
   }
 
