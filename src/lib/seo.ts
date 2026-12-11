@@ -224,8 +224,8 @@ export function buildSeoMetadata(ctx: SeoContext): SeoMetadata {
         ? `关于、数据溯源与版权合规 — ${SITE_NAME}`
         : `About, Provenance & Takedown — ${SITE_NAME}`,
       description: isZh
-        ? '了解 BananaGallery.art 的 15 大开源提示词信源、pHash/SimHash 双层去重标准、C2PA 凭证标注与 24 小时版权下架通道。'
-        : 'Learn about BananaGallery.art open-source curation across 15 repositories, dual-layer deduplication, C2PA provenance, and 24-hour takedown policy.',
+        ? '了解 BananaGallery.art 的 17 大开源提示词信源、pHash/SimHash 双层去重标准、C2PA 凭证标注与 24 小时版权下架通道。'
+        : 'Learn about BananaGallery.art open-source curation across 17 repositories, dual-layer deduplication, C2PA provenance, and 24-hour takedown policy.',
       canonicalUrl,
       robots: 'index, follow, max-image-preview:large',
       ogImage: defaultOgImage,

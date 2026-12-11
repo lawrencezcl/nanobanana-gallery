@@ -1,12 +1,12 @@
 {
-  "id": "run-202612110525",
+  "id": "run-202612110608",
   "trigger": "cold_start",
-  "startedAt": "2026-12-11T05:25:53.339Z",
-  "durationSec": 31,
-  "casesNew": 35200,
+  "startedAt": "2026-12-11T06:08:59.153Z",
+  "durationSec": 49,
+  "casesNew": 50200,
   "casesVariant": 0,
-  "casesDup": 24714,
-  "casesFiltered": 26472,
+  "casesDup": 21833,
+  "casesFiltered": 31569,
   "successRate": 99.5,
   "sourceStats": [
     {
@@ -36,8 +36,8 @@
     {
       "source": "GitHub ailingqu/awesome-nano-banana-3-prompts",
       "type": "social",
-      "fetched": 33,
-      "accepted": 32,
+      "fetched": 45,
+      "accepted": 44,
       "duplicates": 0,
       "failed": 1
     },
@@ -124,10 +124,26 @@
     {
       "source": "GitHub jqy-yo/awesome-gpt-image-2-prompts",
       "type": "prompt_site",
-      "fetched": 4497,
-      "accepted": 4454,
+      "fetched": 21089,
+      "accepted": 20396,
       "duplicates": 0,
-      "failed": 43
+      "failed": 693
+    },
+    {
+      "source": "GitHub BigPengSays/awesome-gpt-image-2-prompts",
+      "type": "github",
+      "fetched": 550,
+      "accepted": 521,
+      "duplicates": 0,
+      "failed": 29
+    },
+    {
+      "source": "GitHub songtianlun/awesome-prompts",
+      "type": "github",
+      "fetched": 62,
+      "accepted": 62,
+      "duplicates": 0,
+      "failed": 0
     }
   ],
   "errorTop": []

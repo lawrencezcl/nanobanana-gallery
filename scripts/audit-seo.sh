@@ -38,7 +38,7 @@ OG_UNIQUE=$(
 echo "[5] Unique og:image across nb-2026-001..005: ${OG_UNIQUE}/5"
 [ "$OG_UNIQUE" -eq 5 ] || { echo "FAIL: og:image not unique ($OG_UNIQUE/5)"; exit 1; }
 
-# 6. Sitemap covers >= 35,000 URLs
+# 6. Sitemap covers >= 50,000 URLs
 SITEMAP_INDEX=$(curl -fsSL "$BASE/sitemap.xml")
 TOTAL_URLS=0
 for loc in $(echo "$SITEMAP_INDEX" | grep -oE '<loc>[^<]+</loc>' | sed 's/<loc>//;s/<\/loc>//'); do
@@ -46,7 +46,7 @@ for loc in $(echo "$SITEMAP_INDEX" | grep -oE '<loc>[^<]+</loc>' | sed 's/<loc>/
   TOTAL_URLS=$((TOTAL_URLS + CNT))
 done
 echo "[6] Total sitemap <url> entries: ${TOTAL_URLS}"
-[ "$TOTAL_URLS" -gt 35000 ] || { echo "FAIL: sitemap count < 35000 ($TOTAL_URLS)"; exit 1; }
+[ "$TOTAL_URLS" -gt 50000 ] || { echo "FAIL: sitemap count < 50000 ($TOTAL_URLS)"; exit 1; }
 
 # 7. Security headers (HSTS & CSP-Report-Only) + Edge Cache-Control
 HEADERS=$(curl -fsSI "$BASE/")

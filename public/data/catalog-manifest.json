@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2026-12-11T05:25:53.339Z",
-  "totalCases": 35200,
+  "generatedAt": "2026-12-11T06:08:59.153Z",
+  "totalCases": 50200,
   "shardSize": 1000,
   "shards": [
     "shard-00.json",
@@ -38,26 +38,41 @@
     "shard-32.json",
     "shard-33.json",
     "shard-34.json",
-    "shard-35.json"
+    "shard-35.json",
+    "shard-36.json",
+    "shard-37.json",
+    "shard-38.json",
+    "shard-39.json",
+    "shard-40.json",
+    "shard-41.json",
+    "shard-42.json",
+    "shard-43.json",
+    "shard-44.json",
+    "shard-45.json",
+    "shard-46.json",
+    "shard-47.json",
+    "shard-48.json",
+    "shard-49.json",
+    "shard-50.json"
   ],
   "categoryCounts": {
-    "1": 6564,
-    "2": 4200,
-    "3": 2635,
-    "4": 1608,
-    "5": 756,
-    "6": 1243,
-    "7": 1870,
-    "8": 4372,
-    "9": 6568,
-    "10": 520,
-    "11": 1995,
-    "12": 2869
+    "1": 9527,
+    "2": 4855,
+    "3": 4280,
+    "4": 2555,
+    "5": 1021,
+    "6": 1598,
+    "7": 2245,
+    "8": 7364,
+    "9": 9622,
+    "10": 785,
+    "11": 2168,
+    "12": 4180
   },
   "modelCounts": {
-    "nano-banana-3": 15937,
-    "nano-banana-pro": 19163,
-    "nano-banana-2.1": 100
+    "nano-banana-3": 24297,
+    "nano-banana-pro": 25811,
+    "nano-banana-2.1": 92
   },
   "sources": [
     {
@@ -87,8 +102,8 @@
     {
       "source": "GitHub ailingqu/awesome-nano-banana-3-prompts",
       "type": "social",
-      "fetched": 33,
-      "accepted": 32,
+      "fetched": 45,
+      "accepted": 44,
       "duplicates": 0,
       "failed": 1
     },
@@ -175,21 +190,37 @@
     {
       "source": "GitHub jqy-yo/awesome-gpt-image-2-prompts",
       "type": "prompt_site",
-      "fetched": 4497,
-      "accepted": 4454,
+      "fetched": 21089,
+      "accepted": 20396,
       "duplicates": 0,
-      "failed": 43
+      "failed": 693
+    },
+    {
+      "source": "GitHub BigPengSays/awesome-gpt-image-2-prompts",
+      "type": "github",
+      "fetched": 550,
+      "accepted": 521,
+      "duplicates": 0,
+      "failed": 29
+    },
+    {
+      "source": "GitHub songtianlun/awesome-prompts",
+      "type": "github",
+      "fetched": 62,
+      "accepted": 62,
+      "duplicates": 0,
+      "failed": 0
     }
   ],
   "latestSyncRun": {
-    "id": "run-202612110525",
+    "id": "run-202612110608",
     "trigger": "cold_start",
-    "startedAt": "2026-12-11T05:25:53.339Z",
-    "durationSec": 31,
-    "casesNew": 35200,
+    "startedAt": "2026-12-11T06:08:59.153Z",
+    "durationSec": 49,
+    "casesNew": 50200,
     "casesVariant": 0,
-    "casesDup": 24714,
-    "casesFiltered": 26472,
+    "casesDup": 21833,
+    "casesFiltered": 31569,
     "successRate": 99.5,
     "sourceStats": [
       {
@@ -219,8 +250,8 @@
       {
         "source": "GitHub ailingqu/awesome-nano-banana-3-prompts",
         "type": "social",
-        "fetched": 33,
-        "accepted": 32,
+        "fetched": 45,
+        "accepted": 44,
         "duplicates": 0,
         "failed": 1
       },
@@ -307,10 +338,26 @@
       {
         "source": "GitHub jqy-yo/awesome-gpt-image-2-prompts",
         "type": "prompt_site",
-        "fetched": 4497,
-        "accepted": 4454,
+        "fetched": 21089,
+        "accepted": 20396,
         "duplicates": 0,
-        "failed": 43
+        "failed": 693
+      },
+      {
+        "source": "GitHub BigPengSays/awesome-gpt-image-2-prompts",
+        "type": "github",
+        "fetched": 550,
+        "accepted": 521,
+        "duplicates": 0,
+        "failed": 29
+      },
+      {
+        "source": "GitHub songtianlun/awesome-prompts",
+        "type": "github",
+        "fetched": 62,
+        "accepted": 62,
+        "duplicates": 0,
+        "failed": 0
       }
     ],
     "errorTop": []

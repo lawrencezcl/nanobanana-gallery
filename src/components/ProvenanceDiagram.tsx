@@ -43,13 +43,13 @@ export function ProvenanceDiagram({
         <div className="space-y-1.5 max-w-3xl">
           <h2 className="font-display text-lg sm:text-xl font-bold text-zinc-950 dark:text-zinc-50">
             {isZh
-              ? '15 大开源信源与双层去重数据流水线'
-              : '15 Open-Source Datasets & Dual-Layer Pipeline'}
+              ? '17 大开源信源与双层去重数据流水线'
+              : '17 Open-Source Datasets & Dual-Layer Pipeline'}
           </h2>
           <p className="text-xs sm:text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed">
             {isZh
-              ? '点击下方架构图中的任意环节，查看 BananaGallery.art 如何将 60,500+ 原始开源记录提纯为 35,200+ 条可溯源高清提示词并全球边缘分发。'
-              : 'Select any stage in the pipeline diagram below to inspect how BananaGallery.art distills 60,500+ open-source records into 35,200+ verified prompts.'}
+              ? '点击下方架构图中的任意环节，查看 BananaGallery.art 如何将 101,000+ 原始开源记录提纯为 50,200+ 条可溯源高清提示词并全球边缘分发。'
+              : 'Select any stage in the pipeline diagram below to inspect how BananaGallery.art distills 101,000+ open-source records into 50,200+ verified prompts.'}
           </p>
         </div>
         <div className="inline-flex items-center gap-2 text-xs font-mono text-zinc-500 dark:text-zinc-400 shrink-0">

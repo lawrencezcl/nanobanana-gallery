@@ -212,8 +212,8 @@ export function HeroShowcase({
 
             <p className="text-sm sm:text-[15px] text-zinc-600 dark:text-zinc-400 leading-relaxed max-w-xl">
               {isZh
-                ? `汇聚全球 15 大开源仓库与一线创作者的 ${totalPublished.toLocaleString()}+ 条实测文生图样本（含 ${nb3Count.toLocaleString()}+ 条 Nano Banana 3 旗舰主图与提示词），支持中英全文检索与一键复用。`
-                : `Search ${totalPublished.toLocaleString()}+ verified open-source AI image prompts across 15 repositories—including ${nb3Count.toLocaleString()}+ Nano Banana 3 flagship prompts—with instant syntax inspection and one-click copy.`}
+                ? `汇聚全球 17 大开源仓库与一线创作者的 ${totalPublished.toLocaleString()}+ 条实测文生图样本（含 ${nb3Count.toLocaleString()}+ 条 Nano Banana 3 旗舰主图与提示词），支持中英全文检索与一键复用。`
+                : `Search ${totalPublished.toLocaleString()}+ verified open-source AI image prompts across 17 repositories—including ${nb3Count.toLocaleString()}+ Nano Banana 3 flagship prompts—with instant syntax inspection and one-click copy.`}
             </p>
           </div>
 
@@ -531,7 +531,7 @@ export function HeroShowcase({
           <p className="font-mono tabular-nums text-lg sm:text-xl font-bold text-zinc-950 dark:text-zinc-50 mt-0.5">
             4h{' '}
             <span className="text-xs font-sans font-normal text-zinc-500 dark:text-zinc-400">
-              {isZh ? '15 大开源信源直连' : '15 GitHub datasets'}
+              {isZh ? '17 大开源信源直连' : '17 GitHub datasets'}
             </span>
           </p>
         </div>

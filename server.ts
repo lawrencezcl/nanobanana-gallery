@@ -573,7 +573,7 @@ async function startServer() {
 
   app.get('/og/p/:id', (req, res) => {
     const cleanId = String(req.params.id || 'prompt').replace(/\.svg$/i, '').replace(/[^a-zA-Z0-9._-]/g, '').slice(0, 64);
-    const svg = `<?xml version="1.0" encoding="UTF-8"?><svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630"><rect width="1200" height="630" fill="#09090B"/><rect width="1200" height="8" fill="#F5C400"/><text x="72" y="96" fill="#FAFAFA" font-family="system-ui,sans-serif" font-size="36" font-weight="700">BananaGallery.art</text><text x="72" y="260" fill="#F5C400" font-family="monospace" font-size="28">${cleanId}</text><text x="72" y="340" fill="#D4D4D8" font-family="system-ui,sans-serif" font-size="26">35,224 Curated Nano Banana AI Image Prompts</text></svg>`;
+    const svg = `<?xml version="1.0" encoding="UTF-8"?><svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630"><rect width="1200" height="630" fill="#09090B"/><rect width="1200" height="8" fill="#F5C400"/><text x="72" y="96" fill="#FAFAFA" font-family="system-ui,sans-serif" font-size="36" font-weight="700">BananaGallery.art</text><text x="72" y="260" fill="#F5C400" font-family="monospace" font-size="28">${cleanId}</text><text x="72" y="340" fill="#D4D4D8" font-family="system-ui,sans-serif" font-size="26">50,224 Curated Nano Banana AI Image Prompts</text></svg>`;
     res.setHeader('Content-Type', 'image/svg+xml; charset=utf-8');
     res.send(svg);
   });

@@ -346,7 +346,7 @@ export async function onRequest(context: PagesMiddlewareContext): Promise<Respon
   const isEn = url.searchParams.get('lang') === 'en';
   const pathname = url.pathname.replace(/\/+$/, '') || '/';
   const linksIndex = await getCategoryLinksIndex(context.env, context.request.url);
-  const totalCountLabel = (linksIndex?.totalCatalogCount || 35224).toLocaleString();
+  const totalCountLabel = (linksIndex?.totalCatalogCount || 50224).toLocaleString();
   let seo: ResolvedSeo | null = null;
 
   if (isAdminPath) {
@@ -610,7 +610,7 @@ export async function onRequest(context: PagesMiddlewareContext): Promise<Respon
         ? `Pricing & Pro Plans — ${SITE_NAME}`
         : `定价与 Pro 会员方案 — ${SITE_NAME}`,
       description: isEn
-        ? 'Compare Free, Pro ($8/mo), and Studio ($24/mo) plans on BananaGallery.art: unlimited cloud bookmarks, batch CSV/JSON prompt exports, full 35,224 prompt search, and API access.'
+        ? `Compare Free, Pro ($8/mo), and Studio ($24/mo) plans on BananaGallery.art: unlimited cloud bookmarks, batch CSV/JSON prompt exports, full ${totalCountLabel} prompt search, and API access.`
         : '对比 BananaGallery.art Free 免费版、Pro（$8/月）与 Studio（$24/月）方案：跨设备云端收藏夹、CSV/JSON 批量导出、全库深度检索与 API 额度。',
       canonical: urlStr,
       robots: isPreviewHost ? 'noindex, nofollow' : 'index, follow, max-image-preview:large',
@@ -620,9 +620,9 @@ export async function onRequest(context: PagesMiddlewareContext): Promise<Respon
       ogLocaleAlt: isEn ? 'zh_CN' : 'en_US',
       ssrBodyHtml: renderSsrShell(
         `<h1>${isEn ? 'Pricing & Pro Membership — BananaGallery.art' : '定价与 Pro 会员方案 — BananaGallery.art'}</h1>
-        <p>${isEn ? 'Browse and copy all 35,224 Nano Banana prompts free forever. Upgrade to Pro or Studio for cloud bookmark collections, batch CSV/JSON export, and API access.' : '免费浏览与复制全站 35,224 条 Nano Banana 提示词；升级 Pro 或 Studio 解锁跨设备云端收藏夹、CSV/JSON 批量导出与 API 调用。'}</p>
+        <p>${isEn ? `Browse and copy all ${totalCountLabel} Nano Banana prompts free forever. Upgrade to Pro or Studio for cloud bookmark collections, batch CSV/JSON export, and API access.` : `免费浏览与复制全站 ${totalCountLabel} 条 Nano Banana 提示词；升级 Pro 或 Studio 解锁跨设备云端收藏夹、CSV/JSON 批量导出与 API 调用。`}</p>
         <section>
-          <h2>Free — $0</h2><p>Full browsing across 35,224 prompts, bilingual search, prompt anatomy, local bookmarks (up to 50), weekly newsletter.</p>
+          <h2>Free — $0</h2><p>Full browsing across ${totalCountLabel} prompts, bilingual search, prompt anatomy, local bookmarks (up to 50), weekly newsletter.</p>
           <h2>Pro — $8/month ($72/year)</h2><p>Unlimited cloud bookmarks & custom folders, batch CSV/JSON export with UTF-8 BOM, advanced multi-facet filter presets, priority 7-day free trial.</p>
           <h2>Studio — $24/month ($216/year)</h2><p>Everything in Pro plus 5 team seats, 10,000/month Read-Only JSON API requests, and commercial curation workflow exports.</p>
         </section>`,
@@ -699,8 +699,8 @@ export async function onRequest(context: PagesMiddlewareContext): Promise<Respon
         ? `About, Provenance & Takedown — ${SITE_NAME}`
         : `关于、数据溯源与版权合规 — ${SITE_NAME}`,
       description: isEn
-        ? 'Learn about BananaGallery.art open-source curation across 15 repositories, dual-layer deduplication, C2PA provenance, and 24-hour takedown policy.'
-        : '了解 BananaGallery.art 的 15 大开源提示词信源、pHash/SimHash 双层去重标准、C2PA 凭证标注与 24 小时版权下架通道。',
+        ? 'Learn about BananaGallery.art open-source curation across 17 repositories, dual-layer deduplication, C2PA provenance, and 24-hour takedown policy.'
+        : '了解 BananaGallery.art 的 17 大开源提示词信源、pHash/SimHash 双层去重标准、C2PA 凭证标注与 24 小时版权下架通道。',
       canonical: urlStr,
       robots: isPreviewHost ? 'noindex, nofollow' : 'index, follow, max-image-preview:large',
       ogType: 'website',
@@ -709,7 +709,7 @@ export async function onRequest(context: PagesMiddlewareContext): Promise<Respon
       ogLocaleAlt: isEn ? 'zh_CN' : 'en_US',
       ssrBodyHtml: renderSsrShell(
         `<h1>${isEn ? 'About BananaGallery.art, Provenance & Takedown' : '关于 BananaGallery.art、数据溯源与版权合规'}</h1>
-        <p>${isEn ? `BananaGallery.art indexes ${totalCountLabel} deduplicated Nano Banana 3, Pro, and 2.1 AI image prompts aggregated every 4 hours from 15 public open-source repositories with C2PA provenance markers and a 24-hour creator takedown SLA.` : `BananaGallery.art 每 4 小时从 15 个公开开源仓库采集并经 pHash + 64-bit SimHash 双层去重收录 ${totalCountLabel} 条 Nano Banana 提示词，完整保留作者署名、C2PA 标识与 24 小时下架通道。`}</p>
+        <p>${isEn ? `BananaGallery.art indexes ${totalCountLabel} deduplicated Nano Banana 3, Pro, and 2.1 AI image prompts aggregated every 4 hours from 17 public open-source repositories with C2PA provenance markers and a 24-hour creator takedown SLA.` : `BananaGallery.art 每 4 小时从 17 个公开开源仓库采集并经 pHash + 64-bit SimHash 双层去重收录 ${totalCountLabel} 条 Nano Banana 提示词，完整保留作者署名、C2PA 标识与 24 小时下架通道。`}</p>
         ${renderCategoryListHtml(isEn, linksIndex)}`,
         isEn,
       ),
@@ -742,7 +742,7 @@ export async function onRequest(context: PagesMiddlewareContext): Promise<Respon
       ogLocaleAlt: isEn ? 'zh_CN' : 'en_US',
       ssrBodyHtml: renderSsrShell(
         `<h1>${isEn ? `BananaGallery.art — ${totalCountLabel} Curated Nano Banana 3 & Pro Image Prompts` : `BananaGallery.art — ${totalCountLabel} 条 Nano Banana 3 / Pro 图文提示词灵感库`}</h1>
-        <p>${isEn ? `Discover reusable Nano Banana 3, Nano Banana Pro, and Nano Banana 2.1 text-to-image prompts across 12 creative disciplines with bilingual Chinese & English search, syntax anatomy breakdown, interactive 3D Architectural Pavilion, and one-click copy.` : `聚合 15 大开源提示词仓库，每 4 小时自动去重收录 ${totalCountLabel} 条 Nano Banana 3 / Pro / 2.1 高清实测案例与原始提示词，支持中英文检索、语法拆解、3D 建筑展馆与一键复制。`}</p>
+        <p>${isEn ? `Discover reusable Nano Banana 3, Nano Banana Pro, and Nano Banana 2.1 text-to-image prompts across 12 creative disciplines with bilingual Chinese & English search, syntax anatomy breakdown, interactive 3D Architectural Pavilion, and one-click copy.` : `聚合 17 大开源提示词仓库，每 4 小时自动去重收录 ${totalCountLabel} 条 Nano Banana 3 / Pro / 2.1 高清实测案例与原始提示词，支持中英文检索、语法拆解、3D 建筑展馆与一键复制。`}</p>
         ${renderPromptLinksListHtml(featured, isEn, isEn ? 'Featured Curated Nano Banana Prompts' : '精选 Nano Banana 旗舰提示词案例')}
         ${renderCategoryListHtml(isEn, linksIndex)}`,
         isEn,

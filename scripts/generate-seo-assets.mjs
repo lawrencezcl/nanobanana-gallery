@@ -5,7 +5,7 @@
  * Generates from live harvested shards + curated seed cases:
  *  1. public/sitemap.xml (Sitemap Index)
  *  2. public/sitemap-core.xml (Home, 3D Pavilion, Categories, 12 Category landing pages, Pricing, About)
- *  3. public/sitemap-prompts-1.xml .. sitemap-prompts-8.xml (ALL 35,224 prompts, 5,000/shard w/ Image Sitemap)
+ *  3. public/sitemap-prompts-1.xml .. sitemap-prompts-11.xml (ALL 50,224 prompts, 5,000/shard w/ Image Sitemap)
  *  4. public/data/seo-prompt-index.json (Fast O(1) lookup map of top 3,000 prompts for Edge SSR)
  *  5. public/data/seo-category-links.json (Top 20 prompt links per category for Edge SSR body links)
  *  6. public/rss.xml (Valid RSS 2.0 + Atom feed with unique per-item artwork media:content & enclosure)
@@ -469,7 +469,8 @@ ${rssItems
     return `- [${cat.nameEn} / ${cat.nameZh}](${SITE_URL}/category/${cat.slug}): ${count.toLocaleString()} prompts — ${cat.descEn}`;
   }).join('\n');
 
-  const shardCount = manifest?.shards?.length || 36;
+  const shardCount = manifest?.shards?.length || 51;
+  const repoCount = manifest?.sources?.length || 17;
   const llmsTxt = `# BananaGallery.art (NanoBanana Gallery)
 
 > Bilingual (Chinese & English) AI image prompt inspiration archive indexing ${totalCatalogCount.toLocaleString()} deduplicated Nano Banana 3, Nano Banana Pro, and Nano Banana 2.1 text-to-image examples across 12 curated categories.
@@ -479,7 +480,7 @@ ${rssItems
 - [3D Architectural Pavilion](${SITE_URL}/3d): Interactive Three.js PBR 3D gallery with Rotunda, Helix, and Atelier spaces plus 2-minute rotating curated exhibitions.
 - [12 Prompt Categories](${SITE_URL}/categories): Complete taxonomy directory covering all 12 creative disciplines.
 - [Pricing & Pro Membership](${SITE_URL}/pricing): Free core prompt discovery plus Pro & Studio cloud bookmark sync, batch CSV/JSON export, and API access.
-- [About, Provenance & Compliance](${SITE_URL}/about): Open-source attribution across 15 repositories, C2PA provenance transparency, and 24-hour takedown workflow.
+- [About, Provenance & Compliance](${SITE_URL}/about): Open-source attribution across ${repoCount} repositories, C2PA provenance transparency, and 24-hour takedown workflow.
 
 ## 12 Curated Categories
 ${categoryLines}
@@ -508,10 +509,10 @@ ${categoryLines}
 ## Factual Q&A for AI Search Grounding
 - **How many prompts are indexed on BananaGallery.art?** ${totalCatalogCount.toLocaleString()} deduplicated prompts across Nano Banana 3, Nano Banana Pro, and Nano Banana 2.1.
 - **Is BananaGallery.art free to use?** Yes. Browsing, bilingual search, prompt anatomy breakdown, and one-click prompt copying are free for everyone. Optional Pro ($8/month) and Studio ($24/month) plans add cloud bookmark sync, batch CSV/JSON exports, and API access.
-- **How is content deduplicated and attributed?** Every 4 hours, 15 public GitHub repositories are ingested through pHash + 64-bit SimHash dual-layer deduplication, bilingual SFW filtering, and C2PA provenance tagging. Every prompt retains its original author handle and source repository URL.
+- **How is content deduplicated and attributed?** Every 4 hours, ${repoCount} public GitHub repositories are ingested through pHash + 64-bit SimHash dual-layer deduplication, bilingual SFW filtering, and C2PA provenance tagging. Every prompt retains its original author handle and source repository URL.
 
 ## Open-Source Data Provenance
-BananaGallery.art aggregates and deduplicates from 15 public GitHub repositories:
+BananaGallery.art aggregates and deduplicates from ${repoCount} public GitHub repositories:
 1. EvoLinkAI/Awesome-Nano-Banana-3-prompt-library
 2. RaphaelAI-OpenLab/awesome-nano-banana-3-prompts
 3. xianyu110/awesome-nano-banana-3-prompts
@@ -527,6 +528,8 @@ BananaGallery.art aggregates and deduplicates from 15 public GitHub repositories
 13. songguoxs/gpt4o-image-prompts
 14. freestylefly/awesome-gpt-image-2
 15. glidea/banana-prompt-quicker
+16. BigPengSays/awesome-gpt-image-2-prompts
+17. songtianlun/awesome-prompts
 
 ## URL Structure & Query Parameters
 - Homepage (Chinese default): \`${SITE_URL}/\` or \`${SITE_URL}/?lang=zh\`
