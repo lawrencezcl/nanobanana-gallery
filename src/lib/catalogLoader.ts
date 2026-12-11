@@ -101,7 +101,10 @@ export function hydrateCompactCase(raw: CompactCase): PromptCase {
 
 export async function fetchCatalogManifest(signal?: AbortSignal): Promise<CatalogManifest | null> {
   try {
-    const res = await fetch('/data/catalog-manifest.json', { signal });
+    const res = await fetch('/data/catalog-manifest.json', {
+      cache: 'no-cache',
+      signal,
+    });
     if (!res.ok) return null;
     return (await res.json()) as CatalogManifest;
   } catch {
@@ -112,9 +115,13 @@ export async function fetchCatalogManifest(signal?: AbortSignal): Promise<Catalo
 export async function fetchCatalogShard(
   shardName: string,
   signal?: AbortSignal,
+  version?: string,
 ): Promise<PromptCase[]> {
   try {
-    const res = await fetch(`/data/${shardName}`, { signal });
+    const url = version
+      ? `/data/${shardName}?v=${encodeURIComponent(version)}`
+      : `/data/${shardName}`;
+    const res = await fetch(url, { signal });
     if (!res.ok) return [];
     const raw = (await res.json()) as CompactCase[];
     return Array.isArray(raw) ? raw.map(hydrateCompactCase) : [];

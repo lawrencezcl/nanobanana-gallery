@@ -217,7 +217,7 @@ export default function App() {
 
       if (!Array.isArray(mf.shards) || mf.shards.length === 0) return;
 
-      const firstShard = await fetchCatalogShard(mf.shards[0], controller.signal);
+      const firstShard = await fetchCatalogShard(mf.shards[0], controller.signal, mf.generatedAt);
       if (cancelled) return;
       setRemoteCases(firstShard);
       setLoadedShards(1);
@@ -239,7 +239,7 @@ export default function App() {
       for (let i = 0; i < remaining.length; i += 3) {
         const batchNames = remaining.slice(i, i + 3);
         const batchResults = await Promise.all(
-          batchNames.map((name) => fetchCatalogShard(name)),
+          batchNames.map((name) => fetchCatalogShard(name, undefined, manifest.generatedAt)),
         );
         const flattened = batchResults.flat();
         if (flattened.length > 0) {
@@ -542,6 +542,44 @@ export default function App() {
     }
     return base;
   }, [cases, effectiveFilters, savedOnly, savedIds, route]);
+
+  // Display full catalog count (50,224) before remaining shards hydrate when unfiltered
+  const displayTotalMatching = useMemo(() => {
+    if (allShardsLoaded || savedOnly) return filteredCases.length;
+    const hasGranularFilter =
+      effectiveFilters.query.trim().length > 0 ||
+      effectiveFilters.models.length > 0 ||
+      effectiveFilters.aspectRatios.length > 0 ||
+      effectiveFilters.resolutions.length > 0 ||
+      effectiveFilters.styleTags.length > 0;
+    if (!hasGranularFilter) {
+      if (effectiveFilters.categorySlug) {
+        const cat = CATEGORIES.find((c) => c.slug === effectiveFilters.categorySlug);
+        if (cat) return Math.max(filteredCases.length, categoryCounts.get(cat.id) || 0);
+      }
+      return Math.max(filteredCases.length, totalPublishedDisplay);
+    }
+    if (
+      effectiveFilters.query.trim().length === 0 &&
+      !effectiveFilters.categorySlug &&
+      effectiveFilters.aspectRatios.length === 0 &&
+      effectiveFilters.resolutions.length === 0 &&
+      effectiveFilters.styleTags.length === 0 &&
+      effectiveFilters.models.length === 1 &&
+      effectiveFilters.models[0] === 'nano-banana-3'
+    ) {
+      return Math.max(filteredCases.length, nb3CountDisplay);
+    }
+    return filteredCases.length;
+  }, [
+    allShardsLoaded,
+    savedOnly,
+    filteredCases.length,
+    effectiveFilters,
+    categoryCounts,
+    totalPublishedDisplay,
+    nb3CountDisplay,
+  ]);
 
   const handleRecordTaste = (signal: TasteSignal) => {
     setTasteProfile((prev) => {
@@ -1153,7 +1191,7 @@ export default function App() {
                 categories={CATEGORIES}
                 categoryCounts={categoryCounts}
                 filters={filters}
-                totalMatching={filteredCases.length}
+                totalMatching={displayTotalMatching}
                 savedCount={savedIds.size}
                 savedOnly={savedOnly}
                 onToggleSavedOnly={() => {
@@ -1182,13 +1220,19 @@ export default function App() {
                 cases={filteredCases}
                 categories={CATEGORIES}
                 visibleLimit={visibleLimit}
+                totalAvailableCount={displayTotalMatching}
                 copiedId={copiedId}
                 desktopCols={desktopCols}
                 savedIds={savedIds}
                 onToggleSave={handleToggleSave}
                 onSelectCase={handleSelectCase}
                 onCopyPrompt={handleCopyPrompt}
-                onLoadMore={() => setVisibleLimit((n) => n + PAGE_STEP)}
+                onLoadMore={() => {
+                  setVisibleLimit((n) => n + PAGE_STEP);
+                  if (!allShardsLoaded) {
+                    ensureRemainingShardsLoaded();
+                  }
+                }}
                 onResetFilters={() => {
                   setFilters(DEFAULT_FILTERS);
                   setSavedOnly(false);

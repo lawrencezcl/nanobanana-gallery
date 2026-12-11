@@ -230,7 +230,7 @@ function applySecurityHeaders(headers: Headers): void {
   headers.set('Permissions-Policy', 'camera=(), microphone=(), geolocation=()');
   headers.set(
     'Content-Security-Policy-Report-Only',
-    "default-src 'self'; img-src 'self' https: data: blob:; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; connect-src 'self' https:; frame-ancestors 'self'",
+    "default-src 'self'; img-src 'self' https: data: blob:; script-src 'self' 'unsafe-inline' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; connect-src 'self' https:; frame-ancestors 'self'",
   );
 }
 
@@ -316,6 +316,9 @@ export async function onRequest(context: PagesMiddlewareContext): Promise<Respon
     const res = await context.next();
     const headers = new Headers(res.headers);
     applySecurityHeaders(headers);
+    if (url.pathname === '/data/catalog-manifest.json') {
+      headers.set('Cache-Control', 'public, max-age=0, must-revalidate');
+    }
     if (isPreviewHost) {
       headers.set('X-Robots-Tag', 'noindex, nofollow');
     }

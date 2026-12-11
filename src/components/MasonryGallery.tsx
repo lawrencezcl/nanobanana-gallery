@@ -46,6 +46,7 @@ interface MasonryGalleryProps {
   desktopCols?: 4 | 5;
   savedIds?: Set<string>;
   onToggleSave?: (caseId: string) => void;
+  totalAvailableCount?: number;
 }
 
 export function MasonryGallery({
@@ -61,6 +62,7 @@ export function MasonryGallery({
   desktopCols = 5,
   savedIds,
   onToggleSave,
+  totalAvailableCount,
 }: MasonryGalleryProps) {
   const t = TRANSLATIONS[lang];
   const colCount = useMasonryColumnCount(desktopCols);
@@ -87,7 +89,8 @@ export function MasonryGallery({
   }
 
   const displayed = cases.slice(0, visibleLimit);
-  const hasMore = cases.length > visibleLimit;
+  const effectiveTotal = Math.max(cases.length, totalAvailableCount ?? cases.length);
+  const hasMore = effectiveTotal > visibleLimit;
 
   // Row-major distribution so priority visual works span across all columns above the fold
   const columns: { item: PromptCase; index: number }[][] = Array.from(
@@ -301,7 +304,7 @@ export function MasonryGallery({
             onClick={onLoadMore}
             className="btn-tactile min-h-[44px] px-6 text-sm font-semibold text-zinc-950 dark:text-zinc-100 bg-[var(--surface-card)] border border-zinc-300 dark:border-zinc-700 hover:border-zinc-950 dark:hover:border-[#F5C400] rounded-xl cursor-pointer"
           >
-            {t.card.loadMore} ({(cases.length - visibleLimit).toLocaleString()})
+            {t.card.loadMore} ({(effectiveTotal - visibleLimit).toLocaleString()})
           </button>
         </div>
       )}
