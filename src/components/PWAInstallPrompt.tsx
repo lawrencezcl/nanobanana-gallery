@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { Download, PlusSquare, Share, Smartphone, WifiOff, X } from 'lucide-react';
 import type { Language } from '../types/case';
 import { getCurrentSiteBrand } from '../lib/siteBrand';
@@ -67,15 +68,17 @@ export function PWAInstallButton({ lang, variant = 'header' }: PWAInstallButtonP
         {variant === 'header' && <span className="md:hidden">{isZh ? '装桌面' : 'App'}</span>}
       </button>
 
-      {showGuideModal && (
-        <div
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="pwa-guide-title"
-          data-testid="pwa-install-guide-modal"
-          className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-zinc-950/60 backdrop-blur-xs p-4"
-          onClick={() => setShowGuideModal(false)}
-        >
+      {showGuideModal &&
+        typeof document !== 'undefined' &&
+        createPortal(
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="pwa-guide-title"
+            data-testid="pwa-install-guide-modal"
+            className="fixed inset-0 z-[80] flex items-end sm:items-center justify-center bg-zinc-950/60 backdrop-blur-xs p-4"
+            onClick={() => setShowGuideModal(false)}
+          >
           <div
             className="modal-enter w-full max-w-sm rounded-2xl bg-[var(--surface-card)] border border-[var(--border-hairline)] shadow-[var(--shadow-modal)] p-6 space-y-5"
             onClick={(e) => e.stopPropagation()}
@@ -205,7 +208,8 @@ export function PWAInstallButton({ lang, variant = 'header' }: PWAInstallButtonP
               {isZh ? '知道了' : 'Got it'}
             </button>
           </div>
-        </div>
+        </div>,
+        document.body,
       )}
     </>
   );
