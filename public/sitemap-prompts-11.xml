@@ -2,6 +2,204 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
         xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
   <url>
+    <loc>https://bananagallery.art/prompt/gh-47570</loc>
+    <lastmod>2026-11-28</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+    <image:image>
+      <image:loc>https://cms-assets.youmind.com/media/1773469807705_3yr78p_HDQwo_4bQAACZKk.jpg</image:loc>
+      <image:title>Ultra-Cinematic Red Silhouette Portrait with …</image:title>
+      <image:caption>Generate an Ultra-cinematic dramatic red silhouette portrait of a young man in side profile, captured from the shoulders up, standing in a c</image:caption>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://bananagallery.art/prompt/gh-31041</loc>
+    <lastmod>2026-11-28</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+    <image:image>
+      <image:loc>https://cms-assets.youmind.com/media/1767967490664_ui1z0p_G-GkuwJa0AUqu77.jpg</image:loc>
+      <image:title>Modern Lifestyle Portrait with Strict Identit…</image:title>
+      <image:caption>{ &quot;type&quot;: &quot;image_generation_prompt&quot;, &quot;language&quot;: &quot;en&quot;, &quot;aspect_ratio&quot;: &quot;3:4&quot;, &quot;style&quot;: &quot;contemporary lifestyle photography, clean modern aes</image:caption>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://bananagallery.art/prompt/gh-47587</loc>
+    <lastmod>2026-11-28</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+    <image:image>
+      <image:loc>https://cms-assets.youmind.com/media/1771050437791_ykkevb_HBC_p62bkAATflO.jpg</image:loc>
+      <image:title>Epic Athlete/Artist Poster Design Prompt</image:title>
+      <image:caption>Poster design, vertical portrait format, exact size 1800 × 2300 pixels. Hero subject: {argument name=&quot;artist name&quot; default=&quot;[ ARTIST NAME ]&quot;</image:caption>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://bananagallery.art/prompt/gh-31155</loc>
+    <lastmod>2026-11-28</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+    <image:image>
+      <image:loc>https://cms-assets.youmind.com/media/1769755023156_mu62th_G_1gSSHbUAAbmE6.jpg</image:loc>
+      <image:title>High-Contrast Silhouette with Paint Splashes …</image:title>
+      <image:caption>{ &quot;aspect_ratio&quot;: &quot;9:16&quot;, &quot;style&quot;: &quot;dramatic cinematic portrait&quot;, &quot;subject&quot;: { &quot;identity&quot;: &quot;use the face from the provided reference image&quot;,</image:caption>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://bananagallery.art/prompt/gh-47629</loc>
+    <lastmod>2026-11-28</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+    <image:image>
+      <image:loc>https://cms-assets.youmind.com/media/1772778696952_zgwlkh_HCpzeJ9bsAER_Az.jpg</image:loc>
+      <image:title>Stylized Miniature Diorama of Forest Waterfal…</image:title>
+      <image:caption>SCENE: A peaceful village built along the edge of a tall forest waterfall with small shrines, wooden houses, rope bridges, and viewing platf</image:caption>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://bananagallery.art/prompt/gh-31581</loc>
+    <lastmod>2026-11-28</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+    <image:image>
+      <image:loc>https://cms-assets.youmind.com/media/1778830076814_s413gn_HIRUVppbQAAX7SO.jpg</image:loc>
+      <image:title>Neon Room Celebrity Selfie</image:title>
+      <image:caption>{ &quot;type&quot;: &quot;image_generation_prompt&quot;, &quot;format&quot;: { &quot;orientation&quot;: &quot;vertical&quot;, &quot;aspect_ratio&quot;: &quot;9:16&quot;, &quot;style&quot;: &quot;ultra-realistic iPhone selfie&quot;</image:caption>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://bananagallery.art/prompt/gh-47657</loc>
+    <lastmod>2026-11-28</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+    <image:image>
+      <image:loc>https://cms-assets.youmind.com/media/1767166919859_smcotf_G9WFyZeXwAARK-C.jpg</image:loc>
+      <image:title>Hard-Lock Lounge Pose Reconstruction Prompt</image:title>
+      <image:caption>{ &quot;engine&quot;: &quot;PX-LOCK-EDITORIAL&quot;, &quot;version&quot;: &quot;1.0&quot;, &quot;goal&quot;: &quot;Near-exact photorealistic recreation with hard pose, outfit, camera, lighting, a</image:caption>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://bananagallery.art/prompt/gh-32313</loc>
+    <lastmod>2026-11-28</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+    <image:image>
+      <image:loc>https://cms-assets.youmind.com/media/1768804292419_nl12pv_G-78Mo1bQAAdGDm.jpg</image:loc>
+      <image:title>Neo-Noir Phone Booth Scene in the Rain</image:title>
+      <image:caption>{ &quot;prompt_name&quot;: &quot;Neon Rain Phone Booth Noir&quot;, &quot;type&quot;: &quot;photo_realistic&quot;, &quot;aspect_ratio&quot;: &quot;4:5&quot;, &quot;scene&quot;: { &quot;location&quot;: &quot;rainy city street a</image:caption>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://bananagallery.art/prompt/gh-47683</loc>
+    <lastmod>2026-11-28</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+    <image:image>
+      <image:loc>https://cms-assets.youmind.com/media/1778139359727_dmhz3u_HHmdl5xbEAA4eAH.jpg</image:loc>
+      <image:title>Kawaii Café Pigtails Portrait</image:title>
+      <image:caption>High-quality cute portrait photo of a {argument name=&quot;subject&quot; default=&quot;young girl&quot;} sitting in a cozy café, captured in a bright soft-flash</image:caption>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://bananagallery.art/prompt/gh-32434</loc>
+    <lastmod>2026-11-28</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+    <image:image>
+      <image:loc>https://cms-assets.youmind.com/media/1765990988134_bx8opq_G77B1TrXIAE5TlI.jpg</image:loc>
+      <image:title>Consistent Character Street Photography Prompt</image:title>
+      <image:caption>{ &quot;generation_request&quot;: { &quot;meta_data&quot;: { &quot;task_type&quot;: &quot;text_to_image_consistent_character&quot;, &quot;project_name&quot;: &quot;{argument name=&quot;project name&quot; d</image:caption>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://bananagallery.art/prompt/gh-47684</loc>
+    <lastmod>2026-11-28</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+    <image:image>
+      <image:loc>https://cms-assets.youmind.com/media/1773469800231_uyqp8e_HDRkUNubQAAYkwM.jpg</image:loc>
+      <image:title>Stylish Woman on Submerged Vintage Car</image:title>
+      <image:caption>A stylish young woman with short pastel blue hair and red sunglasses stands confidently on the hood of a classic luxury vintage sedan partia</image:caption>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://bananagallery.art/prompt/gh-03089</loc>
+    <lastmod>2026-03-13</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+    <image:image>
+      <image:loc>https://images.meigen.ai/tweets/2032532246641406264/0.jpg</image:loc>
+      <image:title>[BRAND NAME]: The core identity. [CATEGORY]: …</image:title>
+      <image:caption>[BRAND NAME]: The core identity. [CATEGORY]: Clothing / Food / Automotive / Lifestyle. Goal: Generate a premium industrial design concept on</image:caption>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://bananagallery.art/prompt/gh-47685</loc>
+    <lastmod>2026-11-28</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+    <image:image>
+      <image:loc>https://cms-assets.youmind.com/media/1765106424198_s2tu62_G7ThfdxaQAARkop.jpg</image:loc>
+      <image:title>LINE Sticker Generation Prompt</image:title>
+      <image:caption>Reference image [Image 1] Prompt Based on [Image 1], generate 9 LINE stickers in a hand-drawn style all at once. Finish them as a cohesive s</image:caption>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://bananagallery.art/prompt/gh-32649</loc>
+    <lastmod>2026-11-28</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+    <image:image>
+      <image:loc>https://cms-assets.youmind.com/media/1769668493541_2dzinw_G_w28vGXUAsDLX2.jpg</image:loc>
+      <image:title>Ultra-Photoreal Lifestyle Portrait in an Art …</image:title>
+      <image:caption>{ &quot;generation_request&quot;: { &quot;meta_data&quot;: { &quot;tool&quot;: &quot;NanoBanana Pro&quot;, &quot;task_type&quot;: &quot;photoreal_lifestyle_art_studio_portrait&quot;, &quot;version&quot;: &quot;v1.0_</image:caption>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://bananagallery.art/prompt/gh-47705</loc>
+    <lastmod>2026-11-28</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+    <image:image>
+      <image:loc>https://cms-assets.youmind.com/media/1768143913388_rglhfo_G-RtCKSasAETkS1.jpg</image:loc>
+      <image:title>Cinematic London Underground Commuter Portrai…</image:title>
+      <image:caption>{ &quot;render_goal&quot;: &quot;Create a photorealistic, cinematic candid portrait in an urban transit setting&quot;, &quot;scene&quot;: { &quot;location&quot;: &quot;London undergroun</image:caption>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://bananagallery.art/prompt/gh-32696</loc>
+    <lastmod>2026-11-28</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+    <image:image>
+      <image:loc>https://cms-assets.youmind.com/media/1767966162477_itw6b7_G-E8JEsXsAAvBen.jpg</image:loc>
+      <image:title>Fujifilm Editorial Portrait Grid with Strict …</image:title>
+      <image:caption>{ &quot;generation_request&quot;: { &quot;meta_data&quot;: { &quot;tool&quot;: &quot;NanoBanana Pro&quot;, &quot;task_type&quot;: &quot;photoreal_editorial_movement_grid_fujifilm_identity_lock&quot;, </image:caption>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://bananagallery.art/prompt/gh-47721</loc>
+    <lastmod>2026-11-28</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+    <image:image>
+      <image:loc>https://cms-assets.youmind.com/media/1771050432799_oodyfi_HBCwTGbbYAAmZB3.jpg</image:loc>
+      <image:title>Ultra-Hyper-Detailed Origami Sculpture Prompt</image:title>
+      <image:caption>Ultra-hyper-detailed origami sculpture of a human character, meticulously hand-folded from premium artisan paper with ultra-crisp razor-shar</image:caption>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://bananagallery.art/prompt/gh-33272</loc>
+    <lastmod>2026-11-28</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+    <image:image>
+      <image:loc>https://cms-assets.youmind.com/media/1774074514532_siqvy0_HD2vO04akAETDZn.jpg</image:loc>
+      <image:title>Rain-Soaked Night Portrait in European Boulev…</image:title>
+      <image:caption>{ &quot;meta&quot;: { &quot;style&quot;: &quot;ultra-realistic smartphone photography&quot;, &quot;camera&quot;: &quot;iPhone 17 Pro&quot;, &quot;lens&quot;: &quot;50mm equivalent&quot;, &quot;aspect_ratio&quot;: &quot;4:5&quot;, </image:caption>
+    </image:image>
+  </url>
+  <url>
     <loc>https://bananagallery.art/prompt/gh-47819</loc>
     <lastmod>2026-11-28</lastmod>
     <changefreq>weekly</changefreq>

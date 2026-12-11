@@ -36,13 +36,31 @@ export interface CompactCase {
   pub: string;
 }
 
+export interface CatalogMetrics {
+  total_prompts: number;
+  published_prompts: number;
+  indexable_prompts: number;
+  verified_detail_pages: number;
+  suppressed_prompts: number;
+  seed_prompts: number;
+  harvested_prompts: number;
+}
+
 export interface CatalogManifest {
   generatedAt: string;
+  catalogVersion?: string;
   totalCases: number;
   shardSize: number;
   shards: string[];
   categoryCounts: Record<string, number>;
   modelCounts?: Record<string, number>;
+  metrics?: CatalogMetrics;
+  contentTypeCounts?: {
+    ready_prompt: number;
+    template: number;
+    structured_prompt: number;
+  };
+  reconciliationNote?: string;
   sources: SourceRunStat[];
   latestSyncRun?: SyncRun;
 }

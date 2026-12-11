@@ -18,6 +18,7 @@ import {
   parsePromptAnatomy,
   type AnatomyKind,
 } from '../lib/promptAnatomy';
+import { classifyPromptContent, fillPromptPlaceholders } from '../lib/promptContent';
 import { findSimilarCases } from '../lib/searchAndFilter';
 import { buildSocialShareUrls } from '../lib/growthLogic';
 import { track } from '../lib/track';
@@ -71,6 +72,7 @@ interface CaseDetailModalProps {
   onCopyPrompt: (item: PromptCase) => void;
   onSelectCase: (item: PromptCase) => void;
   onSelectTag: (tag: string) => void;
+  onReportTakedown?: (item: PromptCase) => void;
 }
 
 export function CaseDetailModal({
@@ -87,12 +89,16 @@ export function CaseDetailModal({
   onCopyPrompt,
   onSelectCase,
   onSelectTag,
+  onReportTakedown,
 }: CaseDetailModalProps) {
   const t = TRANSLATIONS[lang];
   const isZh = lang === 'zh';
   const [showAnatomy, setShowAnatomy] = useState(true);
   const [focusedKind, setFocusedKind] = useState<AnatomyKind | null>(null);
   const [linkCopied, setLinkCopied] = useState(false);
+  const [variableValues, setVariableValues] = useState<Record<string, string>>({});
+  const [filledCopied, setFilledCopied] = useState(false);
+  const [manualCopyText, setManualCopyText] = useState<string | null>(null);
 
   const navPool = navigationList && navigationList.length > 0 ? navigationList : allCases;
   const currentIdx = item ? navPool.findIndex((c) => c.id === item.id) : -1;
@@ -103,6 +109,9 @@ export function CaseDetailModal({
   useEffect(() => {
     setLinkCopied(false);
     setFocusedKind(null);
+    setVariableValues({});
+    setFilledCopied(false);
+    setManualCopyText(null);
   }, [item?.id]);
 
   useEffect(() => {
@@ -122,6 +131,8 @@ export function CaseDetailModal({
   const cat = categories.find((c) => c.id === item.categoryId);
   const catName = cat ? (isZh ? cat.nameZh : cat.nameEn) : '';
   const isCopied = copiedId === item.id;
+  const contentMeta = classifyPromptContent(item.promptText);
+  const filledResult = fillPromptPlaceholders(item.promptText, variableValues);
   const segments = parsePromptAnatomy(item.promptText);
   const composition = computeAnatomyComposition(segments);
   const similarCases = findSimilarCases(item, allCases, 4);
@@ -133,14 +144,35 @@ export function CaseDetailModal({
     typeof window !== 'undefined' ? window.location.origin : 'https://bananagallery.art',
   );
 
-  const handleCopyPermalink = () => {
-    if (navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(shareLinks.permalink).catch(() => {});
+  const copyTextWithFallback = async (textToCopy: string, onSuccess: () => void) => {
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        await navigator.clipboard.writeText(textToCopy);
+        setManualCopyText(null);
+        onSuccess();
+        return;
+      }
+      setManualCopyText(textToCopy);
+    } catch {
+      setManualCopyText(textToCopy);
     }
-    setLinkCopied(true);
-    track('share', { channel: 'copy_link', id: item.id });
-    onShareLink?.(item);
-    window.setTimeout(() => setLinkCopied(false), 1800);
+  };
+
+  const handleCopyFilled = () => {
+    void copyTextWithFallback(filledResult.text, () => {
+      setFilledCopied(true);
+      track('copy_prompt', { id: item.id, mode: 'filled_template', filledCount: filledResult.filledCount });
+      window.setTimeout(() => setFilledCopied(false), 1800);
+    });
+  };
+
+  const handleCopyPermalink = () => {
+    void copyTextWithFallback(shareLinks.permalink, () => {
+      setLinkCopied(true);
+      track('share', { channel: 'copy_link', id: item.id });
+      onShareLink?.(item);
+      window.setTimeout(() => setLinkCopied(false), 1800);
+    });
   };
 
   return (
@@ -307,9 +339,81 @@ export function CaseDetailModal({
                 </button>
               </div>
 
+              {/* Content Type Notice: Variable Template or Structured JSON Validation */}
+              {contentMeta.contentType === 'template' && (
+                <div
+                  data-testid="template-variable-panel"
+                  className="p-3.5 rounded-xl bg-amber-50/90 dark:bg-amber-500/10 border border-amber-200 dark:border-amber-500/30 space-y-3"
+                >
+                  <div className="flex items-center justify-between gap-2">
+                    <p className="text-xs font-semibold text-amber-950 dark:text-amber-200">
+                      {isZh
+                        ? `变量模板 · 使用前请替换 ${contentMeta.placeholderCount} 个占位符`
+                        : `Template Prompt · Replace ${contentMeta.placeholderCount} variable(s) before generating`}
+                    </p>
+                    {filledResult.filledCount > 0 && (
+                      <button
+                        type="button"
+                        onClick={() => setVariableValues({})}
+                        className="text-[11px] font-medium text-amber-800 dark:text-amber-300 underline underline-offset-2 cursor-pointer"
+                      >
+                        {isZh ? '清空' : 'Clear'}
+                      </button>
+                    )}
+                  </div>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                    {contentMeta.placeholders.slice(0, 8).map((token) => (
+                      <label key={token} className="block space-y-1">
+                        <span className="block text-[11px] font-mono text-amber-900 dark:text-amber-200 truncate">
+                          {token}
+                        </span>
+                        <input
+                          type="text"
+                          value={variableValues[token] || ''}
+                          onChange={(e) =>
+                            setVariableValues((prev) => ({ ...prev, [token]: e.target.value }))
+                          }
+                          placeholder={isZh ? `输入 ${token} 替换内容...` : `Value for ${token}...`}
+                          className="w-full h-9 px-2.5 text-xs bg-white dark:bg-zinc-950 text-zinc-950 dark:text-zinc-100 border border-amber-300/80 dark:border-amber-500/30 rounded-lg focus:outline-none focus:border-zinc-950 dark:focus:border-[#F5C400]"
+                        />
+                      </label>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              {contentMeta.contentType === 'structured_prompt' && (
+                <div className="flex items-center justify-between gap-2 px-3 py-2 rounded-lg bg-sky-50 dark:bg-sky-500/10 border border-sky-200 dark:border-sky-500/30 text-xs">
+                  <span className="font-semibold text-sky-900 dark:text-sky-200">
+                    {isZh ? '结构化 JSON 提示词' : 'Structured JSON Prompt'}
+                  </span>
+                  <span
+                    className={`font-mono text-[11px] font-semibold ${
+                      contentMeta.jsonValid
+                        ? 'text-emerald-700 dark:text-emerald-400'
+                        : 'text-amber-700 dark:text-amber-400'
+                    }`}
+                  >
+                    {contentMeta.jsonValid
+                      ? isZh
+                        ? 'JSON 校验通过'
+                        : 'Valid JSON'
+                      : isZh
+                        ? '原始 JSON 片段（建议校对引号）'
+                        : 'Raw JSON snippet (check syntax)'}
+                  </span>
+                </div>
+              )}
+
               <div className="p-4 bg-[var(--surface-subtle)] border border-[var(--border-hairline)] rounded-xl text-sm leading-7 text-zinc-900 dark:text-zinc-100 break-words">
-                {showAnatomy ? (
-                  <p className="space-x-1">
+                {contentMeta.contentType === 'structured_prompt' && contentMeta.formattedJson ? (
+                  <pre className="whitespace-pre-wrap font-mono text-xs leading-relaxed overflow-x-auto">
+                    {contentMeta.formattedJson}
+                  </pre>
+                ) : filledResult.filledCount > 0 ? (
+                  <p className="whitespace-pre-wrap">{filledResult.text}</p>
+                ) : showAnatomy ? (
+                  <p className="space-x-1 whitespace-pre-wrap">
                     {segments.map((seg, i) => {
                       const dimmed = focusedKind !== null && seg.kind !== focusedKind;
                       return (
@@ -325,12 +429,14 @@ export function CaseDetailModal({
                     })}
                   </p>
                 ) : (
-                  <p>{item.promptText}</p>
+                  <p className="whitespace-pre-wrap">{item.promptText}</p>
                 )}
               </div>
 
               {/* Diagram Design: Proportional Prompt Composition Bar + Click-to-Spotlight Legend */}
-              {showAnatomy && composition.length > 0 && (
+              {showAnatomy &&
+                contentMeta.contentType !== 'structured_prompt' &&
+                composition.length > 0 && (
                 <div className="space-y-2" data-testid="prompt-composition-bar">
                   <div
                     className="h-2 w-full rounded-full overflow-hidden flex gap-0.5 bg-zinc-200/80 dark:bg-zinc-800"
@@ -388,27 +494,100 @@ export function CaseDetailModal({
                 </div>
               )}
 
-              <button
-                type="button"
-                onClick={() => onCopyPrompt(item)}
-                className={`btn-tactile w-full min-h-[44px] py-3 px-4 rounded-xl text-sm font-semibold inline-flex items-center justify-center gap-2 cursor-pointer ${
-                  isCopied
-                    ? 'bg-emerald-600 text-white'
-                    : 'bg-[#F5C400] hover:bg-[#E5B800] text-zinc-950'
-                }`}
-              >
-                {isCopied ? (
-                  <>
-                    <Check className="w-4 h-4" aria-hidden="true" />
-                    <span>{t.detail.copied}</span>
-                  </>
-                ) : (
-                  <>
-                    <Copy className="w-4 h-4" aria-hidden="true" />
-                    <span>{t.detail.copyPrompt}</span>
-                  </>
-                )}
-              </button>
+              {/* Primary Copy CTA(s): Dual path when template variables are filled */}
+              {contentMeta.contentType === 'template' && filledResult.filledCount > 0 ? (
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                  <button
+                    type="button"
+                    data-testid="copy-filled-prompt"
+                    onClick={handleCopyFilled}
+                    className={`btn-tactile min-h-[44px] py-3 px-4 rounded-xl text-xs sm:text-sm font-semibold inline-flex items-center justify-center gap-2 cursor-pointer ${
+                      filledCopied
+                        ? 'bg-emerald-600 text-white'
+                        : 'bg-[#F5C400] hover:bg-[#E5B800] text-zinc-950'
+                    }`}
+                  >
+                    {filledCopied ? (
+                      <>
+                        <Check className="w-4 h-4" aria-hidden="true" />
+                        <span>{isZh ? '已复制填充版' : 'Copied Filled'}</span>
+                      </>
+                    ) : (
+                      <>
+                        <Copy className="w-4 h-4" aria-hidden="true" />
+                        <span>{isZh ? '复制已填写版本' : 'Copy Filled Prompt'}</span>
+                      </>
+                    )}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => onCopyPrompt(item)}
+                    className={`btn-tactile min-h-[44px] py-3 px-4 rounded-xl text-xs sm:text-sm font-semibold border inline-flex items-center justify-center gap-2 cursor-pointer ${
+                      isCopied
+                        ? 'bg-emerald-600 text-white border-emerald-600'
+                        : 'bg-white dark:bg-zinc-900 text-zinc-900 dark:text-zinc-100 border-zinc-300 dark:border-zinc-700 hover:border-zinc-900 dark:hover:border-[#F5C400]'
+                    }`}
+                  >
+                    {isCopied ? (
+                      <>
+                        <Check className="w-4 h-4" aria-hidden="true" />
+                        <span>{t.detail.copied}</span>
+                      </>
+                    ) : (
+                      <>
+                        <Copy className="w-4 h-4" aria-hidden="true" />
+                        <span>{isZh ? '复制原始模板' : 'Copy Raw Template'}</span>
+                      </>
+                    )}
+                  </button>
+                </div>
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => onCopyPrompt(item)}
+                  className={`btn-tactile w-full min-h-[44px] py-3 px-4 rounded-xl text-sm font-semibold inline-flex items-center justify-center gap-2 cursor-pointer ${
+                    isCopied
+                      ? 'bg-emerald-600 text-white'
+                      : 'bg-[#F5C400] hover:bg-[#E5B800] text-zinc-950'
+                  }`}
+                >
+                  {isCopied ? (
+                    <>
+                      <Check className="w-4 h-4" aria-hidden="true" />
+                      <span>{t.detail.copied}</span>
+                    </>
+                  ) : (
+                    <>
+                      <Copy className="w-4 h-4" aria-hidden="true" />
+                      <span>
+                        {contentMeta.contentType === 'template'
+                          ? isZh
+                            ? '复制原始模板'
+                            : 'Copy Raw Template'
+                          : t.detail.copyPrompt}
+                      </span>
+                    </>
+                  )}
+                </button>
+              )}
+
+              {/* Manual selection fallback when Clipboard API is restricted */}
+              {manualCopyText && (
+                <div className="space-y-1">
+                  <p className="text-[11px] text-amber-700 dark:text-amber-300">
+                    {isZh
+                      ? '浏览器限制自动剪贴板，请手动全选复制：'
+                      : 'Clipboard access restricted — select and copy below:'}
+                  </p>
+                  <textarea
+                    readOnly
+                    rows={3}
+                    value={manualCopyText}
+                    onFocus={(e) => e.currentTarget.select()}
+                    className="w-full p-2 text-xs font-mono bg-zinc-50 dark:bg-zinc-950 border border-zinc-300 dark:border-zinc-700 rounded-lg"
+                  />
+                </div>
+              )}
             </div>
 
             {/* Interactive Style Tags */}
@@ -443,7 +622,11 @@ export function CaseDetailModal({
                 <div>
                   <dt className="text-zinc-500 dark:text-zinc-400">{t.detail.resolution}</dt>
                   <dd className="font-mono tabular-nums text-zinc-950 dark:text-zinc-100 mt-0.5">
-                    {item.width} × {item.height} ({item.resolution})
+                    {item.width && item.height
+                      ? `${item.width} × ${item.height} (${item.resolution || (isZh ? '未提供' : 'Not provided')})`
+                      : isZh
+                        ? '未提供'
+                        : 'Not provided'}
                   </dd>
                 </div>
                 <div>
@@ -455,7 +638,7 @@ export function CaseDetailModal({
                 <div>
                   <dt className="text-zinc-500 dark:text-zinc-400">{t.detail.phash}</dt>
                   <dd className="font-mono tabular-nums text-zinc-700 dark:text-zinc-300 mt-0.5">
-                    {item.phash}
+                    {item.phash || (isZh ? '未提供' : 'Not provided')}
                   </dd>
                 </div>
                 <div>
@@ -473,13 +656,14 @@ export function CaseDetailModal({
               </dl>
             </div>
 
-            {/* Source Attribution & C2PA Compliance */}
+            {/* Source Attribution, Honest C2PA Status & Direct Takedown Link */}
             <div className="space-y-3 pt-4 border-t border-zinc-200 dark:border-zinc-800 text-xs">
               <div className="flex items-center justify-between gap-2">
                 <div className="min-w-0">
                   <p className="text-zinc-500 dark:text-zinc-400">{t.detail.sourceTitle}</p>
                   <p className="font-medium text-zinc-950 dark:text-zinc-100 mt-0.5 truncate">
-                    {item.source.siteName} · @{item.source.author}
+                    {item.source.siteName || (isZh ? '未提供来源' : 'Source not provided')} · @
+                    {item.source.author || (isZh ? '未提供作者' : 'Unknown author')}
                   </p>
                 </div>
                 <a
@@ -493,18 +677,49 @@ export function CaseDetailModal({
                 </a>
               </div>
 
-              <div className="p-3 bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 rounded-xl flex items-start gap-2.5">
-                <ShieldCheck
-                  className="w-4 h-4 text-zinc-700 dark:text-[#F5C400] shrink-0 mt-0.5"
-                  aria-hidden="true"
-                />
-                <div className="space-y-0.5">
-                  <p className="font-semibold text-zinc-900 dark:text-zinc-100">
-                    {item.hasC2pa ? t.detail.c2paVerified : t.detail.c2paPending}
-                  </p>
-                  <p className="text-zinc-500 dark:text-zinc-400 leading-relaxed">
-                    {t.detail.c2paDesc}
-                  </p>
+              <div className="p-3 bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 rounded-xl space-y-2">
+                <div className="flex items-start gap-2.5">
+                  <ShieldCheck
+                    className="w-4 h-4 text-zinc-700 dark:text-[#F5C400] shrink-0 mt-0.5"
+                    aria-hidden="true"
+                  />
+                  <div className="space-y-0.5">
+                    <p className="font-semibold text-zinc-900 dark:text-zinc-100">
+                      {item.c2paStatus === 'verified'
+                        ? isZh
+                          ? 'C2PA 凭证：已核验 (Verified)'
+                          : 'C2PA Provenance: Verified'
+                        : item.hasC2pa || item.c2paStatus === 'present'
+                          ? isZh
+                            ? 'C2PA 凭证：来源声明含标记（未独立验签）'
+                            : 'C2PA Provenance: Present / Unverified Claim'
+                          : isZh
+                            ? 'C2PA 凭证：未检测到 / 未知'
+                            : 'C2PA Provenance: Absent / Unknown'}
+                    </p>
+                    <p className="text-zinc-500 dark:text-zinc-400 leading-relaxed">
+                      {isZh
+                        ? '开源仓库许可不等同于单张图片的商用授权；图片与提示词权利独立归属原作者。'
+                        : 'Open-source repo license does not grant commercial rights to individual images; prompt and artwork rights remain with original authors.'}
+                    </p>
+                  </div>
+                </div>
+                <div className="pt-1.5 border-t border-zinc-200/70 dark:border-zinc-800 flex items-center justify-between gap-2">
+                  <span className="text-[11px] text-zinc-500 dark:text-zinc-400">
+                    {isZh ? '发现版权问题或需撤稿？' : 'Rights concern or attribution issue?'}
+                  </span>
+                  <a
+                    href={`/about?report=${encodeURIComponent(item.id)}`}
+                    onClick={(e) => {
+                      if (onReportTakedown && !e.metaKey && !e.ctrlKey) {
+                        e.preventDefault();
+                        onReportTakedown(item);
+                      }
+                    }}
+                    className="text-[11px] font-semibold text-zinc-900 dark:text-[#F5C400] underline underline-offset-2 hover:opacity-80 whitespace-nowrap"
+                  >
+                    {isZh ? '版权反馈 / 申请下架' : 'Report / Takedown'}
+                  </a>
                 </div>
               </div>
               {/* Social Share Bar (Copy Link, X, Pinterest, Weibo) */}

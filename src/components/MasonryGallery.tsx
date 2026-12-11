@@ -3,6 +3,7 @@ import { Check, Copy, ArrowUpRight, Bookmark } from 'lucide-react';
 import type { Category, Language, PromptCase } from '../types/case';
 import { TRANSLATIONS } from '../i18n/translations';
 import { formatReadablePromptPreview } from '../lib/promptPreview';
+import { classifyPromptContent } from '../lib/promptContent';
 import { CaseArtwork } from './CaseArtwork';
 
 const MODEL_LABEL: Record<string, string> = {
@@ -131,6 +132,7 @@ export function MasonryGallery({
                 item.promptText,
                 lang === 'zh' ? item.promptZhSummary : undefined,
               );
+              const contentMeta = classifyPromptContent(item.promptText);
 
               return (
                 <article
@@ -262,6 +264,29 @@ export function MasonryGallery({
                         </span>
                         <span aria-hidden="true">·</span>
                         <span className="truncate">{catName}</span>
+                        {contentMeta.contentType === 'template' && (
+                          <>
+                            <span aria-hidden="true">·</span>
+                            <span
+                              className="font-semibold text-amber-700 dark:text-[#F5C400] shrink-0"
+                              title={
+                                lang === 'zh'
+                                  ? `含 ${contentMeta.placeholderCount} 个可替换变量`
+                                  : `Contains ${contentMeta.placeholderCount} replaceable variable(s)`
+                              }
+                            >
+                              {lang === 'zh' ? '模板' : 'Template'}
+                            </span>
+                          </>
+                        )}
+                        {contentMeta.contentType === 'structured_prompt' && (
+                          <>
+                            <span aria-hidden="true">·</span>
+                            <span className="font-mono font-semibold text-sky-700 dark:text-sky-400 shrink-0">
+                              JSON
+                            </span>
+                          </>
+                        )}
                       </div>
                       <div className="flex items-center gap-1.5 shrink-0">
                         <span className="font-mono tabular-nums text-zinc-400 dark:text-zinc-500">

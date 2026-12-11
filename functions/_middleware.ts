@@ -316,7 +316,10 @@ export async function onRequest(context: PagesMiddlewareContext): Promise<Respon
     const res = await context.next();
     const headers = new Headers(res.headers);
     applySecurityHeaders(headers);
-    if (url.pathname === '/data/catalog-manifest.json') {
+    if (
+      url.pathname === '/data/catalog-manifest.json' ||
+      url.pathname === '/data/catalog-audit-report.json'
+    ) {
       headers.set('Cache-Control', 'public, max-age=0, must-revalidate');
     }
     if (isPreviewHost) {

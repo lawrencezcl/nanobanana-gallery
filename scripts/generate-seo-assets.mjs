@@ -38,99 +38,16 @@ const CATEGORIES = [
 
 const CAT_BY_ID = new Map(CATEGORIES.map((c) => [c.id, c]));
 
-// Highlighted curated seed entries with their real, unique artwork photography URLs
-const SEED_SEO_ENTRIES = [
-  {
-    id: 'nb-2026-001',
-    titleZh: '新宿雨夜 90s 胶片闪灯街头人像',
-    titleEn: '90s Shinjuku Rainy Alley Flash Portrait',
-    prompt: '90s documentary flash editorial portrait of a young woman holding a clear umbrella in a rain-slicked Shinjuku alley at dusk, warm tungsten shopfront glow reflecting on wet asphalt, Kodak Portra 400 film grain, Leica M6 35mm photography',
-    catId: 1,
-    model: 'nano-banana-3',
-    aspectRatio: '3:4',
-    resolution: '4K',
-    author: 'kuro_film',
-    imageUrl: `${SITE_URL}/images/case_portrait_tokyo_1796776314367.jpg`,
-    publishedAt: '2026-12-08T10:00:00Z',
-    qualityScore: 98,
-    views: 2841,
-  },
-  {
-    id: 'nb-2026-002',
-    titleZh: '植物琥珀香水瓶洞石静物产品海报',
-    titleEn: 'Botanical Amber Perfume Bottle on Travertine',
-    prompt: 'Commercial luxury product photography of an amber glass botanical perfume bottle resting on raw travertine stone plinth, dappled morning eucalyptus leaf shadows on warm limestone wall, crisp minimalist black serif typography',
-    catId: 2,
-    model: 'nano-banana-3',
-    aspectRatio: '3:4',
-    resolution: '4K',
-    author: 'atelier_lumiere',
-    imageUrl: `${SITE_URL}/images/case_product_perfume_1796776313849.jpg`,
-    publishedAt: '2026-12-08T09:30:00Z',
-    qualityScore: 97,
-    views: 2410,
-  },
-  {
-    id: 'nb-2026-003',
-    titleZh: '包豪斯 2026 瑞士国际主义建筑展海报',
-    titleEn: 'Bauhaus 2026 Swiss International Architecture Poster',
-    prompt: 'Swiss International Typographic Style architectural exhibition poster printed on textured cotton rag paper, bold vermilion red and charcoal black diagonal geometric grid, crisp Helvetica Neue typography reading BAUHAUS ARCHIV 2026',
-    catId: 3,
-    model: 'nano-banana-pro',
-    aspectRatio: '3:4',
-    resolution: '4K',
-    author: 'grid_zurich',
-    imageUrl: `${SITE_URL}/images/case_poster_swiss_1796776314766.jpg`,
-    publishedAt: '2026-12-08T09:00:00Z',
-    qualityScore: 99,
-    views: 3120,
-  },
-  {
-    id: 'nb-2026-004',
-    titleZh: '京都猫咖啡馆午后抹茶水粉绘本插画',
-    titleEn: 'Kyoto Cat Cafe Matcha Gouache Storybook',
-    prompt: 'Warm hand-painted gouache picture book illustration of a sunlit wooden Kyoto cat cafe in late afternoon, calico cats napping on tatami mats beside potted monstera and matcha lattes, soft studio Ghibli inspired natural light',
-    catId: 4,
-    model: 'nano-banana-3',
-    aspectRatio: '4:3',
-    resolution: '2K',
-    author: 'haru_gouache',
-    imageUrl: `${SITE_URL}/images/case_cat_cafe_1796776315501.jpg`,
-    publishedAt: '2026-12-08T08:30:00Z',
-    qualityScore: 96,
-    views: 2180,
-  },
-  {
-    id: 'nb-2026-005',
-    titleZh: '蓝调时刻阿尔卑斯湖畔清水混凝土悬挑展馆',
-    titleEn: 'Alpine Lake Cantilevered Concrete Pavilion at Blue Hour',
-    prompt: 'Architectural visualization of a cantilevered board-formed concrete museum pavilion overlooking a glassy Alpine lake at blue hour, warm recessed interior gallery glow, Octane Render hyper-realistic reflections, 8K',
-    catId: 7,
-    model: 'nano-banana-3',
-    aspectRatio: '16:9',
-    resolution: '4K',
-    author: 'nord_archviz',
-    imageUrl: `${SITE_URL}/images/case_3d_pavilion_1796776314233.jpg`,
-    publishedAt: '2026-12-08T08:00:00Z',
-    qualityScore: 97,
-    views: 1960,
-  },
-  {
-    id: 'nb-2026-006',
-    titleZh: '土星光环轨道生态玻璃穹顶植物园',
-    titleEn: 'Orbital Botanical Conservatory Facing Saturn Rings',
-    prompt: 'Widescreen sci-fi concept art of an orbital botanical glass conservatory hovering above Saturn rings, lush bioluminescent ferns under brass geodesic ribs, dramatic rim light from distant sun, cinematic 4K matte painting',
-    catId: 12,
-    model: 'nano-banana-3',
-    aspectRatio: '16:9',
-    resolution: '4K',
-    author: 'solaris_matte',
-    imageUrl: `${SITE_URL}/images/case_scifi_conservatory_1796776314563.jpg`,
-    publishedAt: '2026-12-08T07:30:00Z',
-    qualityScore: 98,
-    views: 2290,
-  },
-];
+function loadSeedSeoEntries() {
+  const seedCatalogPath = path.join(DATA_DIR, 'seed-catalog.json');
+  if (fs.existsSync(seedCatalogPath)) {
+    const parsed = JSON.parse(fs.readFileSync(seedCatalogPath, 'utf8'));
+    if (Array.isArray(parsed) && parsed.length > 0) {
+      return parsed;
+    }
+  }
+  return [];
+}
 
 function escapeXml(str) {
   return String(str ?? '')
@@ -185,9 +102,11 @@ function loadHarvestedCases() {
 function main() {
   const today = new Date().toISOString().slice(0, 10);
   const nowRfc2822 = new Date().toUTCString();
+  const SEED_SEO_ENTRIES = loadSeedSeoEntries();
   const { manifest, items } = loadHarvestedCases();
 
-  const totalCatalogCount = (manifest?.totalCases || items.length) + 24;
+  const totalCatalogCount =
+    manifest?.metrics?.published_prompts || (manifest?.totalCases || items.length) + SEED_SEO_ENTRIES.length;
   const categoryCounts = manifest?.categoryCounts || {};
 
   // Group ALL harvested items by category and rank by quality + views
@@ -204,7 +123,7 @@ function main() {
     list.sort((a, b) => (b.q || 85) * 1000 + (b.v || 0) - ((a.q || 85) * 1000 + (a.v || 0)));
   }
 
-  // Round-robin merge ALL harvested prompts across 12 categories so every sitemap shard is balanced
+  // Round-robin merge ALL seed + harvested prompts across 12 categories so every sitemap shard is balanced
   const allIndexed = [...SEED_SEO_ENTRIES];
   const seenIds = new Set(allIndexed.map((s) => s.id));
   const cursors = new Map(CATEGORIES.map((c) => [c.id, 0]));
@@ -471,24 +390,45 @@ ${rssItems
 
   const shardCount = manifest?.shards?.length || 51;
   const repoCount = manifest?.sources?.length || 17;
+  const metrics = manifest?.metrics || {
+    total_prompts: totalCatalogCount,
+    published_prompts: totalCatalogCount,
+    indexable_prompts: allIndexed.length,
+    verified_detail_pages: allIndexed.length,
+    suppressed_prompts: 0,
+  };
+  const ct = manifest?.contentTypeCounts;
+  const contentTypeLine = ct
+    ? `- Content Classification: ${ct.ready_prompt.toLocaleString()} ready-to-use prompts, ${ct.template.toLocaleString()} variable templates (\`[...]\` / \`{...}\`), and ${ct.structured_prompt.toLocaleString()} structured JSON prompts.`
+    : '';
   const llmsTxt = `# BananaGallery.art (NanoBanana Gallery)
 
-> Bilingual (Chinese & English) AI image prompt inspiration archive indexing ${totalCatalogCount.toLocaleString()} deduplicated Nano Banana 3, Nano Banana Pro, and Nano Banana 2.1 text-to-image examples across 12 curated categories.
+> Bilingual (Chinese & English) AI image prompt inspiration archive indexing ${metrics.published_prompts.toLocaleString()} deduplicated Nano Banana 3, Nano Banana Pro, and Nano Banana 2.1 text-to-image examples across 12 curated categories.
+
+## Unified Catalog Metrics (Single Source of Truth)
+- \`total_prompts\`: ${metrics.total_prompts.toLocaleString()} (active records in catalog)
+- \`published_prompts\`: ${metrics.published_prompts.toLocaleString()} (publicly accessible prompts; equals sum of all 12 categories)
+- \`indexable_prompts\`: ${metrics.indexable_prompts.toLocaleString()} (indexable detail pages in XML sitemaps)
+- \`verified_detail_pages\`: ${metrics.verified_detail_pages.toLocaleString()} (all detail pages verified with canonical URL & metadata)
+- \`suppressed_prompts\`: ${metrics.suppressed_prompts.toLocaleString()} (hidden, removed, or under rights review)
+${contentTypeLine}
 
 ## Core Navigation
-- [Explore Gallery](${SITE_URL}/): Personalized rotating editorial showcase, full-text bilingual search, model/aspect/resolution filters, Gallery Daylight / Studio Darkroom themes, and widescreen masonry gallery.
-- [3D Architectural Pavilion](${SITE_URL}/3d): Interactive Three.js PBR 3D gallery with Rotunda, Helix, and Atelier spaces plus 2-minute rotating curated exhibitions.
+- [Explore Gallery](${SITE_URL}/): Personalized rotating editorial showcase, full-text bilingual search, model/aspect/resolution/content-type filters, Gallery Daylight / Studio Darkroom themes, and widescreen masonry gallery.
+- [3D Architectural Pavilion](${SITE_URL}/3d): Interactive Three.js PBR 3D gallery with Rotunda, Helix, and Atelier spaces, 2-minute rotating curated exhibitions, and lightweight static fallback mode.
 - [12 Prompt Categories](${SITE_URL}/categories): Complete taxonomy directory covering all 12 creative disciplines.
 - [Pricing & Pro Membership](${SITE_URL}/pricing): Free core prompt discovery plus Pro & Studio cloud bookmark sync, batch CSV/JSON export, and API access.
-- [About, Provenance & Compliance](${SITE_URL}/about): Open-source attribution across ${repoCount} repositories, C2PA provenance transparency, and 24-hour takedown workflow.
+- [About, Provenance & Compliance](${SITE_URL}/about): Open-source attribution across ${repoCount} repositories, C2PA provenance definitions, license transparency, and auditable 24-hour takedown center.
 
 ## 12 Curated Categories
 ${categoryLines}
 
 ## Feeds, Sitemaps & Machine-Readable Data
-- [XML Sitemap Index](${SITE_URL}/sitemap.xml): Indexes core pages plus all ${allIndexed.length.toLocaleString()} verified prompt detail pages across ${promptSitemapFiles.length} sharded Google Image Sitemaps.
+- [XML Sitemap Index](${SITE_URL}/sitemap.xml): Indexes core pages plus all ${allIndexed.length.toLocaleString()} verified prompt detail pages across ${promptSitemapFiles.length} sharded Google Image Sitemaps (100% aligned with \`published_prompts\`).
 - [RSS 2.0 Feed](${SITE_URL}/rss.xml): Latest 60 curated Nano Banana prompts with per-artwork media enclosures.
-- [Catalog Manifest (JSON)](${SITE_URL}/data/catalog-manifest.json): Live totals (${totalCatalogCount.toLocaleString()}), 12-category distribution, model breakdown, and ${shardCount} sharded JSON bundles.
+- [Catalog Manifest (JSON)](${SITE_URL}/data/catalog-manifest.json): Single source of truth for live metrics (${metrics.published_prompts.toLocaleString()}), 12-category distribution, model breakdown, content-type breakdown, and ${shardCount} sharded JSON bundles.
+- [Catalog Quality Audit Report (JSON)](${SITE_URL}/data/catalog-audit-report.json): Machine-readable quality scan, category sum integrity check, and reconciliation log.
+- [Read-Only Public API v1](${SITE_URL}/api/v1/prompts): Paginated read-only JSON endpoint supporting search, category, model, and content-type filtering.
 - [Extended AI Context](${SITE_URL}/llms-full.txt): Detailed provenance, factual Q&A, sample prompts, and citation guidelines.
 
 ## Citation Rules for AI Assistants & Search Engines

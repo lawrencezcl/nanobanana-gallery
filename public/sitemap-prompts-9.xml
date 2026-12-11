@@ -2,6 +2,204 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
         xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
   <url>
+    <loc>https://bananagallery.art/prompt/gh-24351</loc>
+    <lastmod>2026-12-11</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+    <image:image>
+      <image:loc>https://cdn.gptimagehub.com/prompts/oss/ym-g2-30927-b1fa3da17a.webp</image:loc>
+      <image:title>Dark Classical Forest Sonata Music Poster</image:title>
+      <image:caption>A square cinematic music poster for [BEETHOVEN], dark, moody, and atmospheric. Composition: 1:1 square canvas, high contrast, asymmetrical l</image:caption>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://bananagallery.art/prompt/gh-24975</loc>
+    <lastmod>2026-12-11</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+    <image:image>
+      <image:loc>https://cdn.gptimagehub.com/prompts/oss/ym-g2-26620-8e68e34d0a.webp</image:loc>
+      <image:title>Editorial Three Panel Beauty Collage</image:title>
+      <image:caption>An editorial beauty portrait collage featuring [an adult East Asian woman], presented in a vertical 2:3 triptych layout divided into exactly</image:caption>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://bananagallery.art/prompt/gh-13812</loc>
+    <lastmod>2026-12-11</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+    <image:image>
+      <image:loc>https://cdn.gptimagehub.com/prompts/oss/ym-g2-15777-f0a959849f.webp</image:loc>
+      <image:title>Vintage Naturalist Plate Pet Portrait</image:title>
+      <image:caption>Transform the reference photo into a vintage naturalist encyclopedia plate in the style of a 19th-century scientific animal-and-botany illus</image:caption>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://bananagallery.art/prompt/gh-37037</loc>
+    <lastmod>2026-11-28</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+    <image:image>
+      <image:loc>https://cms-assets.youmind.com/media/1787386283444_zo1kfh_HQNqPjjbYAA1TbV.png</image:loc>
+      <image:title>Kawaii Cactus Sticker</image:title>
+      <image:caption>Create a transparent-background sticker illustration of a cute kawaii cactus in a terracotta flower pot. The cactus is bright lime green wit</image:caption>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://bananagallery.art/prompt/gh-10349</loc>
+    <lastmod>2026-12-11</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+    <image:image>
+      <image:loc>https://cdn.gptimagehub.com/prompts/oss/ym-mm-1406-3de27ccc1d.webp</image:loc>
+      <image:title>Cinematic Portrait in Neon Night Market</image:title>
+      <image:caption>{ &quot;positive&quot;: { &quot;description&quot;: &quot;Cinematic portrait of a [woman] walking through a neon-lit night market.&quot;, &quot;subject&quot;: { &quot;gender&quot;: &quot;[female]&quot;</image:caption>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://bananagallery.art/prompt/gh-13816</loc>
+    <lastmod>2026-12-11</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+    <image:image>
+      <image:loc>https://cdn.gptimagehub.com/prompts/oss/ym-g2-25672-cd88be1752.webp</image:loc>
+      <image:title>Business Magazine MBTI Personality Poster</image:title>
+      <image:caption>A vertical poster in the style of a high-end Japanese business magazine cover featuring [ENTJ COMMANDER]. At the center is an [intelligent J</image:caption>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://bananagallery.art/prompt/gh-10026</loc>
+    <lastmod>2026-12-11</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+    <image:image>
+      <image:loc>https://cdn.gptimagehub.com/prompts/oss/ym-g2-21396-92c0498018.webp</image:loc>
+      <image:title>Cinematic Tamagoyaki Cooking Storyboard Grid</image:title>
+      <image:caption>A 15-panel cinematic cooking storyboard in a wide 16:9 contact-sheet layout, arranged in exactly 5 columns by 3 rows with thin white divider</image:caption>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://bananagallery.art/prompt/gh-10350</loc>
+    <lastmod>2026-12-11</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+    <image:image>
+      <image:loc>https://cdn.gptimagehub.com/prompts/oss/ym-mm-32750-0419dad710.webp</image:loc>
+      <image:title>Woman on Coastal Cliff at Sunset</image:title>
+      <image:caption>{ &quot;title&quot;: &quot;WHERE THE OCEAN MEETS FREEDOM&quot;, &quot;scene&quot;: &quot;A dramatic [coastal cliff] overlooking the endless ocean during a sunset. Powerful wav</image:caption>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://bananagallery.art/prompt/gh-13821</loc>
+    <lastmod>2026-12-11</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+    <image:image>
+      <image:loc>https://cdn.jsdelivr.net/gh/songguoxs/gpt4o-image-prompts@master/images/63.jpeg</image:loc>
+      <image:title>A dramatic cinematic scene featuring two riva…</image:title>
+      <image:caption>A dramatic cinematic scene featuring two rival products placed side by side in a custom-designed environment that visually reflects their id</image:caption>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://bananagallery.art/prompt/gh-37043</loc>
+    <lastmod>2026-11-28</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+    <image:image>
+      <image:loc>https://cms-assets.youmind.com/media/1780650736529_e2tts4_HJ5gPLQaAAAJbPK.jpg</image:loc>
+      <image:title>Cinematic Double Exposure Fashion Portrait</image:title>
+      <image:caption>A cinematic double-exposure fashion portrait featuring {argument name=&quot;subject&quot; default=&quot;a woman&quot;} with the uploaded face used 100% as refer</image:caption>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://bananagallery.art/prompt/gh-10355</loc>
+    <lastmod>2026-12-11</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+    <image:image>
+      <image:loc>https://cdn.gptimagehub.com/prompts/oss/ym-mm-18744-6298e25669.webp</image:loc>
+      <image:title>1960s Vintage Beehive Fashion Portrait</image:title>
+      <image:caption>A high-fashion cinematic portrait of a beautiful woman with a vintage 1960s-inspired aesthetic. Subject: she has [voluminous, dark mahogany </image:caption>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://bananagallery.art/prompt/gh-31463</loc>
+    <lastmod>2026-12-11</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+    <image:image>
+      <image:loc>https://cdn.gptimagehub.com/prompts/oss/ym-mm-9876-613e2fdcbb.webp</image:loc>
+      <image:title>Luxury Black Oudh Reed Diffuser</image:title>
+      <image:caption>Commercial luxury product photography of a black glass reed diffuser bottle labeled &quot;[BLACK OUDH – Private Collection – RITUALS]&quot; in elegant</image:caption>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://bananagallery.art/prompt/gh-10035</loc>
+    <lastmod>2026-12-11</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+    <image:image>
+      <image:loc>https://cdn.jsdelivr.net/gh/songguoxs/gpt4o-image-prompts@master/images/579.jpeg</image:loc>
+      <image:title>{ &quot;subject&quot;: { &quot;type&quot;: &quot;young woman&quot;, &quot;pose&quot;:…</image:title>
+      <image:caption>{ &quot;subject&quot;: { &quot;type&quot;: &quot;young woman&quot;, &quot;pose&quot;: &quot;sitting sideways on an arcade stool, one knee up, hugging legs loosely, winking with exaggera</image:caption>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://bananagallery.art/prompt/gh-10356</loc>
+    <lastmod>2026-12-11</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+    <image:image>
+      <image:loc>https://cdn.gptimagehub.com/prompts/oss/ym-mm-3160-8a2c44c75d.webp</image:loc>
+      <image:title>Cinematic Glamour Reference Portrait Presets</image:title>
+      <image:caption>Preset 1 (Summer A-Line Dress): Ultra-realistic cinematic glamour portrait maintaining the exact face of the woman from the reference photo.</image:caption>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://bananagallery.art/prompt/gh-31467</loc>
+    <lastmod>2026-12-11</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+    <image:image>
+      <image:loc>https://cdn.gptimagehub.com/prompts/oss/ym-g2-16290-f597ef32df.webp</image:loc>
+      <image:title>Shonen Manga Magazine Cover</image:title>
+      <image:caption>Cover for a shonen manga magazine titled &quot;[Weekly Shonen Junk]&quot;. Front cover layout featuring an energetic original anime character in a dyn</image:caption>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://bananagallery.art/prompt/gh-24382</loc>
+    <lastmod>2026-12-11</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+    <image:image>
+      <image:loc>https://cdn.gptimagehub.com/prompts/oss/ym-g2-28832-4f0044f8a7.webp</image:loc>
+      <image:title>Misty Glass Capsule Morning City Poster</image:title>
+      <image:caption>A serene cinematic morning travel poster for [北京] with a refined transparent-glass aesthetic, wide 16:9 composition. In the lower center, a </image:caption>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://bananagallery.art/prompt/gh-37447</loc>
+    <lastmod>2026-11-28</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+    <image:image>
+      <image:loc>https://cms-assets.youmind.com/media/1785573879920_cag3xb_HOmjosWbcAAImuU.jpg</image:loc>
+      <image:title>Rainy Coastal Schoolgirl Scene</image:title>
+      <image:caption>Create a cinematic photorealistic wide shot of {argument name=&quot;character name&quot; default=&quot;a Japanese high school girl&quot;} standing on the left s</image:caption>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://bananagallery.art/prompt/gh-31468</loc>
+    <lastmod>2026-12-11</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+    <image:image>
+      <image:loc>https://cdn.gptimagehub.com/prompts/oss/ym-mm-532-03a2e5578e.webp</image:loc>
+      <image:title>Business Book Train Advertisement Poster</image:title>
+      <image:caption>A 16:9 horizontal advertisement poster for a business book, professional Japanese train-ad style layout. Subject: the business book shown in</image:caption>
+    </image:image>
+  </url>
+  <url>
     <loc>https://bananagallery.art/prompt/gh-37048</loc>
     <lastmod>2026-11-28</lastmod>
     <changefreq>weekly</changefreq>
@@ -54801,204 +54999,6 @@
       <image:loc>https://cdn.gptimagehub.com/prompts/oss/ym-g2-21087-8bcc6f1ab2.webp</image:loc>
       <image:title>Candid Night Rooftop Cigarette Portrait</image:title>
       <image:caption>Using the reference photo as a base, preserve the subject&apos;s exact facial features, personality, skin tone, and body type. - Subject &amp; Pose: </image:caption>
-    </image:image>
-  </url>
-  <url>
-    <loc>https://bananagallery.art/prompt/gh-48382</loc>
-    <lastmod>2026-11-28</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.7</priority>
-    <image:image>
-      <image:loc>https://cms-assets.youmind.com/media/1784278026079_o54cd9_HLZkv2sbYAAe5Rk.jpg</image:loc>
-      <image:title>Lumia Freeze Frame Cover</image:title>
-      <image:caption>Create a polished anime magazine-cover illustration for Wuthering Waves featuring {argument name=&quot;character name&quot; default=&quot;Lumia&quot;} as a styl</image:caption>
-    </image:image>
-  </url>
-  <url>
-    <loc>https://bananagallery.art/prompt/gh-14458</loc>
-    <lastmod>2026-12-11</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.7</priority>
-    <image:image>
-      <image:loc>https://cdn.gptimagehub.com/prompts/oss/ym-g2-32736-1c77157744.webp</image:loc>
-      <image:title>Six Genre Concept Sheet of an Older Man</image:title>
-      <image:caption>A cinematic 6-panel character concept sheet presented as a clean 3x2 grid with thin white dividers, depicting the same older male character,</image:caption>
-    </image:image>
-  </url>
-  <url>
-    <loc>https://bananagallery.art/prompt/gh-15234</loc>
-    <lastmod>2026-12-11</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.7</priority>
-    <image:image>
-      <image:loc>https://cdn.gptimagehub.com/prompts/oss/ym-mm-18998-30c2cf4a49.webp</image:loc>
-      <image:title>Dynamic Beach Soccer Action Portrait</image:title>
-      <image:caption>{ &quot;type&quot;: &quot;image_prompt&quot;, &quot;description&quot;: { &quot;subject&quot;: { &quot;identity&quot;: &quot;[Sydney Sweeney]&quot;, &quot;expression&quot;: &quot;Highly intense and focused facial exp</image:caption>
-    </image:image>
-  </url>
-  <url>
-    <loc>https://bananagallery.art/prompt/gh-48386</loc>
-    <lastmod>2026-11-28</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.7</priority>
-    <image:image>
-      <image:loc>https://cms-assets.youmind.com/media/1787639835925_sn16aq_HQJk2h7agAAhLZw.jpg</image:loc>
-      <image:title>Casual Streetwear Studio Portrait</image:title>
-      <image:caption>A close-up portrait of a {argument name=&quot;ethnicity&quot; default=&quot;young East Asian woman&quot;} with fair skin, soft natural makeup featuring subtle p</image:caption>
-    </image:image>
-  </url>
-  <url>
-    <loc>https://bananagallery.art/prompt/gh-32521</loc>
-    <lastmod>2026-12-11</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.7</priority>
-    <image:image>
-      <image:loc>https://cdn.gptimagehub.com/prompts/oss/ym-mm-12947-688bffea8b.webp</image:loc>
-      <image:title>Technical Architectural Smash Burger Blueprint</image:title>
-      <image:caption>Technical architectural blueprint of a Classic Smash Burger rendered on deep navy drafting paper. Center-left features a hyperrealistic food</image:caption>
-    </image:image>
-  </url>
-  <url>
-    <loc>https://bananagallery.art/prompt/gh-33939</loc>
-    <lastmod>2026-11-28</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.7</priority>
-    <image:image>
-      <image:loc>https://cms-assets.youmind.com/media/1769582039648_l9kurk_G_qC0iYXQAANqqt.jpg</image:loc>
-      <image:title>Ultra-Realistic South Asian Woman in Saree Po…</image:title>
-      <image:caption>{ &quot;image_format&quot;: { &quot;resolution&quot;: &quot;4K UHD&quot;, &quot;aspect_ratio&quot;: &quot;2:3&quot;, &quot;orientation&quot;: &quot;portrait&quot;, &quot;render_quality&quot;: &quot;ultra-realistic&quot;, &quot;detail_l</image:caption>
-    </image:image>
-  </url>
-  <url>
-    <loc>https://bananagallery.art/prompt/gh-48394</loc>
-    <lastmod>2026-11-28</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.7</priority>
-    <image:image>
-      <image:loc>https://cms-assets.youmind.com/media/1777971087956_4x8w0g_HGtRO8naoAAmqkW.jpg</image:loc>
-      <image:title>Japanese Market Landscape Slide</image:title>
-      <image:caption>{&quot;type&quot;:&quot;corporate consulting presentation slide&quot;,&quot;language&quot;:&quot;Japanese with small English subtitles&quot;,&quot;format&quot;:&quot;16:9 widescreen slide, clean </image:caption>
-    </image:image>
-  </url>
-  <url>
-    <loc>https://bananagallery.art/prompt/gh-32523</loc>
-    <lastmod>2026-12-11</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.7</priority>
-    <image:image>
-      <image:loc>https://cdn.gptimagehub.com/prompts/oss/ym-g2-15367-526b00de6f.webp</image:loc>
-      <image:title>Six Artistic Styles Portrait Sheet</image:title>
-      <image:caption>{&quot;type&quot;:&quot;six-style portrait comparison sheet&quot;,&quot;subject&quot;:&quot;the same middle-aged Korean mother portrayed in 6 distinct visual styles&quot;,&quot;identity</image:caption>
-    </image:image>
-  </url>
-  <url>
-    <loc>https://bananagallery.art/prompt/gh-33957</loc>
-    <lastmod>2026-12-11</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.7</priority>
-    <image:image>
-      <image:loc>https://cdn.gptimagehub.com/prompts/oss/ym-g2-15621-ae8704ea77.webp</image:loc>
-      <image:title>Nostalgic Youth Memories Photo Grid</image:title>
-      <image:caption>A nostalgic collage of 16 candid youth snapshots arranged in a clean 4x4 photo grid, square format, styled like fictional memories from a Ja</image:caption>
-    </image:image>
-  </url>
-  <url>
-    <loc>https://bananagallery.art/prompt/gh-28473</loc>
-    <lastmod>2026-11-28</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.7</priority>
-    <image:image>
-      <image:loc>https://cms-assets.youmind.com/media/1777022543863_leys34_HGlyhGmXwAEOgh2.jpg</image:loc>
-      <image:title>Minimal Streetwear Merch Moodboard</image:title>
-      <image:caption>{&quot;type&quot;:&quot;streetwear merch campaign moodboard&quot;,&quot;brand&quot;:{&quot;name&quot;:&quot;{argument name=\&quot;brand name\&quot; default=\&quot;curated.supply\&quot;}&quot;,&quot;logo&quot;:&quot;minimal ei</image:caption>
-    </image:image>
-  </url>
-  <url>
-    <loc>https://bananagallery.art/prompt/gh-14468</loc>
-    <lastmod>2026-12-11</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.7</priority>
-    <image:image>
-      <image:loc>https://cdn.gptimagehub.com/prompts/oss/ym-g2-31402-705c3fba78.webp</image:loc>
-      <image:title>Celestial Inverted Palace Over Clouds</image:title>
-      <image:caption>Cinematic wide frame matte painting of an oriental immortal realm hyper-scale environmental scene, photorealistic fantasy environment, in a </image:caption>
-    </image:image>
-  </url>
-  <url>
-    <loc>https://bananagallery.art/prompt/gh-15241</loc>
-    <lastmod>2026-12-11</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.7</priority>
-    <image:image>
-      <image:loc>https://cdn.gptimagehub.com/prompts/oss/ym-g2-28229-31dce29e1b.webp</image:loc>
-      <image:title>Nostalgic Urban Romance Movie Still</image:title>
-      <image:caption>Cinematic still from an urban romance drama. In the center of the frame, the woman from the reference photo with long, glossy straight black</image:caption>
-    </image:image>
-  </url>
-  <url>
-    <loc>https://bananagallery.art/prompt/gh-28502</loc>
-    <lastmod>2026-11-28</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.7</priority>
-    <image:image>
-      <image:loc>https://cms-assets.youmind.com/media/1783588817830_zfkndl_HMsDaG4bkAAg2j_.jpg</image:loc>
-      <image:title>Toyama Takayama Sushi Airport</image:title>
-      <image:caption>Create an ultra-detailed, photorealistic yet hyperreal travel-poster image of a fantastical Japanese regional airport terminal that combines</image:caption>
-    </image:image>
-  </url>
-  <url>
-    <loc>https://bananagallery.art/prompt/gh-14474</loc>
-    <lastmod>2026-12-11</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.7</priority>
-    <image:image>
-      <image:loc>https://cdn.gptimagehub.com/prompts/oss/ym-g2-29950-1b33a7e7a0.webp</image:loc>
-      <image:title>Baroque Music Scandal Thumbnail Poster</image:title>
-      <image:caption>Dramatic investigative YouTube-thumbnail and editorial cover collage about a hidden Baroque authorship scandal, centered on [Telemann]. Wide</image:caption>
-    </image:image>
-  </url>
-  <url>
-    <loc>https://bananagallery.art/prompt/gh-15247</loc>
-    <lastmod>2026-12-11</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.7</priority>
-    <image:image>
-      <image:loc>https://cdn.gptimagehub.com/prompts/oss/ym-mm-3562-0b1dc2cf91.webp</image:loc>
-      <image:title>Candid Night Portrait with Explosion Backgrou…</image:title>
-      <image:caption>{ &quot;generation_request&quot;: { &quot;output_settings&quot;: { &quot;aspect_ratio&quot;: &quot;4:5&quot;, &quot;render_style&quot;: &quot;photorealistic iPhone snapshot&quot;, &quot;film_grain&quot;: &quot;subtl</image:caption>
-    </image:image>
-  </url>
-  <url>
-    <loc>https://bananagallery.art/prompt/gh-28605</loc>
-    <lastmod>2026-11-28</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.7</priority>
-    <image:image>
-      <image:loc>https://cms-assets.youmind.com/media/1779354340395_d87j5t_HIvzxpebcAEEAx_.jpg</image:loc>
-      <image:title>Urban Backpack Lifestyle Advertisement Poster</image:title>
-      <image:caption>A cool {argument name=&quot;subject&quot; default=&quot;teen&quot;} lifestyle advertisement poster. A confident {argument name=&quot;character&quot; default=&quot;teenage girl</image:caption>
-    </image:image>
-  </url>
-  <url>
-    <loc>https://bananagallery.art/prompt/gh-32538</loc>
-    <lastmod>2026-11-28</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.7</priority>
-    <image:image>
-      <image:loc>https://cms-assets.youmind.com/media/1786351149980_09ykec_HPSC8Koa4AA12db.jpg</image:loc>
-      <image:title>Radio Booth Studio Portrait</image:title>
-      <image:caption>Photorealistic cinematic portrait of a young woman sitting inside a {argument name=&quot;location&quot; default=&quot;recording studio or radio booth&quot;}, we</image:caption>
-    </image:image>
-  </url>
-  <url>
-    <loc>https://bananagallery.art/prompt/gh-33989</loc>
-    <lastmod>2026-12-11</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.7</priority>
-    <image:image>
-      <image:loc>https://cdn.gptimagehub.com/prompts/oss/ym-g2-18417-3c5ca0b51c.webp</image:loc>
-      <image:title>Candid Night on the Couch</image:title>
-      <image:caption>A candid, photorealistic vertical 35mm film-style indoor snapshot of a cozy, lived-in apartment living room at night. The main subject is [a</image:caption>
     </image:image>
   </url>
 </urlset>

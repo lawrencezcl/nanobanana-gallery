@@ -1,5 +1,6 @@
 import type { Category, FilterState, PromptCase, SyncRun } from '../types/case';
 import { hammingDistanceHex } from './dedup';
+import { classifyPromptContent } from './promptContent';
 
 /**
  * Deterministic pseudo-random score for reproducible "Random Inspiration" sorting.
@@ -15,7 +16,7 @@ function seededHash(str: string, seed: number): number {
 }
 
 /**
- * Filters and sorts published cases across full-text query, category, model, aspect ratio, resolution, and tags.
+ * Filters and sorts published cases across full-text query, category, model, aspect ratio, resolution, content type, and tags.
  */
 export function filterAndSortCases(
   cases: PromptCase[],
@@ -34,6 +35,9 @@ export function filterAndSortCases(
     .toLowerCase()
     .split(/\s+/)
     .filter(Boolean);
+
+  const targetContentType =
+    filters.contentType && filters.contentType !== 'all' ? filters.contentType : null;
 
   const filtered = cases.filter((item) => {
     if (!includeNonPublished && item.status !== 'published') return false;
@@ -58,6 +62,11 @@ export function filterAndSortCases(
       !filters.resolutions.includes(item.resolution)
     ) {
       return false;
+    }
+
+    if (targetContentType) {
+      const detected = item.contentType ?? classifyPromptContent(item.promptText).contentType;
+      if (detected !== targetContentType) return false;
     }
 
     if (filters.styleTags.length > 0) {

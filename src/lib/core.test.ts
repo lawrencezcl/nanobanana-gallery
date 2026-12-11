@@ -827,6 +827,192 @@ test('SEO v2 routes (/pricing, /login, /account) and CreativeWork+HowTo+Dataset 
   assert.ok(graphTypes.includes('BreadcrumbList'));
 });
 
+test('classifyPromptContent distinguishes ready prompts, variable templates, valid JSON, and malformed JSON', async () => {
+  const { classifyPromptContent, fillPromptPlaceholders, auditPromptQuality } = await import(
+    './promptContent'
+  );
 
+  const ready = classifyPromptContent(
+    'Editorial 35mm film portrait in Shinjuku rainy alley, neon reflections on wet asphalt, Kodak Portra 400.',
+  );
+  assert.equal(ready.contentType, 'ready_prompt');
+  assert.equal(ready.placeholders.length, 0);
 
+  const tpl = classifyPromptContent(
+    'Luxury perfume bottle for [BRAND NAME] placed on {{material}} stone, soft rim light in <MOOD> tones.',
+  );
+  assert.equal(tpl.contentType, 'template');
+  assert.equal(tpl.placeholders.length, 3);
+  assert.equal(tpl.placeholders[0], '[BRAND NAME]');
+  assert.equal(tpl.placeholders[1], '{{material}}');
+  assert.equal(tpl.placeholders[2], '<MOOD>');
 
+  const filled = fillPromptPlaceholders(
+    'Luxury bottle for [BRAND NAME]\nMaterial: {{material}}',
+    { '[BRAND NAME]': 'SOLARIS', '{{material}}': 'travertine marble' },
+  );
+  assert.equal(filled.text, 'Luxury bottle for SOLARIS\nMaterial: travertine marble');
+  assert.equal(filled.filledCount, 2);
+
+  const validJson = classifyPromptContent('{"subject":"amber bottle","lighting":"golden hour"}');
+  assert.equal(validJson.contentType, 'structured_prompt');
+  assert.equal(validJson.jsonValid, true);
+  assert.ok(validJson.formattedJson?.includes('"subject": "amber bottle"'));
+
+  const badJson = classifyPromptContent('{"subject":"amber bottle", "lighting": }');
+  assert.equal(badJson.contentType, 'structured_prompt');
+  assert.equal(badJson.jsonValid, false);
+
+  const audit = auditPromptQuality({
+    promptText: '<div>hi</div>',
+    author: '',
+    sourceUrl: 'https://github.com/example/repo',
+  });
+  assert.equal(audit.emptyOrTooShort, true);
+  assert.equal(audit.hasRawHtml, true);
+  assert.equal(audit.missingAuthor, true);
+  assert.equal(audit.missingSourceUrl, false);
+});
+
+test('filterAndSortCases filters accurately by contentType (ready_prompt, template, structured_prompt)', () => {
+  const cases = [
+    mockCase({ id: 'r1', promptText: 'Clean minimalist ceramic vase on sunlit oak table, 50mm macro' }),
+    mockCase({ id: 't1', promptText: 'Minimalist poster for [BRAND NAME] featuring {{product}} hero shot' }),
+    mockCase({ id: 'j1', promptText: '{"scene":"cyberpunk alley","camera":"35mm anamorphic"}' }),
+  ];
+
+  const onlyTemplates = filterAndSortCases(
+    cases,
+    {
+      query: '',
+      categorySlug: null,
+      models: [],
+      aspectRatios: [],
+      resolutions: [],
+      styleTags: [],
+      contentType: 'template',
+      sort: 'latest',
+    },
+    CATEGORIES,
+  );
+  assert.deepEqual(
+    onlyTemplates.map((c) => c.id),
+    ['t1'],
+  );
+
+  const onlyJson = filterAndSortCases(
+    cases,
+    {
+      query: '',
+      categorySlug: null,
+      models: [],
+      aspectRatios: [],
+      resolutions: [],
+      styleTags: [],
+      contentType: 'structured_prompt',
+      sort: 'latest',
+    },
+    CATEGORIES,
+  );
+  assert.deepEqual(
+    onlyJson.map((c) => c.id),
+    ['j1'],
+  );
+});
+
+test('resolveServerEntitlements, isSafePublicHttpsUrl, and mapStripeEventToPlanUpdate enforce server-side billing & SSRF rules', async () => {
+  const { resolveServerEntitlements, isSafePublicHttpsUrl, mapStripeEventToPlanUpdate } =
+    await import('./entitlements');
+
+  const nowMs = Date.parse('2026-06-01T00:00:00Z');
+  const activePro = resolveServerEntitlements({
+    plan: 'pro',
+    planExpiresAt: '2026-07-01T00:00:00Z',
+    nowMs,
+  });
+  assert.equal(activePro.effectivePlan, 'pro');
+  assert.equal(activePro.status, 'active');
+  assert.equal(activePro.canBatchExport, true);
+
+  const expiredPro = resolveServerEntitlements({
+    plan: 'pro',
+    planExpiresAt: '2026-05-01T00:00:00Z',
+    nowMs,
+  });
+  assert.equal(expiredPro.effectivePlan, 'free');
+  assert.equal(expiredPro.status, 'expired');
+  assert.equal(expiredPro.canBatchExport, false);
+
+  const activeStudio = resolveServerEntitlements({
+    plan: 'studio',
+    planExpiresAt: null,
+    nowMs,
+  });
+  assert.equal(activeStudio.effectivePlan, 'studio');
+  assert.equal(activeStudio.canManageApiKeys, true);
+  assert.equal(activeStudio.monthlyApiQuota, 10000);
+
+  // SSRF protection on public HTTPS URLs
+  assert.equal(isSafePublicHttpsUrl('https://github.com/example/repo'), true);
+  assert.equal(isSafePublicHttpsUrl('http://github.com/example/repo'), false);
+  assert.equal(isSafePublicHttpsUrl('https://localhost/admin'), false);
+  assert.equal(isSafePublicHttpsUrl('https://127.0.0.1/internal'), false);
+  assert.equal(isSafePublicHttpsUrl('https://169.254.169.254/latest/meta-data/'), false);
+  assert.equal(isSafePublicHttpsUrl('https://10.0.0.1/secret'), false);
+  assert.equal(isSafePublicHttpsUrl('https://192.168.1.5/router'), false);
+  assert.equal(isSafePublicHttpsUrl('javascript:alert(1)'), false);
+
+  // Stripe lifecycle webhook mapping
+  const completed = mapStripeEventToPlanUpdate({
+    type: 'checkout.session.completed',
+    plan: 'studio',
+    nowMs,
+  });
+  assert.equal(completed.shouldUpdate, true);
+  assert.equal(completed.plan, 'studio');
+  assert.equal(completed.status, 'active');
+
+  const failed = mapStripeEventToPlanUpdate({
+    type: 'invoice.payment_failed',
+    plan: 'pro',
+    nowMs,
+  });
+  assert.equal(failed.shouldUpdate, true);
+  assert.equal(failed.status, 'past_due');
+
+  const canceled = mapStripeEventToPlanUpdate({
+    type: 'customer.subscription.deleted',
+    nowMs,
+  });
+  assert.equal(canceled.shouldUpdate, true);
+  assert.equal(canceled.plan, 'free');
+  assert.equal(canceled.status, 'canceled');
+
+  const refunded = mapStripeEventToPlanUpdate({
+    type: 'charge.refunded',
+    nowMs,
+  });
+  assert.equal(refunded.shouldUpdate, true);
+  assert.equal(refunded.plan, 'free');
+  assert.equal(refunded.status, 'canceled');
+});
+
+test('catalog-manifest.json and catalog-audit-report.json reconcile exact 50,224 single-source counts', async () => {
+  const fs = await import('node:fs');
+  const path = await import('node:path');
+  const manifestPath = path.resolve(process.cwd(), 'public/data/catalog-manifest.json');
+  const auditPath = path.resolve(process.cwd(), 'public/data/catalog-audit-report.json');
+  const manifest = JSON.parse(fs.readFileSync(manifestPath, 'utf8'));
+  const audit = JSON.parse(fs.readFileSync(auditPath, 'utf8'));
+
+  assert.equal(manifest.metrics.total_prompts, 50224);
+  assert.equal(manifest.metrics.published_prompts, 50224);
+  assert.equal(manifest.metrics.indexable_prompts, 50224);
+  assert.equal(manifest.metrics.verified_detail_pages, 50224);
+  assert.equal(manifest.metrics.suppressed_prompts, 0);
+  assert.equal(audit.categoryIntegrity.matchesPublishedPrompts, true);
+  assert.equal(audit.categoryIntegrity.categorySum, 50224);
+  assert.ok(audit.contentTypeCounts.ready_prompt > 0);
+  assert.ok(audit.contentTypeCounts.template > 0);
+  assert.ok(audit.contentTypeCounts.structured_prompt > 0);
+});

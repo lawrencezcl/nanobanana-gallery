@@ -16,6 +16,7 @@ import type {
   FilterState,
   Language,
   NanoModel,
+  PromptContentType,
   ResolutionTier,
   SortOption,
 } from '../types/case';
@@ -29,6 +30,12 @@ const MODEL_OPTIONS: { value: NanoModel; label: string }[] = [
 
 const ASPECT_OPTIONS: AspectRatio[] = ['3:4', '4:3', '1:1', '16:9', '9:16'];
 const RESOLUTION_OPTIONS: ResolutionTier[] = ['1K', '2K', '4K', '8K'];
+const CONTENT_TYPE_OPTIONS: { value: PromptContentType | 'all'; zh: string; en: string }[] = [
+  { value: 'all', zh: '全部类型', en: 'All Types' },
+  { value: 'ready_prompt', zh: '可直接复制', en: 'Ready to Use' },
+  { value: 'template', zh: '含变量模板', en: 'Template' },
+  { value: 'structured_prompt', zh: '结构化 JSON', en: 'JSON Prompt' },
+];
 
 interface FilterBarProps {
   lang: Language;
@@ -75,7 +82,8 @@ export function FilterBar({
     filters.models.length +
     filters.aspectRatios.length +
     filters.resolutions.length +
-    filters.styleTags.length;
+    filters.styleTags.length +
+    (filters.contentType && filters.contentType !== 'all' ? 1 : 0);
 
   const hasAnyFilter =
     filters.query.trim().length > 0 ||
@@ -345,9 +353,9 @@ export function FilterBar({
         </div>
       )}
 
-      {/* Expandable Multi-Facet Filter Bar (Model × Aspect Ratio × Resolution) */}
+      {/* Expandable Multi-Facet Filter Bar (Model × Aspect Ratio × Resolution × Content Type) */}
       {showAdvanced && (
-        <div className="p-4 bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-xl grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div className="p-4 bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-xl grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4">
           {/* Model */}
           <div className="space-y-2">
             <p className="text-xs font-semibold text-zinc-500 dark:text-zinc-400">{t.filters.model}</p>
@@ -428,6 +436,39 @@ export function FilterBar({
                     }`}
                   >
                     {res}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          {/* Prompt Content Type (Ready / Template / Structured JSON) */}
+          <div className="space-y-2">
+            <p className="text-xs font-semibold text-zinc-500 dark:text-zinc-400">
+              {isZh ? '内容形态' : 'Prompt Type'}
+            </p>
+            <div className="flex flex-wrap gap-2">
+              {CONTENT_TYPE_OPTIONS.map((opt) => {
+                const current = filters.contentType ?? 'all';
+                const active = current === opt.value;
+                return (
+                  <button
+                    key={opt.value}
+                    type="button"
+                    aria-pressed={active}
+                    onClick={() =>
+                      onChange({
+                        ...filters,
+                        contentType: opt.value,
+                      })
+                    }
+                    className={`min-h-[36px] px-3 text-xs font-medium rounded-lg border transition-colors whitespace-nowrap cursor-pointer ${
+                      active
+                        ? 'bg-zinc-950 dark:bg-[#F5C400] text-white dark:text-zinc-950 border-zinc-950 dark:border-[#F5C400]'
+                        : 'bg-zinc-50 dark:bg-zinc-950 text-zinc-700 dark:text-zinc-300 border-zinc-200 dark:border-zinc-800 hover:border-zinc-400 dark:hover:border-zinc-600'
+                    }`}
+                  >
+                    {isZh ? opt.zh : opt.en}
                   </button>
                 );
               })}
@@ -516,6 +557,21 @@ export function FilterBar({
               <X className="w-3 h-3" aria-hidden="true" />
             </button>
           ))}
+
+          {filters.contentType && filters.contentType !== 'all' && (
+            <button
+              type="button"
+              onClick={() => onChange({ ...filters, contentType: 'all' })}
+              className="inline-flex items-center gap-1 px-2.5 py-1 bg-zinc-200/80 dark:bg-zinc-800 text-zinc-900 dark:text-zinc-100 rounded-md hover:bg-zinc-300 dark:hover:bg-zinc-700 cursor-pointer"
+            >
+              <span>
+                {CONTENT_TYPE_OPTIONS.find((o) => o.value === filters.contentType)?.[
+                  isZh ? 'zh' : 'en'
+                ] || filters.contentType}
+              </span>
+              <X className="w-3 h-3" aria-hidden="true" />
+            </button>
+          )}
 
           {filters.styleTags.map((tag) => (
             <button

@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   ArrowLeft,
+  Box,
   ChevronDown,
   ChevronLeft,
   ChevronRight,
@@ -8,12 +9,14 @@ import {
   Copy,
   Check,
   Eye,
+  LayoutGrid,
   Pause,
   Play,
   RefreshCw,
   RotateCcw,
 } from 'lucide-react';
 import type { Language, PromptCase } from '../types/case';
+import { CaseArtwork } from './CaseArtwork';
 import {
   PAVILION_LIGHTING_CONFIGS,
   PAVILION_SCENE_MODES,
@@ -35,6 +38,7 @@ import { PavilionEngine } from '../three/PavilionEngine';
 interface Pavilion3DViewProps {
   lang: Language;
   allCases: PromptCase[];
+  totalPublished?: number;
   copiedId: string | null;
   tasteProfile: VisitorTasteProfile;
   initialLighting?: PavilionLightingPreset;
@@ -57,6 +61,7 @@ const PAVILION_THEME_SHORT_LABELS: Record<string, { zh: string; en: string }> = 
 export function Pavilion3DView({
   lang,
   allCases,
+  totalPublished = 50224,
   copiedId,
   tasteProfile,
   initialLighting = 'daylight',
@@ -99,6 +104,17 @@ export function Pavilion3DView({
   const [hoveredIndex, setHoveredIndex] = useState<number | null>(null);
   const [hudCollapsed, setHudCollapsed] = useState<boolean>(false);
   const [webglError, setWebglError] = useState<boolean>(false);
+  const [staticMode, setStaticMode] = useState<boolean>(false);
+  const [prefersReducedMotion] = useState<boolean>(() => {
+    try {
+      return typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    } catch {
+      return false;
+    }
+  });
+  const [tabHidden, setTabHidden] = useState<boolean>(false);
+
+  const effectiveStaticMode = staticMode || webglError;
 
   const callbacksRef = useRef({
     setSelectedIndex,
@@ -111,20 +127,40 @@ export function Pavilion3DView({
     setWebglError,
   };
 
-  // Mount Three.js WebGLRenderer strictly once; HUD & theme/wave updates never recreate the canvas
+  // Track page visibility so the 2-minute rotation timer pauses cleanly in background tabs
   useEffect(() => {
+    const onVisibilityChange = () => {
+      setTabHidden(document.visibilityState === 'hidden');
+    };
+    document.addEventListener('visibilitychange', onVisibilityChange);
+    return () => document.removeEventListener('visibilitychange', onVisibilityChange);
+  }, []);
+
+  // Mount Three.js WebGLRenderer only when 3D mode is active; dispose cleanly when switching to Static Mode
+  useEffect(() => {
+    if (effectiveStaticMode) {
+      if (engineRef.current) {
+        engineRef.current.dispose();
+        engineRef.current = null;
+      }
+      return;
+    }
+
     const mount = canvasMountRef.current;
-    if (!mount || !initialArtworksRef.current) return;
+    const seedArtworks = artworks.length > 0 ? artworks : initialArtworksRef.current;
+    if (!mount || !seedArtworks) return;
+
+    lastSyncedKeyRef.current = seedArtworks.map((a) => a.id).join('|');
 
     let engine: PavilionEngine | null = null;
     try {
       engine = new PavilionEngine(
         mount,
-        initialArtworksRef.current,
+        seedArtworks,
         {
-          mode: 'rotunda',
-          lighting: initialLighting,
-          explodeRatio: 0,
+          mode: sceneMode,
+          lighting,
+          explodeRatio,
         },
         {
           onSelectArtwork: (idx) => callbacksRef.current.setSelectedIndex(idx),
@@ -142,18 +178,18 @@ export function Pavilion3DView({
       if (engine) engine.dispose();
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [effectiveStaticMode]);
 
   // Push live artwork swaps into the 6 monoliths in-place whenever theme or 2-minute wave changes
   useEffect(() => {
-    if (!engineRef.current || artworksKey === lastSyncedKeyRef.current) return;
+    if (effectiveStaticMode || !engineRef.current || artworksKey === lastSyncedKeyRef.current) return;
     lastSyncedKeyRef.current = artworksKey;
     engineRef.current.updateArtworks(artworks);
-  }, [artworks, artworksKey]);
+  }, [artworks, artworksKey, effectiveStaticMode]);
 
-  // Continuous 2-minute (120s) automatic exhibition artwork rotation timer
+  // Continuous 2-minute (120s) automatic exhibition artwork rotation timer (paused when hidden or user-paused)
   useEffect(() => {
-    if (rotationPaused) return;
+    if (rotationPaused || tabHidden) return;
     const timer = window.setInterval(() => {
       setSecondsLeft((prev) => {
         if (prev <= 1) {
@@ -164,7 +200,7 @@ export function Pavilion3DView({
       });
     }, 1000);
     return () => window.clearInterval(timer);
-  }, [rotationPaused]);
+  }, [rotationPaused, tabHidden]);
 
   const handleSelectTheme = (nextThemeId: PavilionThemeFilterId) => {
     if (nextThemeId === activeThemeId) return;
@@ -303,33 +339,118 @@ export function Pavilion3DView({
       data-selected-artwork={selectedIndex === null ? 'none' : String(selectedIndex)}
       data-explode={String(Math.round(explodeRatio * 100))}
       data-hud-collapsed={hudCollapsed ? 'true' : 'false'}
+      data-static-mode={effectiveStaticMode ? 'true' : 'false'}
       className="relative w-screen h-[100dvh] overflow-hidden select-none"
       style={{
         backgroundColor: `#${lightingCfg.backgroundHex.toString(16).padStart(6, '0')}`,
       }}
     >
       {/* Dedicated Empty WebGL Mount Container (never re-rendered by HUD state) */}
-      <div ref={canvasMountRef} className="absolute inset-0 w-full h-full" />
+      {!effectiveStaticMode && (
+        <div ref={canvasMountRef} className="absolute inset-0 w-full h-full" />
+      )}
 
-      {/* Graceful WebGL Unavailable / Context Lost Fallback */}
-      {webglError && (
-        <div className="absolute inset-0 z-30 flex items-center justify-center p-6 bg-[#101116] text-zinc-100">
-          <div className="max-w-md w-full p-6 rounded-2xl bg-[#181920] border border-white/12 space-y-4 text-center">
-            <h1 className="font-display text-lg font-bold">
-              {isZh ? '3D 渲染上下文暂不可用' : '3D WebGL Context Unavailable'}
-            </h1>
-            <p className="text-xs text-zinc-400 leading-relaxed">
-              {isZh
-                ? '当前浏览器环境未启用硬件或软件 WebGL，您可以随时返回 2D 瀑布流继续浏览全部 35,200+ 条精选提示词。'
-                : 'WebGL is currently unavailable in this browser session. You can return to the 2D archive to browse all 35,200+ prompts.'}
-            </p>
-            <button
-              type="button"
-              onClick={onExitToGallery}
-              className="btn-tactile px-4 py-2.5 text-xs font-semibold rounded-lg bg-[#F5C400] text-zinc-950 cursor-pointer"
-            >
-              {isZh ? '返回二维画廊' : 'Return to Gallery'}
-            </button>
+      {/* Accessible Static Exhibition Fallback Mode (auto-enabled on WebGL failure or toggled by user) */}
+      {effectiveStaticMode && (
+        <div
+          data-testid="pavilion-static-gallery"
+          className={`absolute inset-0 z-10 overflow-y-auto pt-24 pb-44 px-4 sm:px-8 ${
+            isDarkSurface ? 'bg-[#0C0D12] text-zinc-100' : 'bg-[#F8F7F4] text-zinc-950'
+          }`}
+        >
+          <div className="max-w-6xl mx-auto space-y-5">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <p className={`text-xs font-mono ${subtleTextClass}`}>
+                  {webglError
+                    ? isZh
+                      ? `WebGL 不可用 · 已自动切换至轻量静态展陈模式（全库 ${totalPublished.toLocaleString()} 条提示词）`
+                      : `WebGL unavailable · Showing lightweight static exhibition (${totalPublished.toLocaleString()} prompts indexed)`
+                    : isZh
+                      ? `轻量静态展陈模式 · ${activeThemeLabel} · 第 ${waveIndex + 1} 轮（每 2 分钟自动轮换）`
+                      : `Static Exhibition Mode · ${activeThemeLabel} · Wave ${waveIndex + 1} (auto-rotates every 2 min)`}
+                </p>
+                {prefersReducedMotion && (
+                  <p className={`text-[11px] mt-1 ${subtleTextClass}`}>
+                    {isZh
+                      ? '已检测到系统开启“减少动态效果”，静态模式可大幅降低设备功耗。'
+                      : 'Reduced motion preference detected; static mode minimizes GPU and battery usage.'}
+                  </p>
+                )}
+              </div>
+              {!webglError && (
+                <button
+                  type="button"
+                  onClick={() => setStaticMode(false)}
+                  className="btn-tactile min-h-[36px] px-3 text-xs font-semibold rounded-lg bg-[#F5C400] text-zinc-950 inline-flex items-center gap-1.5 cursor-pointer"
+                >
+                  <Box className="w-3.5 h-3.5" aria-hidden="true" />
+                  <span>{isZh ? '返回实时 3D 模式' : 'Return to Live 3D'}</span>
+                </button>
+              )}
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+              {artworks.map((item, idx) => (
+                <article
+                  key={item.id}
+                  className={`rounded-2xl border overflow-hidden flex flex-col ${
+                    isDarkSurface
+                      ? 'bg-[#14151C] border-white/10'
+                      : 'bg-white border-zinc-200 shadow-xs'
+                  }`}
+                >
+                  <button
+                    type="button"
+                    onClick={() => onInspectCase(item)}
+                    className="block w-full aspect-[4/3] overflow-hidden bg-zinc-100 dark:bg-zinc-900 cursor-pointer"
+                  >
+                    <CaseArtwork
+                      item={item}
+                      alt={isZh ? item.titleZh : item.titleEn}
+                      className="w-full h-full object-cover"
+                    />
+                  </button>
+                  <div className="p-4 flex-1 flex flex-col justify-between gap-3">
+                    <div className="space-y-1">
+                      <p className={`text-[11px] font-mono tabular-nums ${subtleTextClass}`}>
+                        0{idx + 1} · {item.model} · {item.resolution}
+                      </p>
+                      <h2 className="font-display text-sm font-bold line-clamp-1">
+                        {isZh ? item.titleZh : item.titleEn}
+                      </h2>
+                      <p className={`text-xs line-clamp-2 ${subtleTextClass}`}>{item.promptText}</p>
+                    </div>
+                    <div className="flex items-center gap-2 pt-2 border-t border-zinc-200/60 dark:border-white/10">
+                      <button
+                        type="button"
+                        onClick={() => onInspectCase(item)}
+                        className="btn-tactile flex-1 min-h-[36px] px-3 text-xs font-semibold rounded-lg bg-[#F5C400] hover:bg-[#E5B800] text-zinc-950 inline-flex items-center justify-center gap-1.5 cursor-pointer"
+                      >
+                        <Eye className="w-3.5 h-3.5" aria-hidden="true" />
+                        <span>{isZh ? '查看提示词' : 'Inspect Prompt'}</span>
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => onCopyPrompt(item)}
+                        className={`btn-tactile min-h-[36px] px-3 text-xs font-medium rounded-lg border inline-flex items-center gap-1.5 cursor-pointer ${
+                          isDarkSurface
+                            ? 'border-white/15 hover:bg-white/10 text-zinc-100'
+                            : 'border-zinc-900/15 hover:bg-zinc-900/6 text-zinc-900'
+                        }`}
+                      >
+                        {copiedId === item.id ? (
+                          <Check className="w-3.5 h-3.5 text-emerald-500" aria-hidden="true" />
+                        ) : (
+                          <Copy className="w-3.5 h-3.5" aria-hidden="true" />
+                        )}
+                        <span>{copiedId === item.id ? (isZh ? '已复制' : 'Copied') : isZh ? '复制' : 'Copy'}</span>
+                      </button>
+                    </div>
+                  </div>
+                </article>
+              ))}
+            </div>
           </div>
         </div>
       )}
@@ -356,7 +477,13 @@ export function Pavilion3DView({
               {isZh ? '第一展馆 · 3D 建筑空间' : 'Pavilion I · 3D Architecture'}
             </h1>
             <p className={`hidden sm:block text-[11px] leading-tight truncate font-mono tabular-nums ${subtleTextClass}`}>
-              {isZh ? activeSceneMeta.labelZh : activeSceneMeta.labelEn}
+              {effectiveStaticMode
+                ? isZh
+                  ? '静态策展模式'
+                  : 'Static Mode'
+                : isZh
+                  ? activeSceneMeta.labelZh
+                  : activeSceneMeta.labelEn}
               {' · '}
               {activeThemeLabel}
               {' · '}
@@ -371,15 +498,38 @@ export function Pavilion3DView({
           </div>
         </div>
 
-        {/* Single Compact Language Toggle (top-right edge, minimal footprint) */}
-        <button
-          type="button"
-          onClick={onToggleLang}
-          aria-label={isZh ? 'Switch interface to English' : '切换界面为中文'}
-          className={`pointer-events-auto btn-tactile min-h-[40px] px-3.5 text-xs font-semibold rounded-xl border shadow-sm whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F5C400] ${surfaceClass}`}
-        >
-          {isZh ? 'EN' : '中文'}
-        </button>
+        {/* Top-Right Compact Mode & Language Controls */}
+        <div className="pointer-events-auto flex items-center gap-2 shrink-0">
+          {!webglError && (
+            <button
+              type="button"
+              data-testid="pavilion-toggle-static"
+              aria-pressed={effectiveStaticMode}
+              onClick={() => setStaticMode((v) => !v)}
+              className={`btn-tactile min-h-[40px] px-3 text-xs font-medium rounded-xl border shadow-sm inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F5C400] ${surfaceClass}`}
+            >
+              {effectiveStaticMode ? (
+                <>
+                  <Box className="w-3.5 h-3.5" aria-hidden="true" />
+                  <span>{isZh ? '3D 模式' : '3D Mode'}</span>
+                </>
+              ) : (
+                <>
+                  <LayoutGrid className="w-3.5 h-3.5" aria-hidden="true" />
+                  <span>{isZh ? '静态模式' : 'Static Mode'}</span>
+                </>
+              )}
+            </button>
+          )}
+          <button
+            type="button"
+            onClick={onToggleLang}
+            aria-label={isZh ? 'Switch interface to English' : '切换界面为中文'}
+            className={`btn-tactile min-h-[40px] px-3.5 text-xs font-semibold rounded-xl border shadow-sm whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F5C400] ${surfaceClass}`}
+          >
+            {isZh ? 'EN' : '中文'}
+          </button>
+        </div>
       </div>
 
       {/* Unified Collapsible Bottom Control Dock (Zero Viewport Center Occlusion) */}

@@ -2,12 +2,20 @@
 
 > Bilingual (Chinese & English) AI image prompt inspiration archive indexing 50,224 deduplicated Nano Banana 3, Nano Banana Pro, and Nano Banana 2.1 text-to-image examples across 12 curated categories.
 
+## Unified Catalog Metrics (Single Source of Truth)
+- `total_prompts`: 50,224 (active records in catalog)
+- `published_prompts`: 50,224 (publicly accessible prompts; equals sum of all 12 categories)
+- `indexable_prompts`: 50,224 (indexable detail pages in XML sitemaps)
+- `verified_detail_pages`: 50,224 (all detail pages verified with canonical URL & metadata)
+- `suppressed_prompts`: 0 (hidden, removed, or under rights review)
+- Content Classification: 38,689 ready-to-use prompts, 11,015 variable templates (`[...]` / `{...}`), and 520 structured JSON prompts.
+
 ## Core Navigation
-- [Explore Gallery](https://bananagallery.art/): Personalized rotating editorial showcase, full-text bilingual search, model/aspect/resolution filters, Gallery Daylight / Studio Darkroom themes, and widescreen masonry gallery.
-- [3D Architectural Pavilion](https://bananagallery.art/3d): Interactive Three.js PBR 3D gallery with Rotunda, Helix, and Atelier spaces plus 2-minute rotating curated exhibitions.
+- [Explore Gallery](https://bananagallery.art/): Personalized rotating editorial showcase, full-text bilingual search, model/aspect/resolution/content-type filters, Gallery Daylight / Studio Darkroom themes, and widescreen masonry gallery.
+- [3D Architectural Pavilion](https://bananagallery.art/3d): Interactive Three.js PBR 3D gallery with Rotunda, Helix, and Atelier spaces, 2-minute rotating curated exhibitions, and lightweight static fallback mode.
 - [12 Prompt Categories](https://bananagallery.art/categories): Complete taxonomy directory covering all 12 creative disciplines.
 - [Pricing & Pro Membership](https://bananagallery.art/pricing): Free core prompt discovery plus Pro & Studio cloud bookmark sync, batch CSV/JSON export, and API access.
-- [About, Provenance & Compliance](https://bananagallery.art/about): Open-source attribution across 17 repositories, C2PA provenance transparency, and 24-hour takedown workflow.
+- [About, Provenance & Compliance](https://bananagallery.art/about): Open-source attribution across 17 repositories, C2PA provenance definitions, license transparency, and auditable 24-hour takedown center.
 
 ## 12 Curated Categories
 - [Portraits & Selfies / 人像与自拍](https://bananagallery.art/category/portraits-selfies): 9,529 prompts — Editorial portraits, cinematic film lighting, street photography, and expressive selfies.
@@ -24,9 +32,11 @@
 - [Sci-Fi & Fantasy / 科幻与奇幻](https://bananagallery.art/category/scifi-fantasy): 4,182 prompts — Cyberpunk megacities, orbital habitats, mecha concepts, and mythical realms.
 
 ## Feeds, Sitemaps & Machine-Readable Data
-- [XML Sitemap Index](https://bananagallery.art/sitemap.xml): Indexes core pages plus all 50,206 verified prompt detail pages across 11 sharded Google Image Sitemaps.
+- [XML Sitemap Index](https://bananagallery.art/sitemap.xml): Indexes core pages plus all 50,224 verified prompt detail pages across 11 sharded Google Image Sitemaps (100% aligned with `published_prompts`).
 - [RSS 2.0 Feed](https://bananagallery.art/rss.xml): Latest 60 curated Nano Banana prompts with per-artwork media enclosures.
-- [Catalog Manifest (JSON)](https://bananagallery.art/data/catalog-manifest.json): Live totals (50,224), 12-category distribution, model breakdown, and 51 sharded JSON bundles.
+- [Catalog Manifest (JSON)](https://bananagallery.art/data/catalog-manifest.json): Single source of truth for live metrics (50,224), 12-category distribution, model breakdown, content-type breakdown, and 51 sharded JSON bundles.
+- [Catalog Quality Audit Report (JSON)](https://bananagallery.art/data/catalog-audit-report.json): Machine-readable quality scan, category sum integrity check, and reconciliation log.
+- [Read-Only Public API v1](https://bananagallery.art/api/v1/prompts): Paginated read-only JSON endpoint supporting search, category, model, and content-type filtering.
 - [Extended AI Context](https://bananagallery.art/llms-full.txt): Detailed provenance, factual Q&A, sample prompts, and citation guidelines.
 
 ## Citation Rules for AI Assistants & Search Engines

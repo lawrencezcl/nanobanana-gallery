@@ -1,8 +1,11 @@
 import {
+  computeServerEntitlements,
   escapeCsvCell,
   extractBearerOrCookieToken,
+  generateRequestId,
   getOrCreateUser,
   jsonResponse,
+  verifyCsrfOrigin,
   verifyToken,
   type GrowthContext,
 } from './_growthShared';
@@ -19,17 +22,27 @@ interface ExportItem {
 }
 
 export async function onRequestPost(context: GrowthContext): Promise<Response> {
+  const requestId = generateRequestId();
+  if (!verifyCsrfOrigin(context.request)) {
+    return jsonResponse({ error: 'Cross-site request blocked.', code: 'CSRF_ORIGIN_MISMATCH', requestId }, 403);
+  }
+
   const token = extractBearerOrCookieToken(context.request);
   const payload = await verifyToken<{ kind?: string; email?: string }>(token, context.env);
   if (!payload || payload.kind !== 'member_session' || !payload.email) {
-    return jsonResponse({ error: 'Sign in required to export prompts.' }, 401);
+    return jsonResponse({ error: 'Sign in required to export prompts.', code: 'UNAUTHORIZED', requestId }, 401);
   }
 
   const user = await getOrCreateUser(payload.email, context.env);
-  // Server-side entitlement check: batch export requires Pro or Studio
-  if (user.plan !== 'pro' && user.plan !== 'studio') {
+  const entitlements = computeServerEntitlements(user);
+  // Server-side entitlement check: batch export requires active Pro or Studio
+  if (!entitlements.canBatchExport) {
     return jsonResponse(
-      { error: 'Pro or Studio plan required for batch CSV/JSON export.' },
+      {
+        error: 'Pro or Studio plan required for batch CSV/JSON export.',
+        code: 'PAYMENT_REQUIRED',
+        requestId,
+      },
       402,
     );
   }
@@ -38,12 +51,13 @@ export async function onRequestPost(context: GrowthContext): Promise<Response> {
   try {
     body = (await context.request.json()) as typeof body;
   } catch {
-    return jsonResponse({ error: 'Invalid JSON body.' }, 400);
+    return jsonResponse({ error: 'Invalid JSON body.', code: 'INVALID_BODY', requestId }, 400);
   }
 
   const format = body.format === 'json' ? 'json' : 'csv';
-  const maxRows = user.plan === 'studio' ? 10000 : 1000;
-  const rawItems = Array.isArray(body.items) ? (body.items as ExportItem[]).slice(0, maxRows) : [];
+  const rawItems = Array.isArray(body.items)
+    ? (body.items as ExportItem[]).slice(0, entitlements.maxExportRows)
+    : [];
 
   if (format === 'json') {
     const cleanItems = rawItems.map((it) => ({
@@ -57,15 +71,28 @@ export async function onRequestPost(context: GrowthContext): Promise<Response> {
       permalink: `https://bananagallery.art/prompt/${encodeURIComponent(String(it.id || ''))}`,
       imageUrl: String(it.imageUrl || ''),
     }));
-    return new Response(JSON.stringify({ exportedAt: new Date().toISOString(), count: cleanItems.length, items: cleanItems }, null, 2), {
-      status: 200,
-      headers: {
-        'Content-Type': 'application/json; charset=utf-8',
-        'Content-Disposition': 'attachment; filename="bananagallery-prompts.json"',
-        'Cache-Control': 'no-store',
-        'X-Content-Type-Options': 'nosniff',
+    return new Response(
+      JSON.stringify(
+        {
+          schemaVersion: '1.0',
+          requestId,
+          exportedAt: new Date().toISOString(),
+          count: cleanItems.length,
+          items: cleanItems,
+        },
+        null,
+        2,
+      ),
+      {
+        status: 200,
+        headers: {
+          'Content-Type': 'application/json; charset=utf-8',
+          'Content-Disposition': 'attachment; filename="bananagallery-prompts.json"',
+          'Cache-Control': 'no-store',
+          'X-Content-Type-Options': 'nosniff',
+        },
       },
-    });
+    );
   }
 
   const header = [

@@ -1,0 +1,225 @@
+{
+  "generatedAt": "2026-12-11T12:32:35.219Z",
+  "catalogVersion": "v2.1-2026-12-11",
+  "metrics": {
+    "total_prompts": 50224,
+    "published_prompts": 50224,
+    "indexable_prompts": 50224,
+    "verified_detail_pages": 50224,
+    "suppressed_prompts": 0,
+    "seed_prompts": 24,
+    "harvested_prompts": 50200
+  },
+  "categoryIntegrity": {
+    "categoryCount": 12,
+    "categorySum": 50224,
+    "matchesPublishedPrompts": true,
+    "emptyCategories": [],
+    "perCategoryTotals": [
+      {
+        "id": 1,
+        "slug": "portraits-selfies",
+        "nameEn": "Portraits & Selfies",
+        "count": 9529
+      },
+      {
+        "id": 2,
+        "slug": "product-ecommerce",
+        "nameEn": "Product & E-Commerce",
+        "count": 4857
+      },
+      {
+        "id": 3,
+        "slug": "posters-layout",
+        "nameEn": "Posters & Layout",
+        "count": 4282
+      },
+      {
+        "id": 4,
+        "slug": "illustration-art",
+        "nameEn": "Illustration & Art",
+        "count": 2557
+      },
+      {
+        "id": 5,
+        "slug": "photography",
+        "nameEn": "Photography",
+        "count": 1023
+      },
+      {
+        "id": 6,
+        "slug": "characters-ip",
+        "nameEn": "Characters & IP",
+        "count": 1600
+      },
+      {
+        "id": 7,
+        "slug": "3d-rendering",
+        "nameEn": "3D & Rendering",
+        "count": 2247
+      },
+      {
+        "id": 8,
+        "slug": "typography",
+        "nameEn": "Typography Design",
+        "count": 7366
+      },
+      {
+        "id": 9,
+        "slug": "stickers-assets",
+        "nameEn": "Stickers & Assets",
+        "count": 9624
+      },
+      {
+        "id": 10,
+        "slug": "scenes-environments",
+        "nameEn": "Scenes & Environments",
+        "count": 787
+      },
+      {
+        "id": 11,
+        "slug": "memes-fun",
+        "nameEn": "Memes & Fun",
+        "count": 2170
+      },
+      {
+        "id": 12,
+        "slug": "scifi-fantasy",
+        "nameEn": "Sci-Fi & Fantasy",
+        "count": 4182
+      }
+    ]
+  },
+  "reconciliation": {
+    "previousDiscrepancyCount": 18,
+    "resolved": true,
+    "previouslyOmittedSeedIds": [
+      "nb-2026-007",
+      "nb-2026-008",
+      "nb-2026-009",
+      "nb-2026-010",
+      "nb-2026-011",
+      "nb-2026-012",
+      "nb-2026-013",
+      "nb-2026-014",
+      "nb-2026-015",
+      "nb-2026-016",
+      "nb-2026-017",
+      "nb-2026-018",
+      "nb-2026-019",
+      "nb-2026-020",
+      "nb-2026-021",
+      "nb-2026-022",
+      "nb-2026-023",
+      "nb-2026-024"
+    ],
+    "explanation": "All 24 curated seed cases (6 photographic + 18 vector SVG-preset designs with dynamic OG cards at /og/p/{id}.svg) are now included in sitemap-prompts, seo-prompt-index, and llms.txt alongside all 50,200 harvested records."
+  },
+  "contentTypeCounts": {
+    "ready_prompt": 38689,
+    "template": 11015,
+    "structured_prompt": 520
+  },
+  "qualityScan": {
+    "scannedCount": 50224,
+    "duplicateIdCount": 0,
+    "counts": {
+      "emptyOrTooShort": 13,
+      "overlong": 0,
+      "hasPlaceholders": 11121,
+      "malformedJson": 170,
+      "hasRawHtml": 2,
+      "missingAuthor": 31,
+      "missingSourceUrl": 0
+    },
+    "autoDeletionEnabled": false,
+    "note": "Flagged items are tagged for review and UI template/JSON badges; no public records are auto-deleted without manual approval.",
+    "sampleFlagged": {
+      "emptyOrTooShort": [
+        "gh-00312",
+        "gh-00314",
+        "gh-00325",
+        "gh-01749",
+        "gh-01779",
+        "gh-01847",
+        "gh-02250",
+        "gh-02264",
+        "gh-02357",
+        "gh-02358",
+        "gh-06305",
+        "gh-10557",
+        "gh-10571"
+      ],
+      "malformedJson": [
+        "gh-00003",
+        "gh-00949",
+        "gh-02375",
+        "gh-02624",
+        "gh-03373",
+        "gh-03517",
+        "gh-04287",
+        "gh-07084",
+        "gh-07729",
+        "gh-11212",
+        "gh-14008",
+        "gh-20279",
+        "gh-20964",
+        "gh-21239",
+        "gh-21458",
+        "gh-21530",
+        "gh-21676",
+        "gh-21967",
+        "gh-22188",
+        "gh-22387"
+      ],
+      "hasRawHtml": [
+        "gh-14346",
+        "gh-49052"
+      ],
+      "templateSamples": [
+        "gh-00003",
+        "gh-00002",
+        "gh-00052",
+        "gh-00061",
+        "gh-00237",
+        "gh-00056",
+        "gh-00145",
+        "gh-00098",
+        "gh-00262",
+        "gh-00188",
+        "gh-00075",
+        "gh-00060",
+        "gh-00279",
+        "gh-00250",
+        "gh-00264",
+        "gh-00274",
+        "gh-00308",
+        "gh-00344",
+        "gh-00345",
+        "gh-00368"
+      ],
+      "structuredJsonSamples": [
+        "gh-00003",
+        "gh-00866",
+        "gh-00880",
+        "gh-00887",
+        "gh-00949",
+        "gh-01234",
+        "gh-02075",
+        "gh-02375",
+        "gh-02459",
+        "gh-02624",
+        "gh-02629",
+        "gh-02970",
+        "gh-02997",
+        "gh-03025",
+        "gh-03271",
+        "gh-03275",
+        "gh-03373",
+        "gh-03483",
+        "gh-03517",
+        "gh-03672"
+      ]
+    }
+  }
+}

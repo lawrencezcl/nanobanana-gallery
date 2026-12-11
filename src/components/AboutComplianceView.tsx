@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { ShieldCheck } from 'lucide-react';
 import type { Language, TakedownRequest } from '../types/case';
 import { TRANSLATIONS } from '../i18n/translations';
@@ -6,7 +6,15 @@ import { TRANSLATIONS } from '../i18n/translations';
 interface AboutComplianceViewProps {
   lang: Language;
   tickets: TakedownRequest[];
-  onSubmitTakedown: (req: Omit<TakedownRequest, 'id' | 'submittedAt' | 'status'>) => void;
+  prefillCaseId?: string | null;
+  prefillSourceUrl?: string | null;
+  onSubmitTakedown: (
+    req: Omit<TakedownRequest, 'id' | 'submittedAt' | 'status'> & {
+      id?: string;
+      submittedAt?: string;
+      slaDeadlineAt?: string;
+    },
+  ) => void;
 }
 
 const ARCH_LAYERS = [
@@ -27,57 +35,109 @@ const ARCH_LAYERS = [
   {
     num: '03',
     zh: 'AI 分类与处理 Processor',
-    en: '03. Processor & Gemini Classifier',
-    descZh: 'WebP 多档缩略图转码、Gemini Flash 模型自动归入 12 大类与风格标签、提示词质量打分及 C2PA / SynthID 元数据提取。',
-    descEn: 'Multi-size WebP rendering, server-side Gemini classification into 12 categories and style tags, prompt quality scoring, and C2PA / SynthID provenance parsing.',
+    en: '03. Processor & Quality Auditor',
+    descZh: '自动识别可直接复制提示词、含变量模板与 JSON 结构化提示词，执行 12 大类归档、质量检测与 C2PA 元数据状态记录。',
+    descEn: 'Automatically classifies ready prompts, variable templates, and JSON specs across 12 categories with quality auditing and honest C2PA status tracking.',
   },
   {
     num: '04',
     zh: '存储与检索 Storage',
-    en: '04. Storage & Full-Text Search',
-    descZh: '对象存储冷热分层 + PostgreSQL（pg_trgm 索引）+ 中英文全文检索，支持每日全量备份与 90 天冷数据归档。',
-    descEn: 'Tiered object storage, PostgreSQL schema with pg_trgm trigram indexes, bilingual full-text search, and automated daily snapshots.',
+    en: '04. Sharded Catalog & D1 Storage',
+    descZh: '51 分片静态目录 + 单一数据源 Manifest 对账 + Cloudflare D1 持久化会员收藏、订阅幂等记录与版权下架工单。',
+    descEn: '51-shard static catalog with single-source manifest reconciliation plus Cloudflare D1 for bookmarks, idempotent billing records, and takedown tickets.',
   },
   {
     num: '05',
     zh: '边缘展示层 Frontend',
     en: '05. Edge Gallery Frontend',
-    descZh: 'Cloudflare Pages 全球边缘分发，瀑布流按需加载、一键复制提示词、提示词结构可视化与运营审核管理台。',
-    descEn: 'Global Cloudflare Pages delivery with responsive masonry waterfall, one-click prompt copy, interactive prompt anatomy, and operations console.',
+    descZh: 'Cloudflare Pages 全球边缘分发 + Edge SSR 语义渲染，瀑布流按需加载、交互式变量填充器与版本化只读 API v1。',
+    descEn: 'Global Cloudflare Pages delivery with Edge SSR, responsive masonry waterfall, interactive template variable filler, and versioned Read-Only API v1.',
   },
 ];
 
 export function AboutComplianceView({
   lang,
   tickets,
+  prefillCaseId,
+  prefillSourceUrl,
   onSubmitTakedown,
 }: AboutComplianceViewProps) {
   const t = TRANSLATIONS[lang];
-  const [caseId, setCaseId] = useState('');
+  const isZh = lang === 'zh';
+  const [caseId, setCaseId] = useState(prefillCaseId || '');
   const [reporterName, setReporterName] = useState('');
   const [reporterEmail, setReporterEmail] = useState('');
-  const [sourceUrl, setSourceUrl] = useState('');
+  const [sourceUrl, setSourceUrl] = useState(prefillSourceUrl || '');
   const [reason, setReason] = useState('');
+  const [submitting, setSubmitting] = useState(false);
   const [formError, setFormError] = useState<string | null>(null);
   const [formSuccess, setFormSuccess] = useState<string | null>(null);
 
-  const handleSubmit = (e: React.FormEvent) => {
+  useEffect(() => {
+    if (prefillCaseId) setCaseId(prefillCaseId);
+    if (prefillSourceUrl) setSourceUrl(prefillSourceUrl);
+  }, [prefillCaseId, prefillSourceUrl]);
+
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setFormError(null);
     setFormSuccess(null);
 
-    const emailValid = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(reporterEmail.trim());
-    if (!emailValid || sourceUrl.trim().length < 8 || reason.trim().length < 6) {
-      setFormError(t.about.takedownError);
+    const trimmedEmail = reporterEmail.trim();
+    const trimmedUrl = sourceUrl.trim();
+    const trimmedReason = reason.trim();
+    const emailValid = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmedEmail);
+    if (!emailValid || !/^https:\/\//i.test(trimmedUrl) || trimmedReason.length < 6) {
+      setFormError(
+        isZh
+          ? '请填写有效邮箱、以 https:// 开头的原始链接，以及至少 6 个字符的说明。'
+          : 'Please provide a valid email, an https:// source URL, and at least 6 characters explaining your request.',
+      );
       return;
     }
 
+    setSubmitting(true);
+    let serverTicket: { id?: string; submittedAt?: string; slaDeadlineAt?: string } | null = null;
+    try {
+      const res = await fetch('/api/takedown', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          caseId: caseId.trim() || 'unspecified',
+          reporterName: reporterName.trim() || 'Creator',
+          reporterEmail: trimmedEmail,
+          sourceUrl: trimmedUrl,
+          reason: trimmedReason,
+        }),
+      });
+      if (res.ok) {
+        const data = (await res.json()) as {
+          ticket?: { id?: string; submittedAt?: string; slaDeadlineAt?: string };
+        };
+        serverTicket = data.ticket ?? null;
+      } else if (res.status === 400 || res.status === 429) {
+        const errData = (await res.json().catch(() => ({}))) as { error?: string };
+        setFormError(errData.error || t.about.takedownError);
+        setSubmitting(false);
+        return;
+      }
+    } catch {
+      // Fallback to local recording if running offline/local static preview without Functions
+    }
+
+    const fallbackSla = new Date(Date.now() + 24 * 3600 * 1000).toISOString();
+    const ticketId = serverTicket?.id || `TD-${Date.now().toString().slice(-6)}`;
+    const slaDeadline = serverTicket?.slaDeadlineAt || fallbackSla;
+
     onSubmitTakedown({
+      id: ticketId,
+      submittedAt: serverTicket?.submittedAt,
+      slaDeadlineAt: slaDeadline,
       caseId: caseId.trim() || 'unspecified',
       reporterName: reporterName.trim() || 'Creator',
-      reporterEmail: reporterEmail.trim(),
-      sourceUrl: sourceUrl.trim(),
-      reason: reason.trim(),
+      reporterEmail: trimmedEmail,
+      sourceUrl: trimmedUrl,
+      reason: trimmedReason,
     });
 
     setCaseId('');
@@ -85,7 +145,12 @@ export function AboutComplianceView({
     setReporterEmail('');
     setSourceUrl('');
     setReason('');
-    setFormSuccess(t.about.takedownSuccess);
+    setSubmitting(false);
+    setFormSuccess(
+      isZh
+        ? `已生成可审计工单 ${ticketId}（24 小时 SLA 截止：${slaDeadline.slice(0, 16).replace('T', ' ')} UTC），我们将在承诺时限内完成核实与处理。`
+        : `Auditable ticket ${ticketId} created (24h SLA deadline: ${slaDeadline.slice(0, 16).replace('T', ' ')} UTC). Our team will verify and respond within 24 hours.`,
+    );
   };
 
   return (
@@ -114,10 +179,10 @@ export function AboutComplianceView({
                 {layer.num}
               </p>
               <h3 className="font-display text-sm font-semibold text-zinc-950 dark:text-zinc-50">
-                {lang === 'zh' ? layer.zh : layer.en}
+                {isZh ? layer.zh : layer.en}
               </h3>
               <p className="text-xs text-zinc-600 dark:text-zinc-400 leading-relaxed">
-                {lang === 'zh' ? layer.descZh : layer.descEn}
+                {isZh ? layer.descZh : layer.descEn}
               </p>
             </div>
           ))}
@@ -135,9 +200,24 @@ export function AboutComplianceView({
             <p className="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed">
               {t.about.disclaimerBody}
             </p>
-            <p className="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed pt-2 border-t border-zinc-100 dark:border-zinc-800">
-              {t.about.c2paBody}
-            </p>
+            <div className="pt-3 border-t border-zinc-100 dark:border-zinc-800 space-y-2 text-xs text-zinc-600 dark:text-zinc-400 leading-relaxed">
+              <p className="font-semibold text-zinc-900 dark:text-zinc-100">
+                {isZh ? '开源仓库许可 vs. 单条素材商业授权' : 'Repository License vs. Asset Commercial Rights'}
+              </p>
+              <p>
+                {isZh
+                  ? '开源提示词仓库的 MIT / Apache / CC 许可仅适用于仓库说明与集合结构，并不自动代表每一张第三方参考图片或品牌名称具备商业授权。用于商业项目前，请以来源页原始许可为准。'
+                  : 'An open-source repository license (MIT/Apache/CC) covers repository structure and documentation, not necessarily commercial rights for every third-party image, likeness, or brand mark. Verify original source terms before commercial reuse.'}
+              </p>
+              <p className="font-semibold text-zinc-900 dark:text-zinc-100 pt-1">
+                {isZh ? 'C2PA 凭证诚实声明（4 级状态）' : 'Honest C2PA Provenance States'}
+              </p>
+              <p>
+                {isZh
+                  ? '我们严格区分：已验签（verified，经真实加密证书校验）、含声明未验签（present，仅存在上游来源标记）、未检测到（absent）与未知（unknown），绝不伪造已验证标识。'
+                  : 'We strictly distinguish verified (cryptographically validated), present (upstream claim, unverified), absent, and unknown—never fabricating a verified badge.'}
+              </p>
+            </div>
           </div>
 
           {tickets.length > 0 && (
@@ -155,6 +235,11 @@ export function AboutComplianceView({
                     <p className="text-zinc-600 dark:text-zinc-400 truncate">
                       {tk.caseId} · {tk.reason}
                     </p>
+                    {tk.slaDeadlineAt && (
+                      <p className="text-[11px] font-mono text-zinc-400 dark:text-zinc-500">
+                        SLA: {tk.slaDeadlineAt.slice(0, 16).replace('T', ' ')} UTC
+                      </p>
+                    )}
                   </li>
                 ))}
               </ul>
@@ -271,9 +356,10 @@ export function AboutComplianceView({
 
             <button
               type="submit"
-              className="min-h-[44px] px-5 text-sm font-semibold text-zinc-950 bg-[#F5C400] hover:bg-[#E5B800] rounded-xl transition-colors cursor-pointer"
+              disabled={submitting}
+              className="min-h-[44px] px-5 text-sm font-semibold text-zinc-950 bg-[#F5C400] hover:bg-[#E5B800] disabled:opacity-60 rounded-xl transition-colors cursor-pointer"
             >
-              {t.about.submitTakedown}
+              {submitting ? (isZh ? '提交中...' : 'Submitting...') : t.about.submitTakedown}
             </button>
           </form>
         </section>
@@ -281,3 +367,4 @@ export function AboutComplianceView({
     </div>
   );
 }
+

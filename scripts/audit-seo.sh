@@ -65,4 +65,26 @@ SUB_RES=$(curl -s -o /dev/null -w '%{http_code}' -X POST "$BASE/api/subscribe" -
 echo "[9] POST /api/subscribe validation HTTP status: ${SUB_RES}"
 [ "$SUB_RES" -eq 400 ] || { echo "FAIL: /api/subscribe expected 400 for invalid email, got ${SUB_RES}"; exit 1; }
 
-echo "=== ALL 9 AUDIT CHECKS PASSED ==="
+# 10. Single-source catalog manifest reconciliation (total === published === indexable === verified === 50224)
+MANIFEST_JSON=$(curl -fsSL "$BASE/data/catalog-manifest.json")
+echo "$MANIFEST_JSON" | grep -q '"total_prompts": 50224' || { echo "FAIL: catalog-manifest missing total_prompts=50224"; exit 1; }
+echo "$MANIFEST_JSON" | grep -q '"published_prompts": 50224' || { echo "FAIL: catalog-manifest missing published_prompts=50224"; exit 1; }
+echo "$MANIFEST_JSON" | grep -q '"indexable_prompts": 50224' || { echo "FAIL: catalog-manifest missing indexable_prompts=50224"; exit 1; }
+echo "[10] Catalog manifest single-source 50,224 reconciliation: PASS"
+
+# 11. Catalog quality audit report accessible and valid
+AUDIT_JSON=$(curl -fsSL "$BASE/data/catalog-audit-report.json")
+echo "$AUDIT_JSON" | grep -q '"matchesPublishedPrompts": true' || { echo "FAIL: catalog-audit-report category integrity failed"; exit 1; }
+echo "[11] Catalog quality audit report: PASS"
+
+# 12. Versioned Read-Only Public API v1 (/api/v1/prompts)
+API_V1=$(curl -fsSL "$BASE/api/v1/prompts?limit=3")
+echo "$API_V1" | grep -q '"schemaVersion":"1.0"' || { echo "FAIL: /api/v1/prompts missing schemaVersion 1.0"; exit 1; }
+echo "[12] Public API v1 (/api/v1/prompts): PASS"
+
+# 13. llms.txt reflects exact 50,224 verified prompt detail pages
+LLMS_TXT=$(curl -fsSL "$BASE/llms.txt")
+echo "$LLMS_TXT" | grep -q '50,224' || { echo "FAIL: llms.txt missing reconciled 50,224 count"; exit 1; }
+echo "[13] llms.txt reconciled count: PASS"
+
+echo "=== ALL 13 AUDIT CHECKS PASSED ==="

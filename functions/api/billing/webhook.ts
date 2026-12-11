@@ -1,4 +1,6 @@
 import {
+  checkAndRecordWebhookEvent,
+  generateRequestId,
   jsonResponse,
   updateUserPlan,
   type GrowthContext,
@@ -46,42 +48,78 @@ async function verifyStripeSignature(
 }
 
 export async function onRequestPost(context: GrowthContext): Promise<Response> {
+  const requestId = generateRequestId();
   const webhookSecret = context.env.STRIPE_WEBHOOK_SECRET;
   if (!webhookSecret) {
-    return jsonResponse({ error: 'Stripe webhook secret not configured.' }, 503);
+    return jsonResponse({ error: 'Stripe webhook secret not configured.', requestId }, 503);
   }
 
   const rawBody = await context.request.text();
   const sigHeader = context.request.headers.get('stripe-signature');
   const valid = await verifyStripeSignature(rawBody, sigHeader, webhookSecret);
   if (!valid) {
-    return jsonResponse({ error: 'Invalid Stripe webhook signature.' }, 400);
+    return jsonResponse({ error: 'Invalid Stripe webhook signature.', requestId }, 400);
   }
 
   try {
     const evt = JSON.parse(rawBody) as {
+      id?: string;
       type?: string;
       data?: {
         object?: {
           customer_email?: string;
+          receipt_email?: string;
+          status?: string;
           metadata?: { user_email?: string; plan?: string };
           current_period_end?: number;
         };
       };
     };
-    const obj = evt.data?.object;
-    const email = obj?.metadata?.user_email || obj?.customer_email;
-    const plan: MemberPlan = obj?.metadata?.plan === 'studio' ? 'studio' : 'pro';
 
-    if (email && evt.type === 'checkout.session.completed') {
-      const expiresAt = new Date(Date.now() + 31 * 24 * 3600 * 1000).toISOString();
-      await updateUserPlan(email, plan, expiresAt, context.env);
-    } else if (email && evt.type === 'customer.subscription.deleted') {
-      await updateUserPlan(email, 'free', null, context.env);
+    // Idempotent processing: replay of the same Stripe event ID is acknowledged safely without double-granting
+    if (evt.id) {
+      const dedup = await checkAndRecordWebhookEvent(evt.id, evt.type || 'unknown', context.env);
+      if (dedup.alreadyProcessed) {
+        return jsonResponse({ received: true, duplicate: true, eventId: evt.id, requestId });
+      }
+    }
+
+    const obj = evt.data?.object;
+    const email = obj?.metadata?.user_email || obj?.customer_email || obj?.receipt_email;
+    const plan: MemberPlan = obj?.metadata?.plan === 'studio' ? 'studio' : 'pro';
+    const periodEndIso =
+      typeof obj?.current_period_end === 'number' && Number.isFinite(obj.current_period_end)
+        ? new Date(obj.current_period_end * 1000).toISOString()
+        : new Date(Date.now() + 31 * 24 * 3600 * 1000).toISOString();
+
+    if (email) {
+      if (evt.type === 'checkout.session.completed') {
+        await updateUserPlan(email, plan, periodEndIso, context.env, 'active');
+      } else if (evt.type === 'customer.subscription.updated') {
+        const subStatus = obj?.status;
+        if (subStatus === 'active' || subStatus === 'trialing') {
+          await updateUserPlan(email, plan, periodEndIso, context.env, subStatus);
+        } else if (subStatus === 'past_due') {
+          await updateUserPlan(email, plan, periodEndIso, context.env, 'past_due');
+        } else {
+          await updateUserPlan(
+            email,
+            'free',
+            null,
+            context.env,
+            subStatus === 'unpaid' ? 'unpaid' : 'canceled',
+          );
+        }
+      } else if (evt.type === 'invoice.payment_failed') {
+        const graceEnd = new Date(Date.now() + 3 * 24 * 3600 * 1000).toISOString();
+        await updateUserPlan(email, plan, graceEnd, context.env, 'past_due');
+      } else if (evt.type === 'customer.subscription.deleted' || evt.type === 'charge.refunded') {
+        await updateUserPlan(email, 'free', null, context.env, 'canceled');
+      }
     }
   } catch {
-    return jsonResponse({ error: 'Malformed webhook payload.' }, 400);
+    return jsonResponse({ error: 'Malformed webhook payload.', requestId }, 400);
   }
 
-  return jsonResponse({ received: true });
+  return jsonResponse({ received: true, requestId });
 }

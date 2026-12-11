@@ -16,6 +16,10 @@ export type ResolutionTier = '1K' | '2K' | '4K' | '8K';
 
 export type SortOption = 'latest' | 'popular' | 'random';
 
+export type PromptContentType = 'ready_prompt' | 'template' | 'structured_prompt';
+
+export type C2paVerificationStatus = 'verified' | 'present' | 'absent' | 'unknown';
+
 export interface Category {
   id: number;
   slug: string;
@@ -33,6 +37,7 @@ export interface CaseSource {
   url: string;
   author: string;
   capturedAt: string; // ISO string
+  license?: string;
 }
 
 export interface PromptCase {
@@ -50,6 +55,8 @@ export interface PromptCase {
   promptText: string;
   promptZhSummary?: string;
   promptLang: 'zh' | 'en' | 'mixed';
+  contentType?: PromptContentType;
+  placeholderCount?: number;
   categoryId: number;
   styleTags: string[];
   model: NanoModel;
@@ -58,6 +65,7 @@ export interface PromptCase {
   status: CaseStatus;
   variantOf?: string | null;
   hasC2pa: boolean;
+  c2paStatus?: C2paVerificationStatus;
   isSvgLayered?: boolean;
   views: number;
   copies: number;
@@ -95,6 +103,7 @@ export interface FilterState {
   aspectRatios: AspectRatio[];
   resolutions: ResolutionTier[];
   styleTags: string[];
+  contentType?: PromptContentType | 'all';
   sort: SortOption;
   randomSeed?: number;
 }
@@ -107,5 +116,6 @@ export interface TakedownRequest {
   sourceUrl: string;
   reason: string;
   submittedAt: string;
-  status: 'received' | 'resolved';
+  slaDeadlineAt?: string;
+  status: 'received' | 'reviewing' | 'action_required' | 'removed' | 'rejected' | 'appealed' | 'resolved';
 }

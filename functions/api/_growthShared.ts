@@ -37,14 +37,34 @@ export interface GrowthContext {
 }
 
 export type MemberPlan = 'free' | 'pro' | 'studio';
+export type SubscriptionStatus =
+  | 'free'
+  | 'trialing'
+  | 'active'
+  | 'past_due'
+  | 'canceled'
+  | 'unpaid'
+  | 'expired';
 
 export interface StoredUser {
   id: string;
   email: string;
   plan: MemberPlan;
+  subscriptionStatus?: SubscriptionStatus;
   planExpiresAt: string | null;
   bookmarks: string[];
   createdAt: string;
+}
+
+export interface ServerEntitlements {
+  effectivePlan: MemberPlan;
+  status: SubscriptionStatus;
+  maxBookmarks: number;
+  canBatchExport: boolean;
+  maxExportRows: number;
+  monthlyApiQuota: number;
+  teamSeats: number;
+  canManageApiKeys: boolean;
 }
 
 export interface StoredSubscriber {
@@ -58,10 +78,37 @@ export interface StoredSubscriber {
   createdAt: string;
 }
 
+export interface StoredTakedownTicket {
+  id: string;
+  caseId: string;
+  reporterName: string;
+  reporterEmail: string;
+  sourceUrl: string;
+  reason: string;
+  status: 'received' | 'reviewing' | 'action_required' | 'removed' | 'rejected' | 'appealed';
+  submittedAt: string;
+  slaDeadlineAt: string;
+}
+
+export interface StoredApiKey {
+  id: string;
+  userId: string;
+  label: string;
+  prefix: string;
+  keyHash: string;
+  scopes: string[];
+  createdAt: string;
+  lastUsedAt: string | null;
+  revokedAt: string | null;
+}
+
 // Isolate-local fallback store used when Cloudflare D1 (`env.DB`) is not yet attached
 const memSubscribers = new Map<string, StoredSubscriber>();
 const memUsers = new Map<string, StoredUser>();
 const memRateLimits = new Map<string, { count: number; resetAt: number }>();
+const memProcessedWebhookIds = new Set<string>();
+const memTakedowns = new Map<string, StoredTakedownTicket>();
+const memApiKeys = new Map<string, StoredApiKey>();
 
 let fallbackKeyCache: string | null = null;
 function getFallbackKey(): string {
@@ -85,6 +132,121 @@ const DISPOSABLE_DOMAINS = new Set<string>([
   'maildrop.cc',
   'throwawaymail.com',
 ]);
+
+export function generateRequestId(): string {
+  return `req_${crypto.randomUUID().replace(/-/g, '').slice(0, 16)}`;
+}
+
+export async function sha256Hex(input: string): Promise<string> {
+  const bytes = new TextEncoder().encode(input);
+  const digest = await crypto.subtle.digest('SHA-256', bytes);
+  return Array.from(new Uint8Array(digest))
+    .map((b) => b.toString(16).padStart(2, '0'))
+    .join('');
+}
+
+export function isSafePublicHttpsUrl(raw: unknown): boolean {
+  if (typeof raw !== 'string') return false;
+  try {
+    const u = new URL(raw.trim());
+    if (u.protocol !== 'https:') return false;
+    const host = u.hostname.toLowerCase();
+    if (
+      host === 'localhost' ||
+      host === '127.0.0.1' ||
+      host === '::1' ||
+      host === '0.0.0.0' ||
+      host.endsWith('.local') ||
+      host.endsWith('.internal') ||
+      /^10\./.test(host) ||
+      /^192\.168\./.test(host) ||
+      /^169\.254\./.test(host) ||
+      /^172\.(1[6-9]|2\d|3[01])\./.test(host)
+    ) {
+      return false;
+    }
+    return host.includes('.');
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * Verifies same-origin for cookie-authenticated mutations (POST/PUT/PATCH/DELETE).
+ * Requests presenting an explicit Authorization: Bearer header are exempt from cookie CSRF.
+ */
+export function verifyCsrfOrigin(request: Request): boolean {
+  const auth = request.headers.get('authorization');
+  if (auth && auth.startsWith('Bearer ')) return true;
+  const origin = request.headers.get('origin');
+  const expectedHost = new URL(request.url).host.toLowerCase();
+  if (origin) {
+    try {
+      return new URL(origin).host.toLowerCase() === expectedHost;
+    } catch {
+      return false;
+    }
+  }
+  const referer = request.headers.get('referer');
+  if (referer) {
+    try {
+      return new URL(referer).host.toLowerCase() === expectedHost;
+    } catch {
+      return false;
+    }
+  }
+  return request.headers.get('x-requested-with') === 'XMLHttpRequest';
+}
+
+export function computeServerEntitlements(user: StoredUser): ServerEntitlements {
+  const now = Date.now();
+  const expiresMs = user.planExpiresAt ? Date.parse(user.planExpiresAt) : Number.NaN;
+  const isExpired = Number.isFinite(expiresMs) && expiresMs <= now;
+  let status: SubscriptionStatus = user.subscriptionStatus ?? (user.plan === 'free' ? 'free' : 'active');
+  if (user.plan === 'free') status = 'free';
+  else if (isExpired) status = 'expired';
+
+  const paidActive =
+    user.plan !== 'free' &&
+    !isExpired &&
+    (status === 'active' || status === 'trialing' || status === 'canceled');
+
+  const effectivePlan: MemberPlan = paidActive ? user.plan : 'free';
+  if (effectivePlan === 'studio') {
+    return {
+      effectivePlan: 'studio',
+      status,
+      maxBookmarks: 10000,
+      canBatchExport: true,
+      maxExportRows: 10000,
+      monthlyApiQuota: 10000,
+      teamSeats: 5,
+      canManageApiKeys: true,
+    };
+  }
+  if (effectivePlan === 'pro') {
+    return {
+      effectivePlan: 'pro',
+      status,
+      maxBookmarks: 5000,
+      canBatchExport: true,
+      maxExportRows: 1000,
+      monthlyApiQuota: 1000,
+      teamSeats: 1,
+      canManageApiKeys: true,
+    };
+  }
+  return {
+    effectivePlan: 'free',
+    status,
+    maxBookmarks: 50,
+    canBatchExport: false,
+    maxExportRows: 0,
+    monthlyApiQuota: 0,
+    teamSeats: 1,
+    canManageApiKeys: false,
+  };
+}
 
 export function jsonResponse(body: unknown, status = 200, extraHeaders?: Record<string, string>): Response {
   const headers = new Headers({
@@ -300,16 +462,18 @@ export async function saveUserBookmarks(
   bookmarks: string[],
   env: GrowthEnv,
 ): Promise<string[]> {
+  const entitlements = computeServerEntitlements(user);
   const clean = Array.from(
     new Set(
       bookmarks
         .filter((id): id is string => typeof id === 'string' && id.trim().length > 0)
         .map((id) => id.trim().slice(0, 80)),
     ),
-  ).slice(0, user.plan === 'free' ? 50 : 5000);
+  ).slice(0, entitlements.maxBookmarks);
 
   if (env.DB) {
     try {
+      await env.DB.prepare('DELETE FROM bookmarks WHERE user_id = ?').bind(user.id).run();
       for (const promptId of clean) {
         await env.DB.prepare(
           'INSERT OR IGNORE INTO bookmarks (user_id, prompt_id) VALUES (?, ?)',
@@ -332,10 +496,12 @@ export async function updateUserPlan(
   plan: MemberPlan,
   expiresAt: string | null,
   env: GrowthEnv,
+  subscriptionStatus?: SubscriptionStatus,
 ): Promise<StoredUser> {
   const user = await getOrCreateUser(email, env);
   user.plan = plan;
   user.planExpiresAt = expiresAt;
+  user.subscriptionStatus = subscriptionStatus ?? (plan === 'free' ? 'free' : 'active');
   if (env.DB) {
     try {
       await env.DB.prepare('UPDATE users SET plan = ?, plan_expires_at = ? WHERE id = ?')
@@ -347,6 +513,193 @@ export async function updateUserPlan(
   }
   memUsers.set(user.email, user);
   return user;
+}
+
+export async function checkAndRecordWebhookEvent(
+  eventId: string,
+  eventType: string,
+  env: GrowthEnv,
+): Promise<{ alreadyProcessed: boolean }> {
+  if (!eventId) return { alreadyProcessed: false };
+  if (memProcessedWebhookIds.has(eventId)) return { alreadyProcessed: true };
+
+  if (env.DB) {
+    try {
+      const existing = await env.DB.prepare('SELECT id FROM billing_events WHERE id = ?')
+        .bind(eventId)
+        .first<{ id: string }>();
+      if (existing) {
+        memProcessedWebhookIds.add(eventId);
+        return { alreadyProcessed: true };
+      }
+      await env.DB.prepare(
+        'INSERT INTO billing_events (id, event_type, processed_at) VALUES (?, ?, ?)',
+      )
+        .bind(eventId, eventType, new Date().toISOString())
+        .run();
+    } catch {
+      // Fall back to isolate-local dedup set if billing_events table is not migrated yet
+    }
+  }
+
+  memProcessedWebhookIds.add(eventId);
+  return { alreadyProcessed: false };
+}
+
+export async function createTakedownTicket(
+  ticket: StoredTakedownTicket,
+  env: GrowthEnv,
+): Promise<StoredTakedownTicket> {
+  if (env.DB) {
+    try {
+      await env.DB.prepare(
+        `INSERT INTO takedown_tickets (id, case_id, reporter_name, reporter_email, source_url, reason, status, submitted_at, sla_deadline_at)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+      )
+        .bind(
+          ticket.id,
+          ticket.caseId,
+          ticket.reporterName,
+          ticket.reporterEmail,
+          ticket.sourceUrl,
+          ticket.reason,
+          ticket.status,
+          ticket.submittedAt,
+          ticket.slaDeadlineAt,
+        )
+        .run();
+    } catch {
+      // Fall back to isolate-local memory if table is not migrated yet
+    }
+  }
+  memTakedowns.set(ticket.id, ticket);
+  return ticket;
+}
+
+export async function createApiKeyForUser(
+  userId: string,
+  label: string,
+  env: GrowthEnv,
+): Promise<{ rawKey: string; record: Omit<StoredApiKey, 'keyHash'> }> {
+  const bytes = new Uint8Array(24);
+  crypto.getRandomValues(bytes);
+  const randomHex = Array.from(bytes)
+    .map((b) => b.toString(16).padStart(2, '0'))
+    .join('');
+  const rawKey = `bg_live_${randomHex}`;
+  const keyHash = await sha256Hex(rawKey);
+  const record: StoredApiKey = {
+    id: `key_${crypto.randomUUID().slice(0, 12)}`,
+    userId,
+    label: label.trim().slice(0, 60) || 'Default Key',
+    prefix: rawKey.slice(0, 14),
+    keyHash,
+    scopes: ['prompts:read'],
+    createdAt: new Date().toISOString(),
+    lastUsedAt: null,
+    revokedAt: null,
+  };
+
+  if (env.DB) {
+    try {
+      await env.DB.prepare(
+        `INSERT INTO api_keys (id, user_id, label, prefix, key_hash, scopes, created_at)
+         VALUES (?, ?, ?, ?, ?, ?, ?)`,
+      )
+        .bind(
+          record.id,
+          record.userId,
+          record.label,
+          record.prefix,
+          record.keyHash,
+          JSON.stringify(record.scopes),
+          record.createdAt,
+        )
+        .run();
+    } catch {
+      // Fall back to isolate-local memory
+    }
+  }
+  memApiKeys.set(record.id, record);
+
+  const { keyHash: _omit, ...publicRecord } = record;
+  return { rawKey, record: publicRecord };
+}
+
+export async function listApiKeysForUser(
+  userId: string,
+  env: GrowthEnv,
+): Promise<Array<Omit<StoredApiKey, 'keyHash'>>> {
+  if (env.DB) {
+    try {
+      const res = await env.DB.prepare(
+        'SELECT id, user_id, label, prefix, scopes, created_at, last_used_at, revoked_at FROM api_keys WHERE user_id = ? ORDER BY created_at DESC',
+      )
+        .bind(userId)
+        .all<{
+          id: string;
+          user_id: string;
+          label: string;
+          prefix: string;
+          scopes: string;
+          created_at: string;
+          last_used_at: string | null;
+          revoked_at: string | null;
+        }>();
+      if (res.results) {
+        return res.results.map((r) => ({
+          id: r.id,
+          userId: r.user_id,
+          label: r.label,
+          prefix: r.prefix,
+          scopes: (() => {
+            try {
+              const p = JSON.parse(r.scopes);
+              return Array.isArray(p) ? p : ['prompts:read'];
+            } catch {
+              return ['prompts:read'];
+            }
+          })(),
+          createdAt: r.created_at,
+          lastUsedAt: r.last_used_at,
+          revokedAt: r.revoked_at,
+        }));
+      }
+    } catch {
+      // Fall back to isolate-local memory
+    }
+  }
+
+  return Array.from(memApiKeys.values())
+    .filter((k) => k.userId === userId)
+    .map(({ keyHash: _omit, ...rest }) => rest);
+}
+
+export async function revokeApiKeyForUser(
+  userId: string,
+  keyId: string,
+  env: GrowthEnv,
+): Promise<boolean> {
+  const revokedAt = new Date().toISOString();
+  let revoked = false;
+  if (env.DB) {
+    try {
+      const res = await env.DB.prepare(
+        'UPDATE api_keys SET revoked_at = ? WHERE id = ? AND user_id = ?',
+      )
+        .bind(revokedAt, keyId, userId)
+        .run();
+      if (res.success) revoked = true;
+    } catch {
+      // Fall back to memory
+    }
+  }
+  const mem = memApiKeys.get(keyId);
+  if (mem && mem.userId === userId) {
+    mem.revokedAt = revokedAt;
+    revoked = true;
+  }
+  return revoked;
 }
 
 export async function upsertSubscriber(

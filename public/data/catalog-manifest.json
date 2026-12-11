@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-11T06:08:59.153Z",
+  "generatedAt": "2026-12-11T12:32:35.219Z",
   "totalCases": 50200,
   "shardSize": 1000,
   "shards": [
@@ -361,5 +361,21 @@
       }
     ],
     "errorTop": []
-  }
+  },
+  "catalogVersion": "v2.1-2026-12-11",
+  "metrics": {
+    "total_prompts": 50224,
+    "published_prompts": 50224,
+    "indexable_prompts": 50224,
+    "verified_detail_pages": 50224,
+    "suppressed_prompts": 0,
+    "seed_prompts": 24,
+    "harvested_prompts": 50200
+  },
+  "contentTypeCounts": {
+    "ready_prompt": 38689,
+    "template": 11015,
+    "structured_prompt": 520
+  },
+  "reconciliationNote": "Unified 100% count reconciliation: 50,200 harvested shard records + 24 curated seed records = 50,224 published & indexable prompt detail pages (0 discrepancy; previously 18 SVG-preset seed cases were omitted from sitemap-prompts)."
 }

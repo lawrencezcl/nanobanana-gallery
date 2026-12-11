@@ -1,25 +1,32 @@
 import {
   extractBearerOrCookieToken,
+  generateRequestId,
   getOrCreateUser,
   getOriginUrl,
   jsonResponse,
   updateUserPlan,
+  verifyCsrfOrigin,
   verifyToken,
   type GrowthContext,
 } from '../_growthShared';
 
 export async function onRequestPost(context: GrowthContext): Promise<Response> {
+  const requestId = generateRequestId();
+  if (!verifyCsrfOrigin(context.request)) {
+    return jsonResponse({ error: 'Cross-origin request blocked.', requestId }, 403);
+  }
+
   const token = extractBearerOrCookieToken(context.request);
   const payload = await verifyToken<{ kind?: string; email?: string }>(token, context.env);
   if (!payload || payload.kind !== 'member_session' || !payload.email) {
-    return jsonResponse({ error: 'Please sign in first before starting a plan.' }, 401);
+    return jsonResponse({ error: 'Please sign in first before starting a plan.', requestId }, 401);
   }
 
   let body: { plan?: unknown; interval?: unknown };
   try {
     body = (await context.request.json()) as typeof body;
   } catch {
-    return jsonResponse({ error: 'Invalid JSON body.' }, 400);
+    return jsonResponse({ error: 'Invalid JSON body.', requestId }, 400);
   }
 
   const plan = body.plan === 'studio' ? 'studio' : 'pro';

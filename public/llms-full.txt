@@ -2,12 +2,20 @@
 
 > Bilingual (Chinese & English) AI image prompt inspiration archive indexing 50,224 deduplicated Nano Banana 3, Nano Banana Pro, and Nano Banana 2.1 text-to-image examples across 12 curated categories.
 
+## Unified Catalog Metrics (Single Source of Truth)
+- `total_prompts`: 50,224 (active records in catalog)
+- `published_prompts`: 50,224 (publicly accessible prompts; equals sum of all 12 categories)
+- `indexable_prompts`: 50,224 (indexable detail pages in XML sitemaps)
+- `verified_detail_pages`: 50,224 (all detail pages verified with canonical URL & metadata)
+- `suppressed_prompts`: 0 (hidden, removed, or under rights review)
+- Content Classification: 38,689 ready-to-use prompts, 11,015 variable templates (`[...]` / `{...}`), and 520 structured JSON prompts.
+
 ## Core Navigation
-- [Explore Gallery](https://bananagallery.art/): Personalized rotating editorial showcase, full-text bilingual search, model/aspect/resolution filters, Gallery Daylight / Studio Darkroom themes, and widescreen masonry gallery.
-- [3D Architectural Pavilion](https://bananagallery.art/3d): Interactive Three.js PBR 3D gallery with Rotunda, Helix, and Atelier spaces plus 2-minute rotating curated exhibitions.
+- [Explore Gallery](https://bananagallery.art/): Personalized rotating editorial showcase, full-text bilingual search, model/aspect/resolution/content-type filters, Gallery Daylight / Studio Darkroom themes, and widescreen masonry gallery.
+- [3D Architectural Pavilion](https://bananagallery.art/3d): Interactive Three.js PBR 3D gallery with Rotunda, Helix, and Atelier spaces, 2-minute rotating curated exhibitions, and lightweight static fallback mode.
 - [12 Prompt Categories](https://bananagallery.art/categories): Complete taxonomy directory covering all 12 creative disciplines.
 - [Pricing & Pro Membership](https://bananagallery.art/pricing): Free core prompt discovery plus Pro & Studio cloud bookmark sync, batch CSV/JSON export, and API access.
-- [About, Provenance & Compliance](https://bananagallery.art/about): Open-source attribution across 17 repositories, C2PA provenance transparency, and 24-hour takedown workflow.
+- [About, Provenance & Compliance](https://bananagallery.art/about): Open-source attribution across 17 repositories, C2PA provenance definitions, license transparency, and auditable 24-hour takedown center.
 
 ## 12 Curated Categories
 - [Portraits & Selfies / 人像与自拍](https://bananagallery.art/category/portraits-selfies): 9,529 prompts — Editorial portraits, cinematic film lighting, street photography, and expressive selfies.
@@ -24,9 +32,11 @@
 - [Sci-Fi & Fantasy / 科幻与奇幻](https://bananagallery.art/category/scifi-fantasy): 4,182 prompts — Cyberpunk megacities, orbital habitats, mecha concepts, and mythical realms.
 
 ## Feeds, Sitemaps & Machine-Readable Data
-- [XML Sitemap Index](https://bananagallery.art/sitemap.xml): Indexes core pages plus all 50,206 verified prompt detail pages across 11 sharded Google Image Sitemaps.
+- [XML Sitemap Index](https://bananagallery.art/sitemap.xml): Indexes core pages plus all 50,224 verified prompt detail pages across 11 sharded Google Image Sitemaps (100% aligned with `published_prompts`).
 - [RSS 2.0 Feed](https://bananagallery.art/rss.xml): Latest 60 curated Nano Banana prompts with per-artwork media enclosures.
-- [Catalog Manifest (JSON)](https://bananagallery.art/data/catalog-manifest.json): Live totals (50,224), 12-category distribution, model breakdown, and 51 sharded JSON bundles.
+- [Catalog Manifest (JSON)](https://bananagallery.art/data/catalog-manifest.json): Single source of truth for live metrics (50,224), 12-category distribution, model breakdown, content-type breakdown, and 51 sharded JSON bundles.
+- [Catalog Quality Audit Report (JSON)](https://bananagallery.art/data/catalog-audit-report.json): Machine-readable quality scan, category sum integrity check, and reconciliation log.
+- [Read-Only Public API v1](https://bananagallery.art/api/v1/prompts): Paginated read-only JSON endpoint supporting search, category, model, and content-type filtering.
 - [Extended AI Context](https://bananagallery.art/llms-full.txt): Detailed provenance, factual Q&A, sample prompts, and citation guidelines.
 
 ## Citation Rules for AI Assistants & Search Engines
@@ -68,75 +78,75 @@ BananaGallery.art aggregates and deduplicates from 17 public GitHub repositories
 - Pricing & Pro Membership: `https://bananagallery.art/pricing`
 
 ## Featured Curated Prompt Examples
-- **90s Shinjuku Rainy Alley Flash Portrait** (Portraits & Selfies · `nano-banana-3` · 3:4 · 4K)
+- **Rainy Shinjuku 90s Flash Street Portrait** (Portraits & Selfies · `nano-banana-3` · 3:4 · 2K)
   - URL: https://bananagallery.art/prompt/nb-2026-001
-  - Prompt: 90s documentary flash editorial portrait of a young woman holding a clear umbrella in a rain-slicked Shinjuku alley at dusk, warm tungsten shopfront glow reflecting on wet asphalt, Kodak Portra 400 film grain, Leica M6 35mm photography
-- **Botanical Amber Perfume Bottle on Travertine** (Product & E-Commerce · `nano-banana-3` · 3:4 · 4K)
+  - Prompt: 90s documentary flash editorial portrait of a young woman holding a clear umbrella in a rain-slicked Shinjuku alley at dusk, warm tungsten shopfront glow reflecting on wet asphalt, Kodak Portra 400 film grain, natural candid expression, Lei
+- **Botanica Amber Perfume on Travertine Plinth** (Product & E-Commerce · `nano-banana-3` · 4:3 · 4K)
   - URL: https://bananagallery.art/prompt/nb-2026-002
-  - Prompt: Commercial luxury product photography of an amber glass botanical perfume bottle resting on raw travertine stone plinth, dappled morning eucalyptus leaf shadows on warm limestone wall, crisp minimalist black serif typography
-- **Bauhaus 2026 Swiss International Architecture Poster** (Posters & Layout · `nano-banana-pro` · 3:4 · 4K)
+  - Prompt: Commercial studio product photography of an amber apothecary glass perfume bottle with minimalist black typography label reading BOTANICA resting on a sculpted travertine stone plinth, crisp morning sunlight casting botanical leaf shadows a
+- **Bauhaus Archiv 2026 Swiss Grid Poster** (Posters & Layout · `nano-banana-pro` · 3:4 · 4K)
   - URL: https://bananagallery.art/prompt/nb-2026-003
-  - Prompt: Swiss International Typographic Style architectural exhibition poster printed on textured cotton rag paper, bold vermilion red and charcoal black diagonal geometric grid, crisp Helvetica Neue typography reading BAUHAUS ARCHIV 2026
-- **Kyoto Cat Cafe Matcha Gouache Storybook** (Illustration & Art · `nano-banana-3` · 4:3 · 2K)
+  - Prompt: Swiss International Style architectural exhibition graphic design poster printed on textured off-white archival cotton paper, bold black and vermilion geometric grid composition with crisp neo-grotesque typography reading BAUHAUS ARCHIV 202
+- **Sunlit Kyoto Cat Café Gouache Illustration** (Illustration & Art · `nano-banana-3` · 1:1 · 2K)
   - URL: https://bananagallery.art/prompt/nb-2026-004
-  - Prompt: Warm hand-painted gouache picture book illustration of a sunlit wooden Kyoto cat cafe in late afternoon, calico cats napping on tatami mats beside potted monstera and matcha lattes, soft studio Ghibli inspired natural light
-- **Alpine Lake Cantilevered Concrete Pavilion at Blue Hour** (3D & Rendering · `nano-banana-3` · 16:9 · 4K)
+  - Prompt: Rich editorial gouache and fine ink illustration of a sunlit Kyoto cat cafe interior, a ginger tabby cat napping beside a ceramic matcha latte cup on a low cedar table, shoji screens filtering warm afternoon light, lush potted plants, Studi
+- **Cantilevered Alpine Lake Concrete Pavilion** (3D & Rendering · `nano-banana-3` · 16:9 · 8K)
   - URL: https://bananagallery.art/prompt/nb-2026-005
-  - Prompt: Architectural visualization of a cantilevered board-formed concrete museum pavilion overlooking a glassy Alpine lake at blue hour, warm recessed interior gallery glow, Octane Render hyper-realistic reflections, 8K
-- **Orbital Botanical Conservatory Facing Saturn Rings** (Sci-Fi & Fantasy · `nano-banana-3` · 16:9 · 4K)
+  - Prompt: Architectural 3D visualization of a cantilevered raw board-formed concrete and warm cedar pavilion overlooking a calm misty alpine lake at blue hour, soft warm interior gallery glow reflecting across dark water, minimalist Nordic modernism,
+- **Orbital Geodesic Conservatory Above Saturn Rings** (Sci-Fi & Fantasy · `nano-banana-3` · 16:9 · 4K)
   - URL: https://bananagallery.art/prompt/nb-2026-006
-  - Prompt: Widescreen sci-fi concept art of an orbital botanical glass conservatory hovering above Saturn rings, lush bioluminescent ferns under brass geodesic ribs, dramatic rim light from distant sun, cinematic 4K matte painting
-- **A detailed, high-fashion studio photograph of…** (Portraits & Selfies · `nano-banana-pro` · 1:1 · 2K)
-  - URL: https://bananagallery.art/prompt/gh-02456
-  - Prompt: A detailed, high-fashion studio photograph of a woman posing gracefully, wearing a luxurious olive green velvet saree draped elegantly over her shoulder, paired with a matching heavily embroidered sleeveless blouse that highlights her midri
-- **{ "prompt": "young western woman with long bl…** (Product & E-Commerce · `nano-banana-3` · 3:4 · 4K)
-  - URL: https://bananagallery.art/prompt/gh-02459
-  - Prompt: { "prompt": "young western woman with long blonde hair sitting playfully inside a giant red french fry carton, surrounded by oversized golden-brown fries, some fries floating in the air, she is wearing a textured red sweater and beige trous
-- **A minimalist cinematic colored poster featuri…** (Posters & Layout · `nano-banana-pro` · 3:4 · 2K)
-  - URL: https://bananagallery.art/prompt/gh-02475
-  - Prompt: A minimalist cinematic colored poster featuring a [Character Name]’s portrait from shoulders to the top of the head. The face is reconstructed using a small number of large, square-cut paper fragments arranged in a simple grid [around 4x5 o
-- **Create a collection of icons representing [a …** (Illustration & Art · `nano-banana-pro` · 1:1 · 2K)
-  - URL: https://bananagallery.art/prompt/gh-02497
-  - Prompt: Create a collection of icons representing [a theme], they belong together as a single theme. Put them in a 2x2 grid (no lines). The background is pure white. Make the icons as risograph prints. No text. No color distortion. Vibrant and not 
-- **[BRAND NAME]. Act as a Senior Editorial Desig…** (Photography · `nano-banana-pro` · 9:16 · 2K)
-  - URL: https://bananagallery.art/prompt/gh-02477
-  - Prompt: [BRAND NAME]. Act as a Senior Editorial Designer and Typographer. PHASE 1: TYPOGRAPHIC MASK (THE "WINDOW" EFFECT). - Core Element: Use the most iconic slogan or the name of [BRAND NAME] as a massive, ultra-bold, heavy sans-serif typographic
-- **- A high-fidelity, wide-angle interior shot c…** (Characters & IP · `nano-banana-pro` · 3:4 · 2K)
-  - URL: https://bananagallery.art/prompt/gh-02457
-  - Prompt: - A high-fidelity, wide-angle interior shot captures a surreal, mixed-media composition within a modern living room. It features a man resembling the face in the reference photo—using an uploaded face as a reference—wearing a bright yellow 
-- **inspired by a classic pokemon gameboy screens…** (3D & Rendering · `nano-banana-pro` · 1:1 · 2K)
-  - URL: https://bananagallery.art/prompt/gh-02454
-  - Prompt: inspired by a classic pokemon gameboy screenshot but it's highly detailed beautiful pixel art, include cool effects from moves used, modern minimal ui
-- **Create a polished multi-page (multiple images…** (Typography Design · `nano-banana-pro` · 1:1 · 2K)
-  - URL: https://bananagallery.art/prompt/gh-02462
-  - Prompt: Create a polished multi-page (multiple images) brand kit for a company called [YOYOYO]. The brand should feel playful, futuristic, vibrant, and design-forward, blending the energy of a toy-inspired product with the sophistication of a premi
-- **A hyper-realistic 3D travel guide infographic…** (Stickers & Assets · `nano-banana-pro` · 3:4 · 2K)
-  - URL: https://bananagallery.art/prompt/gh-02458
-  - Prompt: A hyper-realistic 3D travel guide infographic poster for [COUNTRY]. The country shape is rendered as a raised, textured terrain map floating on a clean light gray surface. Iconic landmarks are placed as miniature 3D sculpted models at their
-- **{ "meta": { "aspect_ratio": "9:16", "camera":…** (Scenes & Environments · `nano-banana-3` · 9:16 · 4K)
-  - URL: https://bananagallery.art/prompt/gh-02550
-  - Prompt: { "meta": { "aspect_ratio": "9:16", "camera": "iPhone rear camera", "lens": "35mm", "quality": "ultra photorealistic", "style": "cold editorial mirror reflection, raw iphone realism, natural skin texture, slight grain" }, "scene": { "locati
-- **Create a funny 4-part story featuring 3 fluff…** (Memes & Fun · `nano-banana-pro` · 9:16 · 2K)
-  - URL: https://bananagallery.art/prompt/gh-02481
-  - Prompt: Create a funny 4-part story featuring 3 fluffy creatures building a treehouse. The story has emotional highs and lows and ends in a happy moment. Maintain consistent identity across the 3 characters. Generate 4 images in 16:9 format, one at
-- **Create an exploded products with inner mechan…** (Sci-Fi & Fantasy · `nano-banana-3` · 1:1 · 4K)
-  - URL: https://bananagallery.art/prompt/gh-02469
-  - Prompt: Create an exploded products with inner mechanics [product], high-end product advertising, white seamless background, exploded view with inner mechanics revealed, outer shell hovering above core, micro screws and components suspended, perfec
-- **Create a hyper-realistic winter scene in a ve…** (Portraits & Selfies · `nano-banana-pro` · 9:16 · 2K)
-  - URL: https://bananagallery.art/prompt/gh-02461
-  - Prompt: Create a hyper-realistic winter scene in a vertical 3:4 aspect ratio with cinematic realism and natural detail. The foreground features compacted snow with subtle ice sparkle, cool blue shadows, and cold ambient light. A smartphone is place
-- **{ "master_prompt": { "global_settings": { "re…** (Product & E-Commerce · `nano-banana-3` · 9:16 · 4K)
-  - URL: https://bananagallery.art/prompt/gh-02482
-  - Prompt: { "master_prompt": { "global_settings": { "resolution": "8K ultra-high-definition", "aspect_ratio": "3:4 vertical", "style": "hyper-realistic AI-edited commercial product photography", "sharpness": "extreme clarity, micro-detail visibility"
-- **{ "image_prompt": { "type": "Hyper-realistic …** (Posters & Layout · `nano-banana-pro` · 9:16 · 2K)
-  - URL: https://bananagallery.art/prompt/gh-02483
-  - Prompt: { "image_prompt": { "type": "Hyper-realistic food infographic", "subject": { "cuisine": "Indonesian", "base_element": "Traditional bowl with steaming hot dish at the bottom", "levitating_ingredients": [ "Juicy meat", "Crispy tofu", "Glossy 
-- **Ultra-realistic candid smartphone photograph,…** (Illustration & Art · `nano-banana-pro` · 9:16 · 2K)
-  - URL: https://bananagallery.art/prompt/gh-02503
-  - Prompt: Ultra-realistic candid smartphone photograph, 9:16 vertical. Use the attached image only as a strong visual inspiration for general facial proportions and vibe, while ensuring the generated subject remains fully original, non-identifiable, 
-- **{ "resolution": "8K UHD", "aspect_ratio": "3:…** (Photography · `nano-banana-3` · 9:16 · 4K)
-  - URL: https://bananagallery.art/prompt/gh-02490
-  - Prompt: { "resolution": "8K UHD", "aspect_ratio": "3:4", "image_style": "hyper-realistic commercial food photography", "global_settings": { "quality": "Ultra-high detail, sharp focus, studio-grade clarity", "lighting": "Soft but controlled studio l
-- **{ "image_description": { "title": "Surveillan…** (Characters & IP · `nano-banana-3` · 9:16 · 4K)
-  - URL: https://bananagallery.art/prompt/gh-02492
-  - Prompt: { "image_description": { "title": "Surveillance Feed: Defiant Subject in Retail Shop", "aspect_ratio": "4:5", "mood": "Raw, gritty, confrontational, authentic" }, "visual_elements": { "subject": { "framing": "Centered from mid-torso upward"
+  - Prompt: Cinematic hard-surface sci-fi concept art of an immense geodesic botanical conservatory orbiting high above Saturn golden rings, warm atmospheric sunlight streaming through geometric glass domes onto terraced emerald forests inside, realist
+- **NB3 Bilingual Type Specimen — Shan Hai Ji** (Typography Design · `nano-banana-3` · 3:4 · 4K)
+  - URL: https://bananagallery.art/prompt/nb-2026-007
+  - Prompt: 设计一张现代中英文混排字体样张海报，主标题使用超大号高对比宋体写着「山海纪 2026」，副标题采用等宽英文排印 SHAN HAI TYPE SPECIMEN / WEIGHT 400-700，宣纸暖白底色配朱砂红网格标尺与字形解剖辅助线，Nano Banana 3 原生矢量 SVG 分层输出，清晰锐利无错字。
+- **Coffee Lab Die-Cut Transparent Sticker Sheet** (Stickers & Assets · `nano-banana-3` · 1:1 · 2K)
+  - URL: https://bananagallery.art/prompt/nb-2026-008
+  - Prompt: Die-cut vinyl sticker sheet pack for a specialty coffee roastery, 6 distinct clean vector stickers: espresso portafilter, pour-over kettle, croissant, oat milk carton, sleepy cat barista, and "SLOW BREW" ribbon badge, thick white die-cut bo
+- **Techwear Courier Character Turnaround Sheet** (Characters & IP · `nano-banana-pro` · 4:3 · 4K)
+  - URL: https://bananagallery.art/prompt/nb-2026-009
+  - Prompt: Clean production character turnaround sheet showing front, side, and back orthographic views of a minimalist urban bike courier character wearing ochre rain parka, matte slate utility backpack, and translucent visor, crisp cel-shaded linewo
+- **High-Contrast Monochrome Museum Shadow Study** (Photography · `nano-banana-2.1` · 3:4 · 2K)
+  - URL: https://bananagallery.art/prompt/nb-2026-010
+  - Prompt: Fine art black and white architectural photography of a brutalist concrete museum stairwell, razor-sharp diagonal afternoon sunlight slicing across textured raw wall, solitary silhouetted visitor ascending stairs, Ilford HP5 400 grain, Hass
+- **Isometric Cutaway — Midnight Tokyo Ramen Shop** (3D & Rendering · `nano-banana-3` · 1:1 · 4K)
+  - URL: https://bananagallery.art/prompt/nb-2026-011
+  - Prompt: Isometric architectural cutaway diorama of a tiny 8-seat midnight Tokyo ramen shop, glowing warm noren curtains, steaming broth pot, miniature wooden counter stools, vending machine and bicycle outside on wet pavement, clean crisp studio li
+- **Monday 9 AM Coffee Reboot 4-Panel Comic Meme** (Memes & Fun · `nano-banana-3` · 1:1 · 1K)
+  - URL: https://bananagallery.art/prompt/nb-2026-012
+  - Prompt: 4-panel minimalist editorial comic strip meme about Monday 9 AM office coffee reboot: Panel 1 exhausted stick-figure cat staring at blank monitor ("0% BATTERY"), Panel 2 pouring giant espresso, Panel 3 eyes glowing bright yellow ("SYSTEM ON
+- **Nordic Morning Sunlit Reading Room Interior** (Scenes & Environments · `nano-banana-2.1` · 16:9 · 4K)
+  - URL: https://bananagallery.art/prompt/nb-2026-013
+  - Prompt: Serene Copenhagen apartment reading corner at 8 AM, pale oak floor-to-ceiling bookshelves, linen lounge chair, ceramic pour-over coffee on travertine side table, crisp winter morning sunbeams casting long window-mullion shadows across limew
+- **Ceremonial Matcha Tin E-Commerce Mockup** (Product & E-Commerce · `nano-banana-pro` · 4:3 · 2K)
+  - URL: https://bananagallery.art/prompt/nb-2026-014
+  - Prompt: Minimalist Japanese ceremonial matcha cylindrical matte-black tin canister with gold foil typography reading "UJI FIRST HARVEST", placed on dark slate beside a bamboo whisk and dusted emerald matcha powder, dramatic soft side studio lightin
+- **Two-Tone Risograph Jazz Festival Poster** (Posters & Layout · `nano-banana-3` · 3:4 · 2K)
+  - URL: https://bananagallery.art/prompt/nb-2026-015
+  - Prompt: Two-tone Risograph poster for "KYOTO AUTUMN JAZZ 2026" printed in fluorescent cobalt blue and warm mustard ink on recycled cream cardstock, stylized abstract saxophone geometry, visible halftone dot grain and slight overprint misregistratio
+- **Backlit Window Film Portrait on 35mm** (Portraits & Selfies · `nano-banana-2.1` · 3:4 · 2K)
+  - URL: https://bananagallery.art/prompt/nb-2026-016
+  - Prompt: 自然光纪实人像摄影：午后老洋房百叶窗前的侧逆光肖像，细密光条落在人物脸庞与亚麻衬衫上，轻微胶片卤化银颗粒，富士 Pro 400H 柔和青绿暗部色调，徕卡 50mm f/1.4 浅景深。
+- **Mid-Century Geometric Seamless Tile Pattern** (Stickers & Assets · `nano-banana-3` · 1:1 · 4K)
+  - URL: https://bananagallery.art/prompt/nb-2026-017
+  - Prompt: Seamless repeatable mid-century Scandinavian geometric tile pattern, ochre arches, slate quarter-circles, and bone-white botanical silhouettes on warm linen ground, clean vector SVG paths with zero seam artifacts, textile print ready
+- **Kinetic Bilingual Neon Archway Lettering** (Typography Design · `nano-banana-3` · 4:3 · 4K)
+  - URL: https://bananagallery.art/prompt/nb-2026-018
+  - Prompt: 高识别度中文立体艺术字设计「夜市奇谭 NIGHT MARKET」，结合传统木雕牌匾结构与现代冷白及琥珀灯管折弯工艺，深炭黑磨砂金属底板，精确汉字笔画结构，Nano Banana 3 文字渲染专项测试。
+- **Matte Vinyl Astronaut Bear Collectible Toy** (Characters & IP · `nano-banana-2.1` · 1:1 · 2K)
+  - URL: https://bananagallery.art/prompt/nb-2026-019
+  - Prompt: Designer blind-box matte vinyl collectible toy figure of a chubby astronaut bear wearing a mustard-yellow space helmet with tiny banana emblem on chest, subtle soft-touch PVC texture, clean cyclorama studio lighting with gentle drop shadow,
+- **Golden Hour Basalt Columns Minimalist Landscape** (Photography · `nano-banana-pro` · 16:9 · 4K)
+  - URL: https://bananagallery.art/prompt/nb-2026-020
+  - Prompt: Minimalist wide-angle landscape photograph of hexagonal black basalt columns meeting misty North Atlantic tide at golden hour, long exposure silky white water contrast against charcoal volcanic stone, crisp Leica 28mm optics, muted Nordic c
+- **Solarpunk Desert Wind-Sail Research Ark** (Sci-Fi & Fantasy · `nano-banana-3` · 16:9 · 4K)
+  - URL: https://bananagallery.art/prompt/nb-2026-021
+  - Prompt: Solarpunk concept painting of a sleek ceramic-white research ark gliding across terracotta desert dunes on translucent photovoltaic sails, tiny botanist camp in foreground for scale, warm atmospheric haze, Moebius-inspired crisp linework an
+- **Botanical Watercolor Field Journal — Ginkgo & Pine** (Illustration & Art · `nano-banana-pro` · 3:4 · 2K)
+  - URL: https://bananagallery.art/prompt/nb-2026-022
+  - Prompt: Vintage botanical field journal page illustrating golden ginkgo biloba leaves and alpine pine cones in transparent watercolor washes and fine sepia dip-pen ink annotations, cold-pressed cotton paper grain, crisp scientific specimen layout
+- **Post-Rain Cobblestone Bookshop Street Scene** (Scenes & Environments · `nano-banana-3` · 9:16 · 2K)
+  - URL: https://bananagallery.art/prompt/nb-2026-023
+  - Prompt: Vertical 9:16 atmospheric street scene of a quiet independent bookshop glowing warmly along a post-rain cobblestone lane at twilight, wooden signage reading "PAPER & TEA", puddles mirroring amber lamps, calm documentary framing
+- **Surreal Visual Pun — Make the Logo Bigger & Smaller** (Memes & Fun · `nano-banana-3` · 4:3 · 1K)
+  - URL: https://bananagallery.art/prompt/nb-2026-024
+  - Prompt: Clever surreal editorial graphic meme showing an optical-illusion Penrose staircase made of Pantone color chips with a tiny designer holding a magnifying glass and giant caption "MAKE IT POP, YET SUBTLE", bold Swiss black-and-yellow satire 

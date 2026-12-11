@@ -1,4 +1,4 @@
-import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { Component, lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { ArrowRight, ArrowUp, Box, Check } from 'lucide-react';
 import type {
   CaseStatus,
@@ -61,6 +61,48 @@ const Pavilion3DView = lazy(() =>
   import('./components/Pavilion3DView').then((m) => ({ default: m.Pavilion3DView })),
 );
 
+class PavilionErrorBoundary extends Component<
+  { lang: Language; onExit: () => void; children: ReactNode },
+  { hasError: boolean }
+> {
+  constructor(props: { lang: Language; onExit: () => void; children: ReactNode }) {
+    super(props);
+    this.state = { hasError: false };
+  }
+
+  static getDerivedStateFromError(): { hasError: boolean } {
+    return { hasError: true };
+  }
+
+  render() {
+    if (this.state.hasError) {
+      const isZh = this.props.lang === 'zh';
+      return (
+        <div className="min-h-screen bg-[#09090B] text-zinc-100 flex items-center justify-center p-6">
+          <div className="max-w-md w-full p-6 rounded-2xl bg-[#181920] border border-white/12 space-y-4 text-center">
+            <h1 className="font-display text-lg font-bold">
+              {isZh ? '3D 展馆暂不可用' : '3D Pavilion Temporarily Unavailable'}
+            </h1>
+            <p className="text-xs text-zinc-400 leading-relaxed">
+              {isZh
+                ? '3D 模块加载异常，已自动隔离故障，不影响主站提示词检索与复制功能。'
+                : 'The isolated 3D pavilion encountered an error. Core gallery search and copy features remain unaffected.'}
+            </p>
+            <button
+              type="button"
+              onClick={this.props.onExit}
+              className="min-h-[40px] px-4 py-2 text-xs font-semibold rounded-lg bg-[#F5C400] text-zinc-950 cursor-pointer"
+            >
+              {isZh ? '返回二维画廊' : 'Return to Gallery'}
+            </button>
+          </div>
+        </div>
+      );
+    }
+    return this.props.children;
+  }
+}
+
 const STORAGE_KEYS = {
   overrides: 'nanobanana_overrides_v2',
   runs: 'nanobanana_runs_v1',
@@ -95,6 +137,7 @@ const DEFAULT_FILTERS: FilterState = {
   aspectRatios: [],
   resolutions: [],
   styleTags: [],
+  contentType: 'all',
   sort: 'latest',
   randomSeed: 42,
 };
@@ -150,6 +193,7 @@ export default function App() {
   const [filters, setFilters] = useState<FilterState>(DEFAULT_FILTERS);
   const [visibleLimit, setVisibleLimit] = useState(PAGE_STEP);
   const [activeCaseId, setActiveCaseId] = useState<string | null>(null);
+  const [reportPrefill, setReportPrefill] = useState<{ caseId: string; sourceUrl: string } | null>(null);
   const [copiedId, setCopiedId] = useState<string | null>(null);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
   const [showCopyNewsletterNudge, setShowCopyNewsletterNudge] = useState(false);
@@ -266,6 +310,7 @@ export default function App() {
       filters.aspectRatios.length > 0 ||
       filters.resolutions.length > 0 ||
       filters.styleTags.length > 0 ||
+      (filters.contentType !== undefined && filters.contentType !== 'all') ||
       route === 'categories' ||
       route === 'admin' ||
       visibleLimit > 600 ||
@@ -323,6 +368,13 @@ export default function App() {
         setRoute('about');
         setSelectedCategorySlug(null);
         setActiveCaseId(null);
+        const reportId = params.get('report');
+        if (reportId) {
+          setReportPrefill({
+            caseId: reportId,
+            sourceUrl: `https://bananagallery.art/prompt/${encodeURIComponent(reportId)}`,
+          });
+        }
       } else if (path.startsWith('/category/')) {
         const slug = path.replace('/category/', '').split(/[/?#]/)[0];
         setRoute('categories');
@@ -546,12 +598,15 @@ export default function App() {
   // Display full catalog count (50,224) before remaining shards hydrate when unfiltered
   const displayTotalMatching = useMemo(() => {
     if (allShardsLoaded || savedOnly) return filteredCases.length;
+    const hasContentTypeFilter =
+      effectiveFilters.contentType !== undefined && effectiveFilters.contentType !== 'all';
     const hasGranularFilter =
       effectiveFilters.query.trim().length > 0 ||
       effectiveFilters.models.length > 0 ||
       effectiveFilters.aspectRatios.length > 0 ||
       effectiveFilters.resolutions.length > 0 ||
-      effectiveFilters.styleTags.length > 0;
+      effectiveFilters.styleTags.length > 0 ||
+      hasContentTypeFilter;
     if (!hasGranularFilter) {
       if (effectiveFilters.categorySlug) {
         const cat = CATEGORIES.find((c) => c.slug === effectiveFilters.categorySlug);
@@ -560,6 +615,24 @@ export default function App() {
       return Math.max(filteredCases.length, totalPublishedDisplay);
     }
     if (
+      hasContentTypeFilter &&
+      effectiveFilters.query.trim().length === 0 &&
+      !effectiveFilters.categorySlug &&
+      effectiveFilters.models.length === 0 &&
+      effectiveFilters.aspectRatios.length === 0 &&
+      effectiveFilters.resolutions.length === 0 &&
+      effectiveFilters.styleTags.length === 0 &&
+      manifest?.contentTypeCounts &&
+      effectiveFilters.contentType &&
+      effectiveFilters.contentType !== 'all'
+    ) {
+      const manifestCount = manifest.contentTypeCounts[effectiveFilters.contentType];
+      if (typeof manifestCount === 'number') {
+        return Math.max(filteredCases.length, manifestCount);
+      }
+    }
+    if (
+      !hasContentTypeFilter &&
       effectiveFilters.query.trim().length === 0 &&
       !effectiveFilters.categorySlug &&
       effectiveFilters.aspectRatios.length === 0 &&
@@ -579,6 +652,7 @@ export default function App() {
     categoryCounts,
     totalPublishedDisplay,
     nb3CountDisplay,
+    manifest,
   ]);
 
   const handleRecordTaste = (signal: TasteSignal) => {
@@ -1005,15 +1079,32 @@ export default function App() {
   };
 
   const handleSubmitTakedown = (
-    req: Omit<TakedownRequest, 'id' | 'submittedAt' | 'status'>,
+    req: Omit<TakedownRequest, 'id' | 'submittedAt' | 'status'> & {
+      id?: string;
+      submittedAt?: string;
+      slaDeadlineAt?: string;
+    },
   ) => {
     const next: TakedownRequest = {
       ...req,
-      id: `TD-${Date.now().toString().slice(-6)}`,
-      submittedAt: new Date().toISOString(),
+      id: req.id || `TD-${Date.now().toString().slice(-6)}`,
+      submittedAt: req.submittedAt || new Date().toISOString(),
+      slaDeadlineAt: req.slaDeadlineAt || new Date(Date.now() + 24 * 3600 * 1000).toISOString(),
       status: 'received',
     };
     setTickets((prev) => [next, ...prev]);
+  };
+
+  const handleReportTakedown = (item: PromptCase) => {
+    setActiveCaseId(null);
+    setSelectedCategorySlug(null);
+    setReportPrefill({
+      caseId: item.id,
+      sourceUrl: item.source.url || `https://bananagallery.art/prompt/${encodeURIComponent(item.id)}`,
+    });
+    setRoute('about');
+    pushCleanUrl(`/about?report=${encodeURIComponent(item.id)}`);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
   const handleUpdateTicketStatus = (ticketId: string, status: TakedownRequest['status']) => {
@@ -1067,29 +1158,32 @@ export default function App() {
   if (route === 'pavilion') {
     return (
       <>
-        <Suspense
-          fallback={
-            <div className="min-h-screen bg-[#09090B] text-zinc-100 flex flex-col items-center justify-center gap-3 p-6">
-              <div className="w-8 h-8 rounded-full border-2 border-[#F5C400] border-t-transparent animate-spin" />
-              <p className="text-xs font-mono text-zinc-400">
-                {lang === 'zh' ? '正在加载 Three.js 3D 建筑空间展馆...' : 'Loading Three.js 3D Architectural Pavilion...'}
-              </p>
-            </div>
-          }
-        >
-          <Pavilion3DView
-            lang={lang}
-            allCases={publishedCases}
-            copiedId={copiedId}
-            tasteProfile={tasteProfile}
-            initialLighting={theme === 'dark' ? 'darkroom' : 'daylight'}
-            onExitToGallery={() => handleNavigate('explore')}
-            onToggleLang={() => setLang((prev) => (prev === 'zh' ? 'en' : 'zh'))}
-            onInspectCase={handleSelectCase}
-            onCopyPrompt={handleCopyPrompt}
-            onRecordTaste={handleRecordTaste}
-          />
-        </Suspense>
+        <PavilionErrorBoundary lang={lang} onExit={() => handleNavigate('explore')}>
+          <Suspense
+            fallback={
+              <div className="min-h-screen bg-[#09090B] text-zinc-100 flex flex-col items-center justify-center gap-3 p-6">
+                <div className="w-8 h-8 rounded-full border-2 border-[#F5C400] border-t-transparent animate-spin" />
+                <p className="text-xs font-mono text-zinc-400">
+                  {lang === 'zh' ? '正在加载 Three.js 3D 建筑空间展馆...' : 'Loading Three.js 3D Architectural Pavilion...'}
+                </p>
+              </div>
+            }
+          >
+            <Pavilion3DView
+              lang={lang}
+              allCases={publishedCases}
+              totalPublished={totalPublishedDisplay}
+              copiedId={copiedId}
+              tasteProfile={tasteProfile}
+              initialLighting={theme === 'dark' ? 'darkroom' : 'daylight'}
+              onExitToGallery={() => handleNavigate('explore')}
+              onToggleLang={() => setLang((prev) => (prev === 'zh' ? 'en' : 'zh'))}
+              onInspectCase={handleSelectCase}
+              onCopyPrompt={handleCopyPrompt}
+              onRecordTaste={handleRecordTaste}
+            />
+          </Suspense>
+        </PavilionErrorBoundary>
 
         <CaseDetailModal
           lang={lang}
@@ -1105,6 +1199,7 @@ export default function App() {
           onCopyPrompt={handleCopyPrompt}
           onSelectCase={handleSelectCase}
           onSelectTag={handleSelectTagFromModal}
+          onReportTakedown={handleReportTakedown}
         />
 
         {toastMessage && (
@@ -1310,8 +1405,8 @@ export default function App() {
                         : 'What is BananaGallery.art and which models are covered?',
                     a:
                       lang === 'zh'
-                        ? 'BananaGallery.art 是面向全球创作者的免费中英双语 AI 视觉提示词灵感库，目前已去重收录 50,200+ 条 Nano Banana 3、Nano Banana Pro 与 Nano Banana 2.1 高清实测图例与原始 Prompt（含 24,300+ 条 Nano Banana 3 样本），覆盖 12 大创作分类。'
-                        : 'BananaGallery.art is a free bilingual (Chinese & English) AI prompt gallery indexing over 50,200 curated Nano Banana 3, Pro, and 2.1 text-to-image examples across 12 creative categories.',
+                        ? `BananaGallery.art 是面向全球创作者的免费中英双语 AI 视觉提示词灵感库，目前已去重收录 ${totalPublishedDisplay.toLocaleString()} 条 Nano Banana 3、Nano Banana Pro 与 Nano Banana 2.1 高清实测图例与原始 Prompt（含 ${nb3CountDisplay.toLocaleString()} 条 Nano Banana 3 样本），覆盖 12 大创作分类。`
+                        : `BananaGallery.art is a free bilingual (Chinese & English) AI prompt gallery indexing ${totalPublishedDisplay.toLocaleString()} curated Nano Banana 3, Pro, and 2.1 text-to-image examples across 12 creative categories.`,
                   },
                   {
                     q:
@@ -1427,6 +1522,8 @@ export default function App() {
           <AboutComplianceView
             lang={lang}
             tickets={tickets}
+            prefillCaseId={reportPrefill?.caseId ?? null}
+            prefillSourceUrl={reportPrefill?.sourceUrl ?? null}
             onSubmitTakedown={handleSubmitTakedown}
           />
         )}
@@ -1573,6 +1670,7 @@ export default function App() {
         onCopyPrompt={handleCopyPrompt}
         onSelectCase={handleSelectCase}
         onSelectTag={handleSelectTagFromModal}
+        onReportTakedown={handleReportTakedown}
       />
 
       {/* Floating Back-to-Top Action (44x44px touch target) */}
