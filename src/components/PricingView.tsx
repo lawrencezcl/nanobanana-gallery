@@ -398,8 +398,8 @@ export function PricingView({
             {
               q: isZh ? '不升级付费版，可以继续免费复制提示词吗？' : 'Will browsing and copying prompts stay free?',
               a: isZh
-                ? `完全可以。全站 ${totalCount.toLocaleString()} 条开源提示词的浏览、搜索、拆解与单条复制永久免费。付费仅针对云端多端同步、批量导出与 API 额度。`
-                : `Yes. Browsing, bilingual search, prompt anatomy, and single-prompt copy across all ${totalCount.toLocaleString()} prompts stay free forever.`,
+                ? `完全可以。全站 ${totalPublished.toLocaleString()} 条开源提示词的浏览、搜索、拆解与单条复制永久免费。付费仅针对云端多端同步、批量导出与 API 额度。`
+                : `Yes. Browsing, bilingual search, prompt anatomy, and single-prompt copy across all ${totalPublished.toLocaleString()} prompts stay free forever.`,
             },
             {
               q: isZh ? '如果我取消订阅，我收藏的提示词会丢失吗？' : 'What happens to my bookmarks if I cancel?',
