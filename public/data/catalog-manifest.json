@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-10T08:45:06.044Z",
+  "generatedAt": "2026-12-11T05:25:53.339Z",
   "totalCases": 35200,
   "shardSize": 1000,
   "shards": [
@@ -41,48 +41,48 @@
     "shard-35.json"
   ],
   "categoryCounts": {
-    "1": 6586,
-    "2": 4212,
-    "3": 2617,
-    "4": 1620,
-    "5": 746,
-    "6": 1241,
-    "7": 1861,
-    "8": 4353,
-    "9": 6575,
-    "10": 509,
-    "11": 2008,
-    "12": 2872
+    "1": 6564,
+    "2": 4200,
+    "3": 2635,
+    "4": 1608,
+    "5": 756,
+    "6": 1243,
+    "7": 1870,
+    "8": 4372,
+    "9": 6568,
+    "10": 520,
+    "11": 1995,
+    "12": 2869
   },
   "modelCounts": {
-    "nano-banana-3": 15686,
-    "nano-banana-pro": 19414,
+    "nano-banana-3": 15937,
+    "nano-banana-pro": 19163,
     "nano-banana-2.1": 100
   },
   "sources": [
     {
       "source": "GitHub EvoLinkAI/Awesome-Nano-Banana-3-prompt-library",
       "type": "github",
-      "fetched": 33,
+      "fetched": 37,
       "accepted": 32,
       "duplicates": 0,
-      "failed": 1
+      "failed": 5
     },
     {
       "source": "GitHub RaphaelAI-OpenLab/awesome-nano-banana-3-prompts",
       "type": "github",
-      "fetched": 35,
-      "accepted": 34,
+      "fetched": 58,
+      "accepted": 55,
       "duplicates": 0,
-      "failed": 1
+      "failed": 3
     },
     {
       "source": "GitHub xianyu110/awesome-nano-banana-3-prompts",
       "type": "github",
-      "fetched": 595,
-      "accepted": 34,
+      "fetched": 601,
+      "accepted": 311,
       "duplicates": 0,
-      "failed": 561
+      "failed": 290
     },
     {
       "source": "GitHub ailingqu/awesome-nano-banana-3-prompts",
@@ -182,39 +182,39 @@
     }
   ],
   "latestSyncRun": {
-    "id": "run-202612100845",
+    "id": "run-202612110525",
     "trigger": "cold_start",
-    "startedAt": "2026-12-10T08:45:06.044Z",
-    "durationSec": 27,
+    "startedAt": "2026-12-11T05:25:53.339Z",
+    "durationSec": 31,
     "casesNew": 35200,
     "casesVariant": 0,
-    "casesDup": 25339,
-    "casesFiltered": 25814,
+    "casesDup": 24714,
+    "casesFiltered": 26472,
     "successRate": 99.5,
     "sourceStats": [
       {
         "source": "GitHub EvoLinkAI/Awesome-Nano-Banana-3-prompt-library",
         "type": "github",
-        "fetched": 33,
+        "fetched": 37,
         "accepted": 32,
         "duplicates": 0,
-        "failed": 1
+        "failed": 5
       },
       {
         "source": "GitHub RaphaelAI-OpenLab/awesome-nano-banana-3-prompts",
         "type": "github",
-        "fetched": 35,
-        "accepted": 34,
+        "fetched": 58,
+        "accepted": 55,
         "duplicates": 0,
-        "failed": 1
+        "failed": 3
       },
       {
         "source": "GitHub xianyu110/awesome-nano-banana-3-prompts",
         "type": "github",
-        "fetched": 595,
-        "accepted": 34,
+        "fetched": 601,
+        "accepted": 311,
         "duplicates": 0,
-        "failed": 561
+        "failed": 290
       },
       {
         "source": "GitHub ailingqu/awesome-nano-banana-3-prompts",
