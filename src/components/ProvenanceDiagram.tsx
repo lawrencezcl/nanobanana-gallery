@@ -5,6 +5,7 @@ import {
   buildProvenancePipelineStages,
   type PipelineStageId,
 } from '../lib/provenancePipeline';
+import { getCurrentSiteBrand } from '../lib/siteBrand';
 
 interface ProvenanceDiagramProps {
   lang: Language;
@@ -25,6 +26,7 @@ export function ProvenanceDiagram({
   nb3Count,
 }: ProvenanceDiagramProps) {
   const isZh = lang === 'zh';
+  const siteBrand = useMemo(() => getCurrentSiteBrand(), []);
   const stages = useMemo(
     () => buildProvenancePipelineStages(totalPublished, nb3Count),
     [totalPublished, nb3Count],
@@ -48,8 +50,8 @@ export function ProvenanceDiagram({
           </h2>
           <p className="text-xs sm:text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed">
             {isZh
-              ? '点击下方架构图中的任意环节，查看 BananaGallery.art 如何将 101,000+ 原始开源记录提纯为 50,200+ 条可溯源高清提示词并全球边缘分发。'
-              : 'Select any stage in the pipeline diagram below to inspect how BananaGallery.art distills 101,000+ open-source records into 50,200+ verified prompts.'}
+              ? `点击下方架构图中的任意环节，查看 ${siteBrand.brandName} 如何将 101,000+ 原始开源记录提纯为 ${totalPublished.toLocaleString()} 条可溯源高清提示词并全球边缘分发。`
+              : `Select any stage in the pipeline diagram below to inspect how ${siteBrand.brandName} distills 101,000+ open-source records into ${totalPublished.toLocaleString()} verified prompts.`}
           </p>
         </div>
         <div className="inline-flex items-center gap-2 text-xs font-mono text-zinc-500 dark:text-zinc-400 shrink-0">

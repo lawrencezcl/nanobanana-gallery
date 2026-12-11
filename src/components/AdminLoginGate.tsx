@@ -8,6 +8,7 @@ import {
   type AdminAuthMode,
   type AdminSession,
 } from '../lib/adminAuth';
+import { getCurrentSiteBrand } from '../lib/siteBrand';
 
 interface AdminLoginGateProps {
   lang: Language;
@@ -31,6 +32,7 @@ export function AdminLoginGate({
   const [error, setError] = useState<string | null>(null);
 
   const isZh = lang === 'zh';
+  const siteBrand = getCurrentSiteBrand();
 
   useEffect(() => {
     let mounted = true;
@@ -104,7 +106,7 @@ export function AdminLoginGate({
           className="inline-flex items-center gap-1.5 text-xs text-zinc-400 hover:text-white transition-colors cursor-pointer"
         >
           <ArrowLeft className="w-3.5 h-3.5" aria-hidden="true" />
-          <span>{isZh ? '返回 BananaGallery.art 前台' : 'Back to BananaGallery.art'}</span>
+          <span>{isZh ? `返回 ${siteBrand.brandName} 前台` : `Back to ${siteBrand.brandName}`}</span>
         </button>
 
         <button
@@ -126,7 +128,7 @@ export function AdminLoginGate({
               ) : (
                 <Lock className="w-4 h-4" aria-hidden="true" />
               )}
-              <span>BANANAGALLERY.ART · OPS CONSOLE</span>
+              <span>{siteBrand.brandName.toUpperCase()} · OPS CONSOLE</span>
             </div>
 
             <h1 className="font-display text-2xl font-bold tracking-tight text-white">

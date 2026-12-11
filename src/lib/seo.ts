@@ -1,7 +1,8 @@
 import type { Category, Language, PromptCase } from '../types/case';
 import type { AppRoute } from '../components/Header';
+import { DEFAULT_SITE_ORIGIN, resolveSiteBrand } from './siteBrand';
 
-export const DEFAULT_SITE_URL = 'https://bananagallery.art';
+export const DEFAULT_SITE_URL = DEFAULT_SITE_ORIGIN;
 export const SITE_NAME = 'BananaGallery.art';
 
 export interface SeoMetadata {
@@ -65,6 +66,7 @@ function buildHreflangs(canonicalUrl: string): {
 
 export function buildSeoMetadata(ctx: SeoContext): SeoMetadata {
   const origin = normalizeOrigin(ctx.origin);
+  const siteName = resolveSiteBrand(origin).brandName;
   const path = buildRoutePath(
     ctx.route,
     ctx.category?.slug ?? null,
@@ -80,10 +82,10 @@ export function buildSeoMetadata(ctx: SeoContext): SeoMetadata {
 
   if (ctx.route === 'admin') {
     return {
-      title: isZh ? `管理后台 — ${SITE_NAME}` : `Admin Console — ${SITE_NAME}`,
+      title: isZh ? `管理后台 — ${siteName}` : `Admin Console — ${siteName}`,
       description: isZh
-        ? `${SITE_NAME} 内部采集流水线监控与案例审核后台。`
-        : `Internal sync pipeline monitor and moderation console for ${SITE_NAME}.`,
+        ? `${siteName} 内部采集流水线监控与案例审核后台。`
+        : `Internal sync pipeline monitor and moderation console for ${siteName}.`,
       canonicalUrl,
       robots: 'noindex, nofollow',
       ogImage: defaultOgImage,
@@ -99,14 +101,14 @@ export function buildSeoMetadata(ctx: SeoContext): SeoMetadata {
     return {
       title: isAccount
         ? isZh
-          ? `会员中心与云端收藏 — ${SITE_NAME}`
-          : `Member Account & Cloud Bookmarks — ${SITE_NAME}`
+          ? `会员中心与云端收藏 — ${siteName}`
+          : `Member Account & Cloud Bookmarks — ${siteName}`
         : isZh
-          ? `无密码邮箱登录 — ${SITE_NAME}`
-          : `Sign In with Magic Link — ${SITE_NAME}`,
+          ? `无密码邮箱登录 — ${siteName}`
+          : `Sign In with Magic Link — ${siteName}`,
       description: isZh
-        ? `管理您的 ${SITE_NAME} 会员权益、云端收藏夹与批量提示词导出。`
-        : `Manage your ${SITE_NAME} Pro membership, synced cloud bookmarks, and batch prompt exports.`,
+        ? `管理您的 ${siteName} 会员权益、云端收藏夹与批量提示词导出。`
+        : `Manage your ${siteName} Pro membership, synced cloud bookmarks, and batch prompt exports.`,
       canonicalUrl,
       robots: 'noindex, nofollow',
       ogImage: defaultOgImage,
@@ -119,7 +121,7 @@ export function buildSeoMetadata(ctx: SeoContext): SeoMetadata {
 
   if (ctx.route === 'pricing') {
     return {
-      title: isZh ? `定价与 Pro 会员方案 — ${SITE_NAME}` : `Pricing & Pro Plans — ${SITE_NAME}`,
+      title: isZh ? `定价与 Pro 会员方案 — ${siteName}` : `Pricing & Pro Plans — ${siteName}`,
       description: isZh
         ? `免费浏览全站 ${countLabel} 条 Nano Banana 提示词，升级 Pro（$8/月）或 Studio（$24/月）解锁跨设备云端收藏夹、CSV/JSON 批量导出与 API 额度。`
         : `Browse all ${countLabel} Nano Banana prompts free forever. Upgrade to Pro ($8/mo) or Studio ($24/mo) for cloud bookmarks, batch CSV/JSON exports, and API access.`,
@@ -145,13 +147,13 @@ export function buildSeoMetadata(ctx: SeoContext): SeoMetadata {
           : `${origin}/og/p/${encodeURIComponent(ctx.activeCase.id)}.svg`;
 
     return {
-      title: `${caseTitle} | ${SITE_NAME}`,
+      title: `${caseTitle} | ${siteName}`,
       description:
         cleanDesc.length >= 60
           ? cleanDesc
           : isZh
-            ? `${caseTitle} — Nano Banana 原始提示词、构图参数与一键复制模板，收录于 ${SITE_NAME}。`
-            : `${caseTitle} — Reusable Nano Banana AI image prompt, model parameters, and anatomy breakdown on ${SITE_NAME}.`,
+            ? `${caseTitle} — Nano Banana 原始提示词、构图参数与一键复制模板，收录于 ${siteName}。`
+            : `${caseTitle} — Reusable Nano Banana AI image prompt, model parameters, and anatomy breakdown on ${siteName}.`,
       canonicalUrl,
       robots: 'index, follow, max-image-preview:large, max-snippet:-1',
       ogImage,
@@ -167,8 +169,8 @@ export function buildSeoMetadata(ctx: SeoContext): SeoMetadata {
     const catDesc = isZh ? ctx.category.descZh : ctx.category.descEn;
     return {
       title: isZh
-        ? `${catName} Nano Banana 提示词库 — ${SITE_NAME}`
-        : `${catName} Nano Banana Prompts — ${SITE_NAME}`,
+        ? `${catName} Nano Banana 提示词库 — ${siteName}`
+        : `${catName} Nano Banana Prompts — ${siteName}`,
       description: isZh
         ? `浏览精选${catName} Nano Banana 3 / Pro 文生图案例与原始提示词：${catDesc}支持中英文筛选、结构拆解与一键复制。`
         : `Explore curated ${catName} prompts for Nano Banana 3 & Pro: ${catDesc} Bilingual search, prompt anatomy breakdown, and one-click copy.`,
@@ -185,8 +187,8 @@ export function buildSeoMetadata(ctx: SeoContext): SeoMetadata {
   if (ctx.route === 'categories') {
     return {
       title: isZh
-        ? `12 大类 Nano Banana 提示词目录 — ${SITE_NAME}`
-        : `12 Nano Banana Prompt Categories — ${SITE_NAME}`,
+        ? `12 大类 Nano Banana 提示词目录 — ${siteName}`
+        : `12 Nano Banana Prompt Categories — ${siteName}`,
       description: isZh
         ? `按人像自拍、产品电商、海报版式、3D 渲染、文字设计等 12 大创作分类浏览 ${countLabel} 条 Nano Banana 提示词与实测图例。`
         : `Browse ${countLabel} curated Nano Banana prompts across 12 disciplines including portraits, e-commerce, posters, 3D renders, and typography.`,
@@ -203,11 +205,11 @@ export function buildSeoMetadata(ctx: SeoContext): SeoMetadata {
   if (ctx.route === 'pavilion') {
     return {
       title: isZh
-        ? `3D 建筑空间展馆 — ${SITE_NAME}`
-        : `3D Architectural Pavilion — ${SITE_NAME}`,
+        ? `3D 建筑空间展馆 — ${siteName}`
+        : `3D Architectural Pavilion — ${siteName}`,
       description: isZh
-        ? `步入 BananaGallery.art 实时 Three.js 3D 建筑空间展馆：穹顶回廊、双螺旋星环与全景导演剖析台三大沉浸场景，近距离赏析 Nano Banana 旗舰大片与提示词拆解。`
-        : `Step inside the interactive Three.js 3D Architectural Pavilion on BananaGallery.art featuring Rotunda, Helix, and Atelier scenes with live studio lighting and prompt inspection.`,
+        ? `步入 ${siteName} 实时 Three.js 3D 建筑空间展馆：穹顶回廊、双螺旋星环与全景导演剖析台三大沉浸场景，近距离赏析 Nano Banana 旗舰大片与提示词拆解。`
+        : `Step inside the interactive Three.js 3D Architectural Pavilion on ${siteName} featuring Rotunda, Helix, and Atelier scenes with live studio lighting and prompt inspection.`,
       canonicalUrl,
       robots: 'index, follow, max-image-preview:large',
       ogImage: `${origin}/images/case_3d_pavilion_1796776314233.jpg`,
@@ -221,11 +223,11 @@ export function buildSeoMetadata(ctx: SeoContext): SeoMetadata {
   if (ctx.route === 'about') {
     return {
       title: isZh
-        ? `关于、数据溯源与版权合规 — ${SITE_NAME}`
-        : `About, Provenance & Takedown — ${SITE_NAME}`,
+        ? `关于、数据溯源与版权合规 — ${siteName}`
+        : `About, Provenance & Takedown — ${siteName}`,
       description: isZh
-        ? '了解 BananaGallery.art 的 17 大开源提示词信源、pHash/SimHash 双层去重标准、C2PA 凭证标注与 24 小时版权下架通道。'
-        : 'Learn about BananaGallery.art open-source curation across 17 repositories, dual-layer deduplication, C2PA provenance, and 24-hour takedown policy.',
+        ? `了解 ${siteName} 的 17 大开源提示词信源、pHash/SimHash 双层去重标准、C2PA 凭证标注与 24 小时版权下架通道。`
+        : `Learn about ${siteName} open-source curation across 17 repositories, dual-layer deduplication, C2PA provenance, and 24-hour takedown policy.`,
       canonicalUrl,
       robots: 'index, follow, max-image-preview:large',
       ogImage: defaultOgImage,
@@ -238,8 +240,8 @@ export function buildSeoMetadata(ctx: SeoContext): SeoMetadata {
 
   return {
     title: isZh
-      ? `${SITE_NAME} — ${countLabel} 条 Nano Banana 提示词灵感库`
-      : `${SITE_NAME} — ${countLabel} Nano Banana Image Prompts`,
+      ? `${siteName} — ${countLabel} 条 Nano Banana 提示词灵感库`
+      : `${siteName} — ${countLabel} Nano Banana Image Prompts`,
     description: isZh
       ? `探索 ${countLabel} 条 Nano Banana 3 / Pro / 2.1 高清文生图案例与原始提示词，覆盖 12 大创作分类，支持中英文全文检索、语法拆解与一键复制。`
       : `Explore ${countLabel} curated Nano Banana 3, Pro & 2.1 AI image prompts across 12 categories with bilingual search, anatomy breakdown, and one-click copy.`,
@@ -255,6 +257,7 @@ export function buildSeoMetadata(ctx: SeoContext): SeoMetadata {
 
 export function buildRouteJsonLd(ctx: SeoContext): Record<string, unknown> | null {
   const origin = normalizeOrigin(ctx.origin);
+  const siteName = resolveSiteBrand(origin).brandName;
   const isZh = ctx.lang === 'zh';
 
   if (ctx.route === 'admin' || ctx.route === 'login' || ctx.route === 'account') return null;
@@ -263,7 +266,7 @@ export function buildRouteJsonLd(ctx: SeoContext): Record<string, unknown> | nul
     return {
       '@context': 'https://schema.org',
       '@type': 'WebPage',
-      name: isZh ? `定价与 Pro 会员 — ${SITE_NAME}` : `Pricing & Pro Plans — ${SITE_NAME}`,
+      name: isZh ? `定价与 Pro 会员 — ${siteName}` : `Pricing & Pro Plans — ${siteName}`,
       url: `${origin}/pricing`,
       inLanguage: isZh ? 'zh-CN' : 'en',
       isPartOf: { '@id': `${origin}/#website` },
@@ -284,7 +287,7 @@ export function buildRouteJsonLd(ctx: SeoContext): Record<string, unknown> | nul
       {
         '@type': 'ListItem',
         position: 1,
-        name: SITE_NAME,
+        name: siteName,
         item: `${origin}/`,
       },
     ];
@@ -378,7 +381,7 @@ export function buildRouteJsonLd(ctx: SeoContext): Record<string, unknown> | nul
       '@graph': [
         {
           '@type': 'CollectionPage',
-          name: `${catName} — ${SITE_NAME}`,
+          name: `${catName} — ${siteName}`,
           description: isZh ? ctx.category.descZh : ctx.category.descEn,
           url: `${origin}/category/${ctx.category.slug}`,
           inLanguage: isZh ? 'zh-CN' : 'en',
@@ -390,7 +393,7 @@ export function buildRouteJsonLd(ctx: SeoContext): Record<string, unknown> | nul
             {
               '@type': 'ListItem',
               position: 1,
-              name: SITE_NAME,
+              name: siteName,
               item: `${origin}/`,
             },
             {
@@ -415,7 +418,7 @@ export function buildRouteJsonLd(ctx: SeoContext): Record<string, unknown> | nul
     return {
       '@context': 'https://schema.org',
       '@type': 'WebPage',
-      name: isZh ? `3D 建筑空间展馆 — ${SITE_NAME}` : `3D Architectural Pavilion — ${SITE_NAME}`,
+      name: isZh ? `3D 建筑空间展馆 — ${siteName}` : `3D Architectural Pavilion — ${siteName}`,
       url: `${origin}/3d`,
       inLanguage: isZh ? 'zh-CN' : 'en',
       isPartOf: { '@id': `${origin}/#website` },
@@ -426,7 +429,7 @@ export function buildRouteJsonLd(ctx: SeoContext): Record<string, unknown> | nul
     return {
       '@context': 'https://schema.org',
       '@type': 'AboutPage',
-      name: isZh ? `关于与版权合规 — ${SITE_NAME}` : `About & Compliance — ${SITE_NAME}`,
+      name: isZh ? `关于与版权合规 — ${siteName}` : `About & Compliance — ${siteName}`,
       url: `${origin}/about`,
       inLanguage: isZh ? 'zh-CN' : 'en',
       isPartOf: { '@id': `${origin}/#website` },
@@ -437,7 +440,7 @@ export function buildRouteJsonLd(ctx: SeoContext): Record<string, unknown> | nul
   return {
     '@context': 'https://schema.org',
     '@type': 'Dataset',
-    name: 'BananaGallery.art Open-Source Nano Banana Prompt Dataset',
+    name: `${siteName} Open-Source Nano Banana Prompt Dataset`,
     description: `Curated bilingual dataset of ${ctx.totalPublished.toLocaleString()} verified Nano Banana 3, Pro, and 2.1 text-to-image prompts across 12 creative categories with pHash/SimHash deduplication.`,
     url: `${origin}/`,
     identifier: `${origin}/data/catalog-manifest.json`,
@@ -453,7 +456,7 @@ export function buildRouteJsonLd(ctx: SeoContext): Record<string, unknown> | nul
     ],
     creator: {
       '@type': 'Organization',
-      name: SITE_NAME,
+      name: siteName,
       url: `${origin}/`,
     },
     distribution: [
@@ -494,10 +497,13 @@ function upsertLink(rel: string, href: string, hreflang?: string): void {
 export function applySeoToDocument(ctx: SeoContext): void {
   if (typeof document === 'undefined') return;
   const meta = buildSeoMetadata(ctx);
+  const siteName = resolveSiteBrand(ctx.origin).brandName;
 
   document.documentElement.lang = ctx.lang === 'zh' ? 'zh-CN' : 'en';
   document.title = meta.title;
   upsertMeta('name', 'description', meta.description);
+  upsertMeta('name', 'application-name', siteName);
+  upsertMeta('name', 'author', siteName);
   upsertMeta('name', 'robots', meta.robots);
   upsertLink('canonical', meta.canonicalUrl);
   upsertLink('alternate', meta.hreflangZh, 'zh-CN');
@@ -505,11 +511,12 @@ export function applySeoToDocument(ctx: SeoContext): void {
   upsertLink('alternate', meta.hreflangDefault, 'x-default');
 
   upsertMeta('property', 'og:type', meta.ogType);
-  upsertMeta('property', 'og:site_name', SITE_NAME);
+  upsertMeta('property', 'og:site_name', siteName);
   upsertMeta('property', 'og:title', meta.title);
   upsertMeta('property', 'og:description', meta.description);
   upsertMeta('property', 'og:url', meta.canonicalUrl);
   upsertMeta('property', 'og:image', meta.ogImage);
+  upsertMeta('property', 'og:image:alt', `${siteName} — Curated Nano Banana 3 & Pro AI Image Prompts`);
   upsertMeta('property', 'og:locale', meta.locale);
   upsertMeta('property', 'og:locale:alternate', meta.alternateLocale);
 

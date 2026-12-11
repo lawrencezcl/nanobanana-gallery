@@ -2,6 +2,7 @@ import {
   checkEdgeRateLimit,
   generateRequestId,
   getClientIp,
+  getOriginUrl,
   jsonResponse,
   type GrowthEnv,
 } from '../_growthShared';
@@ -135,6 +136,7 @@ export async function onRequestGet(context: PublicApiContext): Promise<Response>
       return true;
     });
 
+    const origin = getOriginUrl(context.request, context.env);
     const page = filtered.slice(cursor, cursor + limit).map((row) => {
       const ct = detectSimpleContentType(row.p || '');
       return {
@@ -151,7 +153,7 @@ export async function onRequestGet(context: PublicApiContext): Promise<Response>
         author: typeof row.au === 'string' && row.au.trim() ? row.au : 'Community Creator',
         sourceSite: row.sn || 'GitHub',
         sourceUrl: row.su || '',
-        permalink: `https://bananagallery.art/prompt/${encodeURIComponent(row.id)}`,
+        permalink: `${origin}/prompt/${encodeURIComponent(row.id)}`,
         publishedAt: row.pub || '',
       };
     });

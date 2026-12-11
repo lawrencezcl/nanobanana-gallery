@@ -39,6 +39,7 @@ import { evaluateQualityGate } from '../lib/dedup';
 import { isSafeHttpsUrl, type AdminSession } from '../lib/adminAuth';
 import { CaseArtwork } from './CaseArtwork';
 import { AdminAnalyticsPanel } from './AdminAnalyticsPanel';
+import { getCurrentSiteBrand } from '../lib/siteBrand';
 
 const MOD_ANATOMY_STYLE: Record<AnatomyKind, string> = {
   subject: 'bg-amber-100/80 text-amber-950 border-b border-amber-400',
@@ -139,6 +140,7 @@ export function AdminPortalShell({
   onUpdateTicketStatus,
 }: AdminPortalShellProps) {
   const isZh = lang === 'zh';
+  const siteBrand = useMemo(() => getCurrentSiteBrand(), []);
   const [activeTab, setActiveTab] = useState<AdminTab>('overview');
   const [bannerNotice, setBannerNotice] = useState<string | null>(null);
   const [quickJump, setQuickJump] = useState('');
@@ -170,7 +172,7 @@ export function AdminPortalShell({
     resolution: '2K',
     styleTags: ['editorial'],
     author: session.username,
-    sourceUrl: 'https://bananagallery.art',
+    sourceUrl: siteBrand.origin,
     status: 'published',
   });
   const [newTagsInput, setNewTagsInput] = useState('editorial, nano-banana');
@@ -331,7 +333,7 @@ export function AdminPortalShell({
       titleEn: newCase.titleEn.trim() || newCase.titleZh.trim(),
       imageUrl: newCase.imageUrl.trim(),
       promptText: newCase.promptText.trim(),
-      sourceUrl: newCase.sourceUrl.trim() || 'https://bananagallery.art',
+      sourceUrl: newCase.sourceUrl.trim() || siteBrand.origin,
       author: newCase.author.trim() || session.username,
       styleTags: parsedTags.length > 0 ? parsedTags.slice(0, 6) : ['nano-banana'],
     });
@@ -441,7 +443,8 @@ export function AdminPortalShell({
           <div className="flex items-center justify-between gap-2">
             <div>
               <p className="font-display text-base font-bold text-white tracking-tight">
-                BananaGallery<span className="text-[#F5C400]">.art</span>
+                {siteBrand.brandStem}
+                {siteBrand.brandTld && <span className="text-[#F5C400]">{siteBrand.brandTld}</span>}
               </p>
               <p className="text-[11px] font-mono text-zinc-500">ADMIN CONSOLE</p>
             </div>
@@ -523,7 +526,7 @@ export function AdminPortalShell({
         {/* Executive Workspace Top Bar (Breadcrumb + Quick Search Jump + Primary Actions) */}
         <header className="sticky top-0 z-30 bg-white/95 backdrop-blur-sm border-b border-zinc-200 px-4 sm:px-6 lg:px-8 h-14 flex items-center justify-between gap-4">
           <div className="flex items-center gap-2 text-xs text-zinc-500 min-w-0">
-            <span className="font-mono text-zinc-400 hidden sm:inline">bananagallery.art</span>
+            <span className="font-mono text-zinc-400 hidden sm:inline">{siteBrand.domain}</span>
             <span className="hidden sm:inline">/</span>
             <span className="font-semibold text-zinc-950 truncate">
               {navItems.find((n) => n.id === activeTab)?.label}
@@ -605,8 +608,8 @@ export function AdminPortalShell({
                 </h1>
                 <p className="text-xs sm:text-sm text-zinc-600 mt-1">
                   {isZh
-                    ? '实时掌握 BananaGallery.art 万级图库健康度、审核待办与 12 大类平衡指标。'
-                    : 'Real-time catalog health, moderation backlog, and 12-category balance for BananaGallery.art.'}
+                    ? `实时掌握 ${siteBrand.brandName} 万级图库健康度、审核待办与 12 大类平衡指标。`
+                    : `Real-time catalog health, moderation backlog, and 12-category balance for ${siteBrand.brandName}.`}
                 </p>
               </div>
               <div className="flex items-center gap-2.5">
@@ -1453,7 +1456,9 @@ export function AdminPortalShell({
           <div className="space-y-6">
             <div>
               <h1 className="font-display text-2xl font-bold text-zinc-950">
-                {isZh ? 'SEO 与域名上线配置 (bananagallery.art)' : 'SEO & Domain Operations (bananagallery.art)'}
+                {isZh
+                  ? `SEO 与域名上线配置 (${siteBrand.domain})`
+                  : `SEO & Domain Operations (${siteBrand.domain})`}
               </h1>
               <p className="text-xs text-zinc-600 mt-1">
                 {isZh
@@ -1466,7 +1471,7 @@ export function AdminPortalShell({
               {[
                 {
                   title: isZh ? '主域名 Canonical 与 Hreflang' : 'Primary Canonical & Hreflang',
-                  detail: 'https://bananagallery.art/ (zh-CN · en · x-default)',
+                  detail: `${siteBrand.origin}/ (zh-CN · en · x-default)`,
                   status: 'READY',
                 },
                 {

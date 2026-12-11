@@ -1,6 +1,7 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import type { Language } from '../types/case';
 import { TRANSLATIONS } from '../i18n/translations';
+import { getCurrentSiteBrand } from '../lib/siteBrand';
 
 export type AppRoute =
   | 'explore'
@@ -28,6 +29,7 @@ export function Header({
   onToggleLang,
 }: HeaderProps) {
   const t = TRANSLATIONS[lang];
+  const siteBrand = useMemo(() => getCurrentSiteBrand(), []);
   const [scrollProgress, setScrollProgress] = useState(0);
 
   // Scroll-linked reading progress hairline (compositor scaleX only, zero layout reads per frame)
@@ -74,7 +76,12 @@ export function Header({
           }}
           className="min-h-[44px] sm:min-h-[40px] inline-flex items-center font-display text-[13px] sm:text-lg font-bold tracking-tight text-zinc-950 dark:text-zinc-50 whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-900 dark:focus-visible:ring-[#F5C400] rounded-sm"
         >
-          BananaGallery<span className="hidden sm:inline text-zinc-400 dark:text-zinc-500 font-medium">.art</span>
+          {siteBrand.brandStem}
+          {siteBrand.brandTld && (
+            <span className="hidden sm:inline text-zinc-400 dark:text-zinc-500 font-medium">
+              {siteBrand.brandTld}
+            </span>
+          )}
         </a>
 
         {/* Zone 2: 5 Clean Public Single-Line Navigation Links */}

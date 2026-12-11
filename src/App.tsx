@@ -20,6 +20,7 @@ import {
   type CatalogManifest,
 } from './lib/catalogLoader';
 import { applySeoToDocument, buildRoutePath } from './lib/seo';
+import { getCurrentSiteBrand } from './lib/siteBrand';
 import { logoutAdmin, type AdminSession } from './lib/adminAuth';
 import {
   fetchMemberMe,
@@ -372,7 +373,7 @@ export default function App() {
         if (reportId) {
           setReportPrefill({
             caseId: reportId,
-            sourceUrl: `https://bananagallery.art/prompt/${encodeURIComponent(reportId)}`,
+            sourceUrl: `${getCurrentSiteBrand().origin}/prompt/${encodeURIComponent(reportId)}`,
           });
         }
       } else if (path.startsWith('/category/')) {
@@ -964,7 +965,7 @@ export default function App() {
       model: payload.model,
       source: {
         type: 'prompt_site',
-        siteName: 'BananaGallery.art Editorial',
+        siteName: `${getCurrentSiteBrand().brandName} Editorial`,
         url: payload.sourceUrl,
         author: payload.author,
         capturedAt: now,
@@ -1100,7 +1101,8 @@ export default function App() {
     setSelectedCategorySlug(null);
     setReportPrefill({
       caseId: item.id,
-      sourceUrl: item.source.url || `https://bananagallery.art/prompt/${encodeURIComponent(item.id)}`,
+      sourceUrl:
+        item.source.url || `${getCurrentSiteBrand().origin}/prompt/${encodeURIComponent(item.id)}`,
     });
     setRoute('about');
     pushCleanUrl(`/about?report=${encodeURIComponent(item.id)}`);
@@ -1389,7 +1391,7 @@ export default function App() {
               <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
                 <h2 className="font-display text-lg sm:text-xl font-bold text-zinc-950 dark:text-zinc-50">
                   {lang === 'zh'
-                    ? '关于 BananaGallery.art 的常见问题'
+                    ? `关于 ${getCurrentSiteBrand().brandName} 的常见问题`
                     : 'Frequently Asked Questions'}
                 </h2>
                 <span className="text-xs font-mono text-zinc-400 dark:text-zinc-500">
@@ -1401,12 +1403,12 @@ export default function App() {
                   {
                     q:
                       lang === 'zh'
-                        ? 'BananaGallery.art 是什么网站？提供哪些 Nano Banana 提示词？'
-                        : 'What is BananaGallery.art and which models are covered?',
+                        ? `${getCurrentSiteBrand().brandName} 是什么网站？提供哪些 Nano Banana 提示词？`
+                        : `What is ${getCurrentSiteBrand().brandName} and which models are covered?`,
                     a:
                       lang === 'zh'
-                        ? `BananaGallery.art 是面向全球创作者的免费中英双语 AI 视觉提示词灵感库，目前已去重收录 ${totalPublishedDisplay.toLocaleString()} 条 Nano Banana 3、Nano Banana Pro 与 Nano Banana 2.1 高清实测图例与原始 Prompt（含 ${nb3CountDisplay.toLocaleString()} 条 Nano Banana 3 样本），覆盖 12 大创作分类。`
-                        : `BananaGallery.art is a free bilingual (Chinese & English) AI prompt gallery indexing ${totalPublishedDisplay.toLocaleString()} curated Nano Banana 3, Pro, and 2.1 text-to-image examples across 12 creative categories.`,
+                        ? `${getCurrentSiteBrand().brandName} 是面向全球创作者的免费中英双语 AI 视觉提示词灵感库，目前已去重收录 ${totalPublishedDisplay.toLocaleString()} 条 Nano Banana 3、Nano Banana Pro 与 Nano Banana 2.1 高清实测图例与原始 Prompt（含 ${nb3CountDisplay.toLocaleString()} 条 Nano Banana 3 样本），覆盖 12 大创作分类。`
+                        : `${getCurrentSiteBrand().brandName} is a free bilingual (Chinese & English) AI prompt gallery indexing ${totalPublishedDisplay.toLocaleString()} curated Nano Banana 3, Pro, and 2.1 text-to-image examples across 12 creative categories.`,
                   },
                   {
                     q:
@@ -1536,7 +1538,7 @@ export default function App() {
             <div ref={footerNewsletterRef} className="lg:col-span-5 space-y-4">
               <div className="space-y-1.5">
                 <p className="font-display text-base font-bold text-zinc-950 dark:text-zinc-50">
-                  BananaGallery.art
+                  {getCurrentSiteBrand().brandName}
                 </p>
                 <p className="text-xs text-zinc-500 dark:text-zinc-400 leading-relaxed max-w-md">
                   {lang === 'zh'
@@ -1649,7 +1651,7 @@ export default function App() {
               >
                 English
               </a>
-              <span>© {new Date().getFullYear()} BananaGallery.art</span>
+              <span>© {new Date().getFullYear()} {getCurrentSiteBrand().brandName}</span>
             </div>
           </div>
         </div>

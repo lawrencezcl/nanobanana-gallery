@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { getCurrentSiteBrand } from '../lib/siteBrand';
 
 export interface ProceduralSurfaceSet {
   colorMap: THREE.CanvasTexture;
@@ -257,7 +258,11 @@ export function createArtworkPlaceholderTexture(
 
   ctx.fillStyle = 'rgba(250,249,246,0.6)';
   ctx.font = '500 15px monospace';
-  ctx.fillText('BANANAGALLERY.ART · ARCHIVAL EDITION', 48, height - 56);
+  ctx.fillText(
+    `${getCurrentSiteBrand().brandName.toUpperCase()} · ARCHIVAL EDITION`,
+    48,
+    height - 56,
+  );
 
   const tex = new THREE.CanvasTexture(canvas);
   tex.colorSpace = THREE.SRGBColorSpace;

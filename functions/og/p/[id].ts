@@ -89,10 +89,28 @@ function wrapLines(text: string, maxChars: number, maxLines: number): string[] {
   return lines;
 }
 
+function resolveOgBrand(requestUrl: string): { stem: string; tld: string; domain: string } {
+  try {
+    const host = new URL(requestUrl).hostname.toLowerCase().replace(/^www\./, '');
+    if (host === 'bananagallery.site') return { stem: 'BananaGallery', tld: '.site', domain: 'bananagallery.site' };
+    if (host === 'bananagallery.cn') return { stem: 'BananaGallery', tld: '.cn', domain: 'bananagallery.cn' };
+    if (host === 'nanobananagallery.com') return { stem: 'NanoBananaGallery', tld: '.com', domain: 'nanobananagallery.com' };
+    if (host === 'bananagallery.art') return { stem: 'BananaGallery', tld: '.art', domain: 'bananagallery.art' };
+    if (host && host.includes('.') && !host.endsWith('.pages.dev') && !host.endsWith('.run.app')) {
+      const idx = host.lastIndexOf('.');
+      return { stem: host.slice(0, idx), tld: host.slice(idx), domain: host };
+    }
+  } catch {
+    // fallback below
+  }
+  return { stem: 'BananaGallery', tld: '.art', domain: 'bananagallery.art' };
+}
+
 export async function onRequestGet(context: OgContext): Promise<Response> {
   const rawParam = String(context.params.id || 'prompt').replace(/\.svg$/i, '');
   const cleanId = decodeURIComponent(rawParam).replace(/[^a-zA-Z0-9._-]/g, '').slice(0, 64) || 'prompt';
   const rec = await getPromptRecord(context.env, context.request.url, cleanId);
+  const brand = resolveOgBrand(context.request.url);
 
   const title = rec ? (rec.te || rec.t || `Prompt ${cleanId}`) : `Nano Banana Prompt · ${cleanId}`;
   const snippet = rec
@@ -126,7 +144,7 @@ export async function onRequestGet(context: OgContext): Promise<Response> {
     <line x1="0" y1="536" x2="1200" y2="536" />
   </g>
   <rect x="72" y="42" width="14" height="36" rx="3" fill="#F5C400" />
-  <text x="102" y="69" fill="#FAFAFA" font-family="system-ui, -apple-system, sans-serif" font-size="26" font-weight="700" letter-spacing="-0.5">BananaGallery<tspan fill="#A1A1AA" font-weight="500">.art</tspan></text>
+  <text x="102" y="69" fill="#FAFAFA" font-family="system-ui, -apple-system, sans-serif" font-size="26" font-weight="700" letter-spacing="-0.5">${escapeXml(brand.stem)}<tspan fill="#A1A1AA" font-weight="500">${escapeXml(brand.tld)}</tspan></text>
   <text x="1128" y="68" text-anchor="end" fill="#F5C400" font-family="ui-monospace, SFMono-Regular, monospace" font-size="18" font-weight="600">${escapeXml(cleanId.toUpperCase())}</text>
 
   <text x="72" y="158" fill="#F5C400" font-family="ui-monospace, SFMono-Regular, monospace" font-size="17" font-weight="600" letter-spacing="1">${escapeXml(category.toUpperCase())} · ${escapeXml(model.toUpperCase())} · ${escapeXml(specs)}</text>
@@ -147,14 +165,15 @@ export async function onRequestGet(context: OgContext): Promise<Response> {
     .join('\n  ')}
 
   <text x="72" y="588" fill="#A1A1AA" font-family="system-ui, -apple-system, sans-serif" font-size="18">50,224 Curated Nano Banana 3 &amp; Pro AI Image Prompts · Bilingual Search &amp; One-Click Copy</text>
-  <text x="1128" y="588" text-anchor="end" fill="#FAFAFA" font-family="ui-monospace, SFMono-Regular, monospace" font-size="18" font-weight="600">bananagallery.art</text>
+  <text x="1128" y="588" text-anchor="end" fill="#FAFAFA" font-family="ui-monospace, SFMono-Regular, monospace" font-size="18" font-weight="600">${escapeXml(brand.domain)}</text>
 </svg>`;
 
   return new Response(svg, {
     status: 200,
     headers: {
       'Content-Type': 'image/svg+xml; charset=utf-8',
-      'Cache-Control': 'public, max-age=31536000, immutable',
+      'Cache-Control': 'public, max-age=86400, s-maxage=86400',
+      Vary: 'Host',
       'X-Content-Type-Options': 'nosniff',
     },
   });

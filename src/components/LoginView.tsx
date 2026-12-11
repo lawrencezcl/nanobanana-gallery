@@ -7,6 +7,7 @@ import {
   verifyMagicLinkToken,
   type MemberSession,
 } from '../lib/growthApi';
+import { getCurrentSiteBrand } from '../lib/siteBrand';
 
 interface LoginViewProps {
   lang: Language;
@@ -22,6 +23,7 @@ export function LoginView({
   onNavigatePricing,
 }: LoginViewProps) {
   const isZh = lang === 'zh';
+  const siteBrand = getCurrentSiteBrand();
   const [email, setEmail] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const [verifying, setVerifying] = useState(false);
@@ -96,7 +98,7 @@ export function LoginView({
             <span>{isZh ? '无密码邮箱登录 · MAGIC LINK' : 'PASSWORDLESS SIGN IN · MAGIC LINK'}</span>
           </div>
           <h1 className="font-display text-2xl font-bold text-zinc-950 dark:text-zinc-50">
-            {isZh ? '登录 BananaGallery.art' : 'Sign in to BananaGallery.art'}
+            {isZh ? `登录 ${siteBrand.brandName}` : `Sign in to ${siteBrand.brandName}`}
           </h1>
           <p className="text-xs sm:text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed">
             {isZh

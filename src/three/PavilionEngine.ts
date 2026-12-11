@@ -155,7 +155,7 @@ export class PavilionEngine {
     domEl.style.height = '100%';
     domEl.style.display = 'block';
     domEl.setAttribute('data-testid', 'pavilion-webgl-canvas');
-    domEl.setAttribute('aria-label', 'Interactive 3D BananaGallery.art Architectural Pavilion');
+    domEl.setAttribute('aria-label', 'Interactive 3D Architectural Pavilion');
     container.appendChild(domEl);
 
     this.scene = new THREE.Scene();

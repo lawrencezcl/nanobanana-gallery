@@ -1,4 +1,5 @@
 import type { PromptCase } from '../types/case';
+import { getCurrentSiteBrand, resolveSiteBrand } from './siteBrand';
 
 export type MemberPlan = 'free' | 'pro' | 'studio';
 export type BillingInterval = 'monthly' | 'annual';
@@ -108,7 +109,9 @@ export function formatPromptsAsCsv(
       'id' | 'titleZh' | 'titleEn' | 'model' | 'aspectRatio' | 'resolution' | 'promptText'
     > & { categorySlug?: string; sourceUrl?: string; imageUrl?: string }
   >,
+  origin = getCurrentSiteBrand().origin,
 ): string {
+  const cleanOrigin = origin.replace(/\/+$/, '');
   const header = [
     'id',
     'title_zh',
@@ -128,8 +131,8 @@ export function formatPromptsAsCsv(
     item.aspectRatio,
     item.resolution,
     item.promptText,
-    `https://bananagallery.art/prompt/${encodeURIComponent(item.id)}`,
-    item.imageUrl || `https://bananagallery.art/og/p/${encodeURIComponent(item.id)}.svg`,
+    `${cleanOrigin}/prompt/${encodeURIComponent(item.id)}`,
+    item.imageUrl || `${cleanOrigin}/og/p/${encodeURIComponent(item.id)}.svg`,
   ]);
   // UTF-8 BOM (\uFEFF) ensures Chinese characters open cleanly in Microsoft Excel
   return (
@@ -149,11 +152,12 @@ export function buildSocialShareUrls(
   promptId: string,
   title: string,
   imageUrl?: string,
-  origin = 'https://bananagallery.art',
+  origin = getCurrentSiteBrand().origin,
 ): SocialShareLinks {
   const cleanOrigin = origin.replace(/\/+$/, '');
+  const brandName = resolveSiteBrand(cleanOrigin).brandName;
   const permalink = `${cleanOrigin}/prompt/${encodeURIComponent(promptId)}`;
-  const shareText = `${title} — Nano Banana Prompt on BananaGallery.art`;
+  const shareText = `${title} — Nano Banana Prompt on ${brandName}`;
   const media =
     imageUrl && imageUrl.startsWith('https://')
       ? imageUrl

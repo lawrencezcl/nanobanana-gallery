@@ -291,12 +291,44 @@ export function getClientIp(request: Request): string {
   );
 }
 
+export interface RequestBrand {
+  brandName: string;
+  domain: string;
+  origin: string;
+}
+
+export function resolveRequestBrand(request: Request): RequestBrand {
+  const u = new URL(request.url);
+  const host = u.hostname.toLowerCase().replace(/^www\./, '');
+  if (host === 'bananagallery.art') {
+    return { brandName: 'BananaGallery.art', domain: 'bananagallery.art', origin: 'https://bananagallery.art' };
+  }
+  if (host === 'bananagallery.site') {
+    return { brandName: 'BananaGallery.site', domain: 'bananagallery.site', origin: 'https://bananagallery.site' };
+  }
+  if (host === 'bananagallery.cn') {
+    return { brandName: 'BananaGallery.cn', domain: 'bananagallery.cn', origin: 'https://bananagallery.cn' };
+  }
+  if (host === 'nanobananagallery.com') {
+    return { brandName: 'NanoBananaGallery.com', domain: 'nanobananagallery.com', origin: 'https://nanobananagallery.com' };
+  }
+  const cleanOrigin = `${u.protocol}//${u.host}`.replace(/\/+$/, '');
+  if (!host || host === 'localhost' || host === '127.0.0.1' || host.endsWith('.pages.dev') || host.endsWith('.run.app')) {
+    return { brandName: 'BananaGallery', domain: host || 'localhost', origin: cleanOrigin };
+  }
+  return { brandName: host, domain: host, origin: `https://${host}` };
+}
+
 export function getOriginUrl(request: Request, env: GrowthEnv): string {
+  const u = new URL(request.url);
+  const host = u.hostname.toLowerCase();
+  if (host && host !== 'localhost' && host !== '127.0.0.1') {
+    return `${u.protocol}//${u.host}`.replace(/\/+$/, '');
+  }
   if (env.APP_URL && /^https?:\/\//.test(env.APP_URL)) {
     return env.APP_URL.replace(/\/+$/, '');
   }
-  const u = new URL(request.url);
-  return `${u.protocol}//${u.host}`;
+  return `${u.protocol}//${u.host}`.replace(/\/+$/, '');
 }
 
 function toBase64Url(bytes: Uint8Array): string {

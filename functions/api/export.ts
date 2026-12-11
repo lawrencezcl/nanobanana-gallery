@@ -3,6 +3,7 @@ import {
   escapeCsvCell,
   extractBearerOrCookieToken,
   generateRequestId,
+  getOriginUrl,
   getOrCreateUser,
   jsonResponse,
   verifyCsrfOrigin,
@@ -54,6 +55,7 @@ export async function onRequestPost(context: GrowthContext): Promise<Response> {
     return jsonResponse({ error: 'Invalid JSON body.', code: 'INVALID_BODY', requestId }, 400);
   }
 
+  const origin = getOriginUrl(context.request, context.env);
   const format = body.format === 'json' ? 'json' : 'csv';
   const rawItems = Array.isArray(body.items)
     ? (body.items as ExportItem[]).slice(0, entitlements.maxExportRows)
@@ -68,7 +70,7 @@ export async function onRequestPost(context: GrowthContext): Promise<Response> {
       aspectRatio: String(it.aspectRatio || ''),
       resolution: String(it.resolution || ''),
       promptText: String(it.promptText || ''),
-      permalink: `https://bananagallery.art/prompt/${encodeURIComponent(String(it.id || ''))}`,
+      permalink: `${origin}/prompt/${encodeURIComponent(String(it.id || ''))}`,
       imageUrl: String(it.imageUrl || ''),
     }));
     return new Response(
@@ -114,7 +116,7 @@ export async function onRequestPost(context: GrowthContext): Promise<Response> {
     it.aspectRatio || '',
     it.resolution || '',
     it.promptText || '',
-    `https://bananagallery.art/prompt/${encodeURIComponent(String(it.id || ''))}`,
+    `${origin}/prompt/${encodeURIComponent(String(it.id || ''))}`,
     it.imageUrl || '',
   ]);
   const csv =

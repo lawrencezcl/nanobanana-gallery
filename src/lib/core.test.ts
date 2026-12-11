@@ -1016,3 +1016,100 @@ test('catalog-manifest.json and catalog-audit-report.json reconcile exact 50,224
   assert.ok(audit.contentTypeCounts.template > 0);
   assert.ok(audit.contentTypeCounts.structured_prompt > 0);
 });
+
+test('resolveSiteBrand, buildSeoMetadata, buildRouteJsonLd, and growthLogic adapt dynamically across all bound custom domains without leaking bananagallery.art', async () => {
+  const { resolveSiteBrand } = await import('./siteBrand');
+  const { buildSeoMetadata, buildRouteJsonLd } = await import('./seo');
+  const { buildSocialShareUrls, formatPromptsAsCsv } = await import('./growthLogic');
+
+  assert.deepEqual(resolveSiteBrand('https://bananagallery.art'), {
+    brandName: 'BananaGallery.art',
+    brandStem: 'BananaGallery',
+    brandTld: '.art',
+    domain: 'bananagallery.art',
+    origin: 'https://bananagallery.art',
+  });
+  assert.deepEqual(resolveSiteBrand('https://www.bananagallery.site'), {
+    brandName: 'BananaGallery.site',
+    brandStem: 'BananaGallery',
+    brandTld: '.site',
+    domain: 'bananagallery.site',
+    origin: 'https://bananagallery.site',
+  });
+  assert.deepEqual(resolveSiteBrand('bananagallery.cn'), {
+    brandName: 'BananaGallery.cn',
+    brandStem: 'BananaGallery',
+    brandTld: '.cn',
+    domain: 'bananagallery.cn',
+    origin: 'https://bananagallery.cn',
+  });
+  assert.deepEqual(resolveSiteBrand('https://nanobananagallery.com'), {
+    brandName: 'NanoBananaGallery.com',
+    brandStem: 'NanoBananaGallery',
+    brandTld: '.com',
+    domain: 'nanobananagallery.com',
+    origin: 'https://nanobananagallery.com',
+  });
+  assert.equal(resolveSiteBrand('http://localhost:3000').brandName, 'BananaGallery');
+  assert.equal(resolveSiteBrand('https://nanobanana-gallery-dxo.pages.dev').brandTld, '');
+  assert.deepEqual(resolveSiteBrand('https://promptvault.io'), {
+    brandName: 'promptvault.io',
+    brandStem: 'promptvault',
+    brandTld: '.io',
+    domain: 'promptvault.io',
+    origin: 'https://promptvault.io',
+  });
+
+  // Dynamic SEO & JSON-LD on alternate domain must never leak bananagallery.art
+  for (const [origin, expectedBrand] of [
+    ['https://bananagallery.site', 'BananaGallery.site'],
+    ['https://bananagallery.cn', 'BananaGallery.cn'],
+    ['https://nanobananagallery.com', 'NanoBananaGallery.com'],
+  ] as const) {
+    const seoHome = buildSeoMetadata({
+      origin,
+      route: 'explore',
+      lang: 'zh',
+      totalPublished: 50224,
+      category: null,
+      activeCase: null,
+    });
+    assert.ok(seoHome.title.includes(expectedBrand));
+    assert.equal(seoHome.canonicalUrl, `${origin}/`);
+    assert.ok(!seoHome.title.includes('bananagallery.art'));
+    assert.ok(!seoHome.title.includes('BananaGallery.art'));
+
+    const seoAbout = buildSeoMetadata({
+      origin,
+      route: 'about',
+      lang: 'en',
+      totalPublished: 50224,
+      category: null,
+      activeCase: null,
+    });
+    assert.ok(seoAbout.description.includes(expectedBrand));
+    assert.ok(!seoAbout.description.includes('BananaGallery.art'));
+
+    const ld = buildRouteJsonLd({
+      origin,
+      route: 'explore',
+      lang: 'en',
+      totalPublished: 50224,
+      category: null,
+      activeCase: null,
+    });
+    const ldJson = JSON.stringify(ld);
+    assert.ok(ldJson.includes(expectedBrand));
+    assert.ok(!ldJson.toLowerCase().includes('bananagallery.art'));
+
+    const share = buildSocialShareUrls('nb-2026-001', 'Test Prompt', undefined, origin);
+    assert.equal(share.permalink, `${origin}/prompt/nb-2026-001`);
+    assert.ok(decodeURIComponent(share.xUrl).includes(expectedBrand));
+    assert.ok(!decodeURIComponent(share.xUrl).includes('BananaGallery.art'));
+
+    const csv = formatPromptsAsCsv([mockCase({ id: 'nb-2026-001', imageUrl: undefined })], origin);
+    assert.ok(csv.includes(`${origin}/prompt/nb-2026-001`));
+    assert.ok(!csv.includes('bananagallery.art'));
+  }
+});
+

@@ -33,6 +33,7 @@ import {
   type TasteSignal,
   type VisitorTasteProfile,
 } from '../lib/personalization';
+import { getCurrentSiteBrand } from '../lib/siteBrand';
 import { PavilionEngine } from '../three/PavilionEngine';
 
 interface Pavilion3DViewProps {
@@ -463,11 +464,15 @@ export function Pavilion3DView({
           <button
             type="button"
             onClick={onExitToGallery}
-            aria-label={isZh ? '返回 BananaGallery.art 画廊首页' : 'Back to BananaGallery.art Gallery'}
+            aria-label={
+              isZh
+                ? `返回 ${getCurrentSiteBrand().brandName} 画廊首页`
+                : `Back to ${getCurrentSiteBrand().brandName} Gallery`
+            }
             className={`btn-tactile min-h-[36px] inline-flex items-center gap-1.5 text-xs font-medium rounded-lg px-2 py-1 whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F5C400] ${inactiveBtnClass}`}
           >
             <ArrowLeft className="w-3.5 h-3.5" aria-hidden="true" />
-            <span>BananaGallery.art</span>
+            <span>{getCurrentSiteBrand().brandName}</span>
           </button>
 
           <span className={`w-px h-4 ${dividerClass}`} aria-hidden="true" />

@@ -3,6 +3,7 @@ import {
   getClientIp,
   getOriginUrl,
   jsonResponse,
+  resolveRequestBrand,
   sendEmailViaResend,
   signToken,
   upsertSubscriber,
@@ -69,6 +70,7 @@ export async function onRequestPost(context: GrowthContext): Promise<Response> {
   }
 
   const origin = getOriginUrl(context.request, context.env);
+  const brand = resolveRequestBrand(context.request);
   const confirmUrl = `${origin}/api/confirm?t=${encodeURIComponent(confirmToken)}`;
   const unsubUrl = `${origin}/api/unsubscribe?t=${encodeURIComponent(unsubToken)}`;
 
@@ -76,8 +78,8 @@ export async function onRequestPost(context: GrowthContext): Promise<Response> {
     to: check.email,
     subject:
       lang === 'zh'
-        ? '请确认订阅 BananaGallery.art 每周 10 条精选提示词'
-        : 'Confirm your BananaGallery.art weekly prompt digest',
+        ? `请确认订阅 ${brand.brandName} 每周 10 条精选提示词`
+        : `Confirm your ${brand.brandName} weekly prompt digest`,
     html: `<p>${lang === 'zh' ? '请点击下方链接完成双确认订阅：' : 'Click below to confirm your weekly prompt digest subscription:'}</p><p><a href="${confirmUrl}">${confirmUrl}</a></p>`,
     unsubUrl,
   });
