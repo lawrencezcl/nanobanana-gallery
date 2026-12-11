@@ -63,7 +63,13 @@ const memSubscribers = new Map<string, StoredSubscriber>();
 const memUsers = new Map<string, StoredUser>();
 const memRateLimits = new Map<string, { count: number; resetAt: number }>();
 
-const FALLBACK_KEY = crypto.randomUUID() + crypto.randomUUID();
+let fallbackKeyCache: string | null = null;
+function getFallbackKey(): string {
+  if (!fallbackKeyCache) {
+    fallbackKeyCache = crypto.randomUUID() + crypto.randomUUID();
+  }
+  return fallbackKeyCache;
+}
 
 const DISPOSABLE_DOMAINS = new Set<string>([
   'mailinator.com',
@@ -153,7 +159,7 @@ function getSigningSecret(env: GrowthEnv): string {
   return (
     (env.JWT_SECRET && env.JWT_SECRET.trim()) ||
     (env.ADMIN_SESSION_SECRET && env.ADMIN_SESSION_SECRET.trim()) ||
-    FALLBACK_KEY
+    getFallbackKey()
   );
 }
 
