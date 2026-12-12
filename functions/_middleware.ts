@@ -134,14 +134,26 @@ const SITEMAP_ALIAS_PATHS = new Set([
   '/sitemap-images.xml',
   '/image-sitemap.xml',
   '/sitemap-index.xml',
+  '/sitemap_index.xml',
 ]);
 
 const REWRITABLE_FEED_PATHS = new Set([
   '/robots.txt',
   '/sitemap.xml',
+  '/sitemap-core.xml',
   '/rss.xml',
   '/llms.txt',
 ]);
+
+function isRewritableFeedPath(pathname: string): boolean {
+  const lower = pathname.toLowerCase();
+  return REWRITABLE_FEED_PATHS.has(lower) || /^\/sitemap-prompts-\d+\.xml$/.test(lower);
+}
+
+function isXmlSitemapPath(pathname: string): boolean {
+  const lower = pathname.toLowerCase();
+  return lower === '/sitemap.xml' || lower === '/sitemap-core.xml' || /^\/sitemap-prompts-\d+\.xml$/.test(lower);
+}
 
 const CATEGORY_MAP: Record<
   string,
@@ -510,7 +522,17 @@ export async function onRequest(context: PagesMiddlewareContext): Promise<Respon
   if (isStaticOrApiPath(url.pathname)) {
     const res = await context.next();
     const headers = new Headers(res.headers);
-    applySecurityHeaders(headers);
+    const isSitemap = isXmlSitemapPath(url.pathname);
+    if (isSitemap) {
+      headers.set('Content-Type', 'application/xml; charset=utf-8');
+      headers.set('Cache-Control', 'public, max-age=3600, s-maxage=3600');
+      headers.set('Strict-Transport-Security', 'max-age=31536000; includeSubDomains');
+      headers.set('X-Content-Type-Options', 'nosniff');
+      headers.delete('Content-Security-Policy-Report-Only');
+      headers.delete('Permissions-Policy');
+    } else {
+      applySecurityHeaders(headers);
+    }
     if (
       url.pathname === '/data/catalog-manifest.json' ||
       url.pathname === '/data/catalog-audit-report.json' ||
@@ -538,8 +560,8 @@ export async function onRequest(context: PagesMiddlewareContext): Promise<Respon
       return new Response(res.body, { status: res.status, statusText: res.statusText, headers });
     }
 
-    // Rewrite robots.txt, sitemap.xml, rss.xml, and llms.txt to match active custom domain
-    if (brand.isAlternateDomain && REWRITABLE_FEED_PATHS.has(url.pathname.toLowerCase()) && res.ok) {
+    // Rewrite robots.txt, sitemaps, rss.xml, and llms.txt to match active custom domain
+    if (brand.isAlternateDomain && isRewritableFeedPath(url.pathname) && res.ok) {
       const text = await res.text();
       const rewritten = text
         .replace(/https:\/\/bananagallery\.art/gi, SITE_URL)

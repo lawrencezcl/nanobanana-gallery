@@ -221,21 +221,15 @@ ${coreUrls
 ${chunk
   .map((item) => {
     const lastmod = String(item.publishedAt || today).slice(0, 10);
-    const title = cleanText(item.titleEn || item.titleZh, 96);
-    const caption = cleanText(item.prompt, 140);
     const imageBlock = isValidHttpsUrl(item.imageUrl)
       ? `
     <image:image>
       <image:loc>${escapeXml(item.imageUrl)}</image:loc>
-      <image:title>${escapeXml(title)}</image:title>
-      <image:caption>${escapeXml(caption)}</image:caption>
     </image:image>`
       : '';
     return `  <url>
     <loc>${SITE_URL}/prompt/${encodeURIComponent(item.id)}</loc>
-    <lastmod>${escapeXml(lastmod)}</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.7</priority>${imageBlock}
+    <lastmod>${escapeXml(lastmod)}</lastmod>${imageBlock}
   </url>`;
   })
   .join('\n')}

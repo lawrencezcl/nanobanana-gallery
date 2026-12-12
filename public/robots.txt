@@ -37,8 +37,3 @@ Allow: /
 Disallow: /admin
 
 Sitemap: https://bananagallery.art/sitemap.xml
-Sitemap: https://bananagallery.art/sitemap-core.xml
-Sitemap: https://bananagallery.art/sitemap-prompts-1.xml
-Sitemap: https://bananagallery.art/sitemap-prompts-2.xml
-Sitemap: https://bananagallery.art/sitemap-prompts-3.xml
-Sitemap: https://bananagallery.art/sitemap-prompts-4.xml

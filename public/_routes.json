@@ -1,0 +1,18 @@
+{
+  "version": 1,
+  "include": ["/*"],
+  "exclude": [
+    "/assets/*",
+    "/images/*",
+    "/data/*",
+    "/favicon.svg",
+    "/apple-touch-icon.png",
+    "/pwa-192x192.png",
+    "/pwa-512x512.png",
+    "/pwa-maskable-512x512.png",
+    "/og-cover.jpg",
+    "/sw.js",
+    "/registerSW.js",
+    "/f9a8e7c6b5d44a1290e3c8b7a6d5e4f3.txt"
+  ]
+}
