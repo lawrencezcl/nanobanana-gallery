@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2026-12-12T01:14:05.580Z",
-  "totalCases": 50200,
+  "generatedAt": "2026-12-12T03:47:22.703Z",
+  "totalCases": 60200,
   "shardSize": 1000,
   "shards": [
     "shard-00.json",
@@ -53,51 +53,61 @@
     "shard-47.json",
     "shard-48.json",
     "shard-49.json",
-    "shard-50.json"
+    "shard-50.json",
+    "shard-51.json",
+    "shard-52.json",
+    "shard-53.json",
+    "shard-54.json",
+    "shard-55.json",
+    "shard-56.json",
+    "shard-57.json",
+    "shard-58.json",
+    "shard-59.json",
+    "shard-60.json"
   ],
   "categoryCounts": {
-    "1": 9519,
-    "2": 4851,
-    "3": 4281,
-    "4": 2554,
-    "5": 1019,
-    "6": 1600,
-    "7": 2247,
-    "8": 7368,
-    "9": 9627,
-    "10": 788,
-    "11": 2166,
-    "12": 4180
+    "1": 12455,
+    "2": 5701,
+    "3": 4943,
+    "4": 3186,
+    "5": 1392,
+    "6": 1866,
+    "7": 2845,
+    "8": 8031,
+    "9": 11062,
+    "10": 1296,
+    "11": 2498,
+    "12": 4925
   },
   "modelCounts": {
-    "nano-banana-3": 24320,
-    "nano-banana-pro": 25789,
-    "nano-banana-2.1": 91
+    "nano-banana-3": 34297,
+    "nano-banana-pro": 25811,
+    "nano-banana-2.1": 92
   },
   "sources": [
     {
       "source": "GitHub EvoLinkAI/Awesome-Nano-Banana-3-prompt-library",
       "type": "github",
-      "fetched": 46,
+      "fetched": 482,
       "accepted": 40,
       "duplicates": 0,
-      "failed": 6
+      "failed": 442
     },
     {
       "source": "GitHub RaphaelAI-OpenLab/awesome-nano-banana-3-prompts",
       "type": "github",
-      "fetched": 109,
-      "accepted": 105,
+      "fetched": 117,
+      "accepted": 113,
       "duplicates": 0,
       "failed": 4
     },
     {
       "source": "GitHub xianyu110/awesome-nano-banana-3-prompts",
       "type": "github",
-      "fetched": 626,
-      "accepted": 318,
+      "fetched": 601,
+      "accepted": 311,
       "duplicates": 0,
-      "failed": 308
+      "failed": 290
     },
     {
       "source": "GitHub ailingqu/awesome-nano-banana-3-prompts",
@@ -210,42 +220,90 @@
       "accepted": 62,
       "duplicates": 0,
       "failed": 0
+    },
+    {
+      "source": "GitHub hx23840/Awesome-Nano-Banana-3",
+      "type": "github",
+      "fetched": 55,
+      "accepted": 55,
+      "duplicates": 0,
+      "failed": 0
+    },
+    {
+      "source": "GitHub smallchao/awesome-nano-banana-3",
+      "type": "github",
+      "fetched": 54,
+      "accepted": 6,
+      "duplicates": 0,
+      "failed": 48
+    },
+    {
+      "source": "GitHub imagineVid/Awesome-gpt-image-2-prompts-and-skills",
+      "type": "social",
+      "fetched": 95,
+      "accepted": 92,
+      "duplicates": 0,
+      "failed": 3
+    },
+    {
+      "source": "GitHub imagineVid/Awesome-nano-banana-prompts-and-skills",
+      "type": "social",
+      "fetched": 42,
+      "accepted": 42,
+      "duplicates": 0,
+      "failed": 0
+    },
+    {
+      "source": "GitHub gpt-image2/awesome-gptimage2-prompts",
+      "type": "prompt_site",
+      "fetched": 2717,
+      "accepted": 2652,
+      "duplicates": 0,
+      "failed": 65
+    },
+    {
+      "source": "GitHub ImgEdify/awesome-nano-banana-pro-prompts",
+      "type": "prompt_site",
+      "fetched": 8990,
+      "accepted": 8031,
+      "duplicates": 0,
+      "failed": 959
     }
   ],
   "latestSyncRun": {
-    "id": "run-202612120114",
-    "trigger": "cold_start",
-    "startedAt": "2026-12-12T01:14:05.580Z",
-    "durationSec": 41,
-    "casesNew": 50200,
+    "id": "run-202612120344",
+    "trigger": "manual",
+    "startedAt": "2026-12-12T03:44:55.305Z",
+    "durationSec": 17,
+    "casesNew": 10000,
     "casesVariant": 0,
-    "casesDup": 21837,
-    "casesFiltered": 31650,
-    "successRate": 99.5,
+    "casesDup": 29044,
+    "casesFiltered": 0,
+    "successRate": 99.6,
     "sourceStats": [
       {
         "source": "GitHub EvoLinkAI/Awesome-Nano-Banana-3-prompt-library",
         "type": "github",
-        "fetched": 46,
+        "fetched": 482,
         "accepted": 40,
         "duplicates": 0,
-        "failed": 6
+        "failed": 442
       },
       {
         "source": "GitHub RaphaelAI-OpenLab/awesome-nano-banana-3-prompts",
         "type": "github",
-        "fetched": 109,
-        "accepted": 105,
+        "fetched": 117,
+        "accepted": 113,
         "duplicates": 0,
         "failed": 4
       },
       {
         "source": "GitHub xianyu110/awesome-nano-banana-3-prompts",
         "type": "github",
-        "fetched": 626,
-        "accepted": 318,
+        "fetched": 601,
+        "accepted": 311,
         "duplicates": 0,
-        "failed": 308
+        "failed": 290
       },
       {
         "source": "GitHub ailingqu/awesome-nano-banana-3-prompts",
@@ -358,8 +416,72 @@
         "accepted": 62,
         "duplicates": 0,
         "failed": 0
+      },
+      {
+        "source": "GitHub hx23840/Awesome-Nano-Banana-3",
+        "type": "github",
+        "fetched": 55,
+        "accepted": 55,
+        "duplicates": 0,
+        "failed": 0
+      },
+      {
+        "source": "GitHub smallchao/awesome-nano-banana-3",
+        "type": "github",
+        "fetched": 54,
+        "accepted": 6,
+        "duplicates": 0,
+        "failed": 48
+      },
+      {
+        "source": "GitHub imagineVid/Awesome-gpt-image-2-prompts-and-skills",
+        "type": "social",
+        "fetched": 95,
+        "accepted": 92,
+        "duplicates": 0,
+        "failed": 3
+      },
+      {
+        "source": "GitHub imagineVid/Awesome-nano-banana-prompts-and-skills",
+        "type": "social",
+        "fetched": 42,
+        "accepted": 42,
+        "duplicates": 0,
+        "failed": 0
+      },
+      {
+        "source": "GitHub gpt-image2/awesome-gptimage2-prompts",
+        "type": "prompt_site",
+        "fetched": 2717,
+        "accepted": 2652,
+        "duplicates": 0,
+        "failed": 65
+      },
+      {
+        "source": "GitHub ImgEdify/awesome-nano-banana-pro-prompts",
+        "type": "prompt_site",
+        "fetched": 8990,
+        "accepted": 8031,
+        "duplicates": 0,
+        "failed": 959
       }
     ],
     "errorTop": []
-  }
+  },
+  "catalogVersion": "v2.1-2026-12-12",
+  "metrics": {
+    "total_prompts": 60224,
+    "published_prompts": 60224,
+    "indexable_prompts": 60224,
+    "verified_detail_pages": 60224,
+    "suppressed_prompts": 0,
+    "seed_prompts": 24,
+    "harvested_prompts": 60200
+  },
+  "contentTypeCounts": {
+    "ready_prompt": 47624,
+    "template": 12024,
+    "structured_prompt": 576
+  },
+  "reconciliationNote": "Unified 100% count reconciliation: 60,200 harvested shard records + 24 curated seed records = 60,224 published & indexable prompt detail pages (0 discrepancy; previously 18 SVG-preset seed cases were omitted from sitemap-prompts)."
 }

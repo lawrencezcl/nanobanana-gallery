@@ -2,7 +2,7 @@
  * Dynamic Per-Prompt Branded OpenGraph Card Generator (/og/p/:id or /og/p/:id.svg)
  *
  * Returns a crisp 1200x630 editorial SVG social share card for any prompt ID,
- * ensuring every one of the 50,224 prompt detail pages has a unique og:image
+ * ensuring every one of the 60,224 prompt detail pages has a unique og:image
  * with strong visual branding and zero repeated fallback images.
  */
 
@@ -115,7 +115,7 @@ export async function onRequestGet(context: OgContext): Promise<Response> {
   const title = rec ? (rec.te || rec.t || `Prompt ${cleanId}`) : `Nano Banana Prompt · ${cleanId}`;
   const snippet = rec
     ? (rec.p || rec.d || 'Curated Nano Banana 3 & Pro text-to-image prompt with anatomy breakdown.')
-    : 'Explore 50,224 curated Nano Banana 3, Pro & 2.1 AI image prompts with bilingual search and one-click copy.';
+    : 'Explore 60,224 curated Nano Banana 3, Pro & 2.1 AI image prompts with bilingual search and one-click copy.';
   const model = rec?.m || 'nano-banana-3';
   const category = rec?.ce || 'AI Visual Archive';
   const specs = `${rec?.ar || '3:4'} · ${rec?.res || '4K'}`;
@@ -164,7 +164,7 @@ export async function onRequestGet(context: OgContext): Promise<Response> {
     )
     .join('\n  ')}
 
-  <text x="72" y="588" fill="#A1A1AA" font-family="system-ui, -apple-system, sans-serif" font-size="18">50,224 Curated Nano Banana 3 &amp; Pro AI Image Prompts · Bilingual Search &amp; One-Click Copy</text>
+  <text x="72" y="588" fill="#A1A1AA" font-family="system-ui, -apple-system, sans-serif" font-size="18">60,224 Curated Nano Banana 3 &amp; Pro AI Image Prompts · Bilingual Search &amp; One-Click Copy</text>
   <text x="1128" y="588" text-anchor="end" fill="#FAFAFA" font-family="ui-monospace, SFMono-Regular, monospace" font-size="18" font-weight="600">${escapeXml(brand.domain)}</text>
 </svg>`;
 

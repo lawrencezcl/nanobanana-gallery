@@ -997,7 +997,7 @@ test('resolveServerEntitlements, isSafePublicHttpsUrl, and mapStripeEventToPlanU
   assert.equal(refunded.status, 'canceled');
 });
 
-test('catalog-manifest.json and catalog-audit-report.json reconcile exact 50,224 single-source counts', async () => {
+test('catalog-manifest.json and catalog-audit-report.json reconcile exact 60,224 single-source counts and NB3 expansion', async () => {
   const fs = await import('node:fs');
   const path = await import('node:path');
   const manifestPath = path.resolve(process.cwd(), 'public/data/catalog-manifest.json');
@@ -1005,13 +1005,15 @@ test('catalog-manifest.json and catalog-audit-report.json reconcile exact 50,224
   const manifest = JSON.parse(fs.readFileSync(manifestPath, 'utf8'));
   const audit = JSON.parse(fs.readFileSync(auditPath, 'utf8'));
 
-  assert.equal(manifest.metrics.total_prompts, 50224);
-  assert.equal(manifest.metrics.published_prompts, 50224);
-  assert.equal(manifest.metrics.indexable_prompts, 50224);
-  assert.equal(manifest.metrics.verified_detail_pages, 50224);
+  assert.equal(manifest.metrics.total_prompts, 60224);
+  assert.equal(manifest.metrics.published_prompts, 60224);
+  assert.equal(manifest.metrics.indexable_prompts, 60224);
+  assert.equal(manifest.metrics.verified_detail_pages, 60224);
   assert.equal(manifest.metrics.suppressed_prompts, 0);
+  assert.equal(manifest.shards.length, 61);
+  assert.ok(manifest.modelCounts['nano-banana-3'] >= 34297);
   assert.equal(audit.categoryIntegrity.matchesPublishedPrompts, true);
-  assert.equal(audit.categoryIntegrity.categorySum, 50224);
+  assert.equal(audit.categoryIntegrity.categorySum, 60224);
   assert.ok(audit.contentTypeCounts.ready_prompt > 0);
   assert.ok(audit.contentTypeCounts.template > 0);
   assert.ok(audit.contentTypeCounts.structured_prompt > 0);
@@ -1070,7 +1072,7 @@ test('resolveSiteBrand, buildSeoMetadata, buildRouteJsonLd, and growthLogic adap
       origin,
       route: 'explore',
       lang: 'zh',
-      totalPublished: 50224,
+      totalPublished: 60224,
       category: null,
       activeCase: null,
     });
@@ -1083,7 +1085,7 @@ test('resolveSiteBrand, buildSeoMetadata, buildRouteJsonLd, and growthLogic adap
       origin,
       route: 'about',
       lang: 'en',
-      totalPublished: 50224,
+      totalPublished: 60224,
       category: null,
       activeCase: null,
     });
@@ -1094,7 +1096,7 @@ test('resolveSiteBrand, buildSeoMetadata, buildRouteJsonLd, and growthLogic adap
       origin,
       route: 'explore',
       lang: 'en',
-      totalPublished: 50224,
+      totalPublished: 60224,
       category: null,
       activeCase: null,
     });

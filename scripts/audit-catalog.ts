@@ -229,7 +229,7 @@ function main() {
       resolved: true,
       previouslyOmittedSeedIds: previouslyMissing18SeedIds,
       explanation:
-        'All 24 curated seed cases (6 photographic + 18 vector SVG-preset designs with dynamic OG cards at /og/p/{id}.svg) are now included in sitemap-prompts, seo-prompt-index, and llms.txt alongside all 50,200 harvested records.',
+        `All ${seedExport.length} curated seed cases (6 photographic + ${previouslyMissing18SeedIds.length} vector SVG-preset designs with dynamic OG cards at /og/p/{id}.svg) are now included in sitemap-prompts, seo-prompt-index, and llms.txt alongside all ${harvestedCount.toLocaleString()} harvested records.`,
     },
     contentTypeCounts,
     qualityScan: {

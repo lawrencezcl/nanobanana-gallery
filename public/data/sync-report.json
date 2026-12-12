@@ -1,37 +1,37 @@
 {
-  "id": "run-202612120114",
-  "trigger": "cold_start",
-  "startedAt": "2026-12-12T01:14:05.580Z",
-  "durationSec": 41,
-  "casesNew": 50200,
+  "id": "run-202612120344",
+  "trigger": "manual",
+  "startedAt": "2026-12-12T03:44:55.305Z",
+  "durationSec": 17,
+  "casesNew": 10000,
   "casesVariant": 0,
-  "casesDup": 21837,
-  "casesFiltered": 31650,
-  "successRate": 99.5,
+  "casesDup": 29044,
+  "casesFiltered": 0,
+  "successRate": 99.6,
   "sourceStats": [
     {
       "source": "GitHub EvoLinkAI/Awesome-Nano-Banana-3-prompt-library",
       "type": "github",
-      "fetched": 46,
+      "fetched": 482,
       "accepted": 40,
       "duplicates": 0,
-      "failed": 6
+      "failed": 442
     },
     {
       "source": "GitHub RaphaelAI-OpenLab/awesome-nano-banana-3-prompts",
       "type": "github",
-      "fetched": 109,
-      "accepted": 105,
+      "fetched": 117,
+      "accepted": 113,
       "duplicates": 0,
       "failed": 4
     },
     {
       "source": "GitHub xianyu110/awesome-nano-banana-3-prompts",
       "type": "github",
-      "fetched": 626,
-      "accepted": 318,
+      "fetched": 601,
+      "accepted": 311,
       "duplicates": 0,
-      "failed": 308
+      "failed": 290
     },
     {
       "source": "GitHub ailingqu/awesome-nano-banana-3-prompts",
@@ -144,6 +144,54 @@
       "accepted": 62,
       "duplicates": 0,
       "failed": 0
+    },
+    {
+      "source": "GitHub hx23840/Awesome-Nano-Banana-3",
+      "type": "github",
+      "fetched": 55,
+      "accepted": 55,
+      "duplicates": 0,
+      "failed": 0
+    },
+    {
+      "source": "GitHub smallchao/awesome-nano-banana-3",
+      "type": "github",
+      "fetched": 54,
+      "accepted": 6,
+      "duplicates": 0,
+      "failed": 48
+    },
+    {
+      "source": "GitHub imagineVid/Awesome-gpt-image-2-prompts-and-skills",
+      "type": "social",
+      "fetched": 95,
+      "accepted": 92,
+      "duplicates": 0,
+      "failed": 3
+    },
+    {
+      "source": "GitHub imagineVid/Awesome-nano-banana-prompts-and-skills",
+      "type": "social",
+      "fetched": 42,
+      "accepted": 42,
+      "duplicates": 0,
+      "failed": 0
+    },
+    {
+      "source": "GitHub gpt-image2/awesome-gptimage2-prompts",
+      "type": "prompt_site",
+      "fetched": 2717,
+      "accepted": 2652,
+      "duplicates": 0,
+      "failed": 65
+    },
+    {
+      "source": "GitHub ImgEdify/awesome-nano-banana-pro-prompts",
+      "type": "prompt_site",
+      "fetched": 8990,
+      "accepted": 8031,
+      "duplicates": 0,
+      "failed": 959
     }
   ],
   "errorTop": []

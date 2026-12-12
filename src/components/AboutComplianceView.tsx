@@ -43,8 +43,8 @@ const ARCH_LAYERS = [
     num: '04',
     zh: '存储与检索 Storage',
     en: '04. Sharded Catalog & D1 Storage',
-    descZh: '51 分片静态目录 + 单一数据源 Manifest 对账 + Cloudflare D1 持久化会员收藏、订阅幂等记录与版权下架工单。',
-    descEn: '51-shard static catalog with single-source manifest reconciliation plus Cloudflare D1 for bookmarks, idempotent billing records, and takedown tickets.',
+    descZh: '61 分片静态目录 + 单一数据源 Manifest 对账 + Cloudflare D1 持久化会员收藏、订阅幂等记录与版权下架工单。',
+    descEn: '61-shard static catalog with single-source manifest reconciliation plus Cloudflare D1 for bookmarks, idempotent billing records, and takedown tickets.',
   },
   {
     num: '05',

@@ -606,7 +606,7 @@ export default function App() {
 
   const totalPublishedDisplay = useMemo(() => {
     if (allShardsLoaded) return publishedCases.length;
-    if (!manifest) return Math.max(publishedCases.length, 50224);
+    if (!manifest) return Math.max(publishedCases.length, 60224);
     let sum = 0;
     for (const val of categoryCounts.values()) sum += val;
     return Math.max(publishedCases.length, sum);
@@ -615,7 +615,7 @@ export default function App() {
   const nb3CountDisplay = useMemo(() => {
     const liveNb3 = publishedCases.filter((c) => c.model === 'nano-banana-3').length;
     if (allShardsLoaded) return liveNb3;
-    if (!manifest?.modelCounts) return Math.max(liveNb3, 24312);
+    if (!manifest?.modelCounts) return Math.max(liveNb3, 34312);
     const manifestNb3 = manifest.modelCounts['nano-banana-3'] || 0;
     const seedNb3 = [...overrides.addedCases, ...SEED_CASES].filter(
       (c) => (overrides.statusById[c.id] ?? c.status) === 'published' && c.model === 'nano-banana-3',
@@ -638,7 +638,7 @@ export default function App() {
     return base;
   }, [cases, effectiveFilters, savedOnly, savedIds, route]);
 
-  // Display full catalog count (50,224) before remaining shards hydrate when unfiltered
+  // Display full catalog count (60,224) before remaining shards hydrate when unfiltered
   const displayTotalMatching = useMemo(() => {
     if (allShardsLoaded || savedOnly) return filteredCases.length;
     const hasContentTypeFilter =
@@ -1469,8 +1469,8 @@ export default function App() {
                         : 'How often is the library synced and how is provenance handled?',
                     a:
                       lang === 'zh'
-                        ? '开源自动化流水线每 4 小时同步 17 大开源提示词仓库，经过 pHash 与 64-bit SimHash 双层去重及双语安全过滤后入库；每条作品均保留原始作者署名、出处链接与 C2PA 内容凭证标识，并提供 24 小时版权下架通道。'
-                        : 'Our open-source pipeline syncs 17 GitHub repositories every 4 hours with pHash + 64-bit SimHash deduplication, bilingual SFW screening, author attribution, C2PA markers, and a 24-hour takedown channel.',
+                        ? '开源自动化流水线每 4 小时同步 23 大开源提示词仓库，经过 pHash 与 64-bit SimHash 双层去重及双语安全过滤后入库；每条作品均保留原始作者署名、出处链接与 C2PA 内容凭证标识，并提供 24 小时版权下架通道。'
+                        : 'Our open-source pipeline syncs 23 GitHub repositories every 4 hours with pHash + 64-bit SimHash deduplication, bilingual SFW screening, author attribution, C2PA markers, and a 24-hour takedown channel.',
                   },
                 ].map((faq) => (
                   <details

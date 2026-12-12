@@ -38,7 +38,7 @@ OG_UNIQUE=$(
 echo "[5] Unique og:image across nb-2026-001..005: ${OG_UNIQUE}/5"
 [ "$OG_UNIQUE" -eq 5 ] || { echo "FAIL: og:image not unique ($OG_UNIQUE/5)"; exit 1; }
 
-# 6. Sitemap covers >= 50,000 URLs
+# 6. Sitemap covers >= 60,000 URLs
 SITEMAP_INDEX=$(curl -fsSL "$BASE/sitemap.xml")
 TOTAL_URLS=0
 for loc in $(echo "$SITEMAP_INDEX" | grep -oE '<loc>[^<]+</loc>' | sed 's/<loc>//;s/<\/loc>//'); do
@@ -46,7 +46,7 @@ for loc in $(echo "$SITEMAP_INDEX" | grep -oE '<loc>[^<]+</loc>' | sed 's/<loc>/
   TOTAL_URLS=$((TOTAL_URLS + CNT))
 done
 echo "[6] Total sitemap <url> entries: ${TOTAL_URLS}"
-[ "$TOTAL_URLS" -gt 50000 ] || { echo "FAIL: sitemap count < 50000 ($TOTAL_URLS)"; exit 1; }
+[ "$TOTAL_URLS" -gt 60000 ] || { echo "FAIL: sitemap count < 60000 ($TOTAL_URLS)"; exit 1; }
 
 # 7. Security headers (HSTS & CSP-Report-Only) + Edge Cache-Control
 HEADERS=$(curl -fsSI "$BASE/")
@@ -65,12 +65,12 @@ SUB_RES=$(curl -s -o /dev/null -w '%{http_code}' -X POST "$BASE/api/subscribe" -
 echo "[9] POST /api/subscribe validation HTTP status: ${SUB_RES}"
 [ "$SUB_RES" -eq 400 ] || { echo "FAIL: /api/subscribe expected 400 for invalid email, got ${SUB_RES}"; exit 1; }
 
-# 10. Single-source catalog manifest reconciliation (total === published === indexable === verified === 50224)
+# 10. Single-source catalog manifest reconciliation (total === published === indexable === verified === 60224)
 MANIFEST_JSON=$(curl -fsSL "$BASE/data/catalog-manifest.json")
-echo "$MANIFEST_JSON" | grep -q '"total_prompts": 50224' || { echo "FAIL: catalog-manifest missing total_prompts=50224"; exit 1; }
-echo "$MANIFEST_JSON" | grep -q '"published_prompts": 50224' || { echo "FAIL: catalog-manifest missing published_prompts=50224"; exit 1; }
-echo "$MANIFEST_JSON" | grep -q '"indexable_prompts": 50224' || { echo "FAIL: catalog-manifest missing indexable_prompts=50224"; exit 1; }
-echo "[10] Catalog manifest single-source 50,224 reconciliation: PASS"
+echo "$MANIFEST_JSON" | grep -q '"total_prompts": 60224' || { echo "FAIL: catalog-manifest missing total_prompts=60224"; exit 1; }
+echo "$MANIFEST_JSON" | grep -q '"published_prompts": 60224' || { echo "FAIL: catalog-manifest missing published_prompts=60224"; exit 1; }
+echo "$MANIFEST_JSON" | grep -q '"indexable_prompts": 60224' || { echo "FAIL: catalog-manifest missing indexable_prompts=60224"; exit 1; }
+echo "[10] Catalog manifest single-source 60,224 reconciliation: PASS"
 
 # 11. Catalog quality audit report accessible and valid
 AUDIT_JSON=$(curl -fsSL "$BASE/data/catalog-audit-report.json")
@@ -82,9 +82,9 @@ API_V1=$(curl -fsSL "$BASE/api/v1/prompts?limit=3")
 echo "$API_V1" | grep -q '"schemaVersion":"1.0"' || { echo "FAIL: /api/v1/prompts missing schemaVersion 1.0"; exit 1; }
 echo "[12] Public API v1 (/api/v1/prompts): PASS"
 
-# 13. llms.txt reflects exact 50,224 verified prompt detail pages
+# 13. llms.txt reflects exact 60,224 verified prompt detail pages
 LLMS_TXT=$(curl -fsSL "$BASE/llms.txt")
-echo "$LLMS_TXT" | grep -q '50,224' || { echo "FAIL: llms.txt missing reconciled 50,224 count"; exit 1; }
+echo "$LLMS_TXT" | grep -q '60,224' || { echo "FAIL: llms.txt missing reconciled 60,224 count"; exit 1; }
 echo "[13] llms.txt reconciled count: PASS"
 
 echo "=== ALL 13 AUDIT CHECKS PASSED ==="

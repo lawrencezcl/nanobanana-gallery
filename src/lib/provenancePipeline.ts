@@ -32,34 +32,34 @@ export function buildProvenancePipelineStages(
     {
       id: 'harvest',
       step: '01',
-      titleZh: '17 大开源仓库直连采集',
-      titleEn: '17 Open-Source GitHub Datasets',
+      titleZh: '23 大开源仓库直连采集',
+      titleEn: '23 Open-Source GitHub Datasets',
       shortTitleZh: '开源采集',
       shortTitleEn: 'GitHub Harvest',
       summaryZh:
-        '每 4 小时自动同步全球 17 个高星 Nano Banana 3、Nano Banana Pro 与多模态提示词开源库，保留原始作者署名、原图直链与出处 URL。',
+        '每 4 小时自动同步全球 23 个高星 Nano Banana 3、Nano Banana Pro 与多模态提示词开源库，保留原始作者署名、原图直链与出处 URL。',
       summaryEn:
-        'Synced every 4 hours across 17 top-starred open-source Nano Banana 3, Pro, and visual prompt repositories with full author attribution and source URLs.',
+        'Synced every 4 hours across 23 top-starred open-source Nano Banana 3, Pro, and visual prompt repositories with full author attribution and source URLs.',
       metrics: [
-        { labelZh: '原始抓取样本', labelEn: 'Raw Candidates', value: '101,341' },
-        { labelZh: '直连开源仓库', labelEn: 'GitHub Repos', value: '17' },
+        { labelZh: '原始抓取样本', labelEn: 'Raw Candidates', value: '149,500+' },
+        { labelZh: '直连开源仓库', labelEn: 'GitHub Repos', value: '23' },
         { labelZh: '自动同步周期', labelEn: 'Sync Cadence', value: '4h' },
       ],
       highlightsZh: [
-        '覆盖 EvoLinkAI、RaphaelAI-OpenLab、jqy-yo、BigPengSays、songtianlun 等 17 大开源库',
+        '覆盖 EvoLinkAI、RaphaelAI-OpenLab、hx23840、smallchao、ImgEdify、gpt-image2 等 23 大开源库',
         '兼容 Markdown 表格、JSON/JSONL 索引与结构化 Prompt-as-Code 模板',
       ],
       highlightsEn: [
-        'Indexes EvoLinkAI, RaphaelAI-OpenLab, jqy-yo, BigPengSays, and songtianlun drops',
+        'Indexes EvoLinkAI, RaphaelAI-OpenLab, hx23840, smallchao, ImgEdify, and gpt-image2 drops',
         'Parses Markdown galleries, JSON/JSONL catalogs, and structured Prompt-as-Code templates',
       ],
       repos: [
         'EvoLinkAI/Awesome-Nano-Banana-3-prompt-library',
         'RaphaelAI-OpenLab/awesome-nano-banana-3-prompts',
-        'YouMind-OpenLab/gpt-image-2-prompts-search',
-        'jqy-yo/awesome-gpt-image-2-prompts',
-        'BigPengSays/awesome-gpt-image-2-prompts',
-        'songtianlun/awesome-prompts',
+        'hx23840/Awesome-Nano-Banana-3',
+        'smallchao/awesome-nano-banana-3',
+        'ImgEdify/awesome-nano-banana-pro-prompts',
+        'gpt-image2/awesome-gptimage2-prompts',
       ],
     },
     {
@@ -74,7 +74,7 @@ export function buildProvenancePipelineStages(
       summaryEn:
         'Every candidate passes 64-bit perceptual hashing (pHash) and prompt SimHash verification to eliminate reposts, low-res thumbnails, and stub prompts.',
       metrics: [
-        { labelZh: '已剔除重复项', labelEn: 'Duplicates Eliminated', value: '21,833' },
+        { labelZh: '已剔除重复项', labelEn: 'Duplicates Eliminated', value: '50,877' },
         { labelZh: 'pHash 汉明阈值', labelEn: 'pHash Threshold', value: '≤ 6 bit' },
         { labelZh: '最低清晰度门禁', labelEn: 'Resolution Floor', value: '≥ 768px' },
       ],
@@ -115,26 +115,26 @@ export function buildProvenancePipelineStages(
     {
       id: 'deliver',
       step: '04',
-      titleZh: '51 分片全球边缘节点即时交付',
-      titleEn: '51-Shard Global Edge Delivery',
+      titleZh: '61 分片全球边缘节点即时交付',
+      titleEn: '61-Shard Global Edge Delivery',
       shortTitleZh: '边缘交付',
       shortTitleEn: 'Edge Delivery',
       summaryZh:
-        '全量数据按紧凑 Schema 拆分为 51 个静态 JSON 分片与边缘 SEO 索引，部署至 Cloudflare 全球节点，首屏毫秒级呈现并支持按需全文检索。',
+        '全量数据按紧凑 Schema 拆分为 61 个静态 JSON 分片与边缘 SEO 索引，部署至 Cloudflare 全球节点，首屏毫秒级呈现并支持按需全文检索。',
       summaryEn:
-        'Packaged into 51 compact static JSON shards and an edge SEO lookup index on Cloudflare global nodes for instant first paint and on-demand full-catalog search.',
+        'Packaged into 61 compact static JSON shards and an edge SEO lookup index on Cloudflare global nodes for instant first paint and on-demand full-catalog search.',
       metrics: [
         { labelZh: '线上实测库容', labelEn: 'Live Prompts', value: formattedTotal },
-        { labelZh: '渐进加载分片', labelEn: 'JSON Shards', value: '51' },
-        { labelZh: '搜索引擎收录', labelEn: 'SEO Permalinks', value: '50,200+' },
+        { labelZh: '渐进加载分片', labelEn: 'JSON Shards', value: '61' },
+        { labelZh: '搜索引擎收录', labelEn: 'SEO Permalinks', value: '60,200+' },
       ],
       highlightsZh: [
-        '首屏仅加载核心精选分片（约 450 KB），检索与筛选时按需并发拉取全库 50,200+ 样本',
-        '原生输出 JSON-LD、11 分片 Image Sitemap、RSS 与 llms.txt 语义索引',
+        '首屏仅加载核心精选分片（约 450 KB），检索与筛选时按需并发拉取全库 60,200+ 样本',
+        '原生输出 JSON-LD、13 分片 Image Sitemap、RSS 与 llms.txt 语义索引',
       ],
       highlightsEn: [
-        'Loads only the priority editorial shard (~450 KB) on first paint and streams the full 50K+ index on demand',
-        'Serves dynamic JSON-LD, 11-shard Image Sitemaps, RSS feeds, and llms.txt for search & AI crawlers',
+        'Loads only the priority editorial shard (~450 KB) on first paint and streams the full 60K+ index on demand',
+        'Serves dynamic JSON-LD, 13-shard Image Sitemaps, RSS feeds, and llms.txt for search & AI crawlers',
       ],
     },
   ];

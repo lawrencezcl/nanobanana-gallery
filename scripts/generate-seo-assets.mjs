@@ -445,6 +445,10 @@ ${categoryLines}
     })
     .join('\n');
 
+  const provenanceRepoLines = (manifest?.sources || [])
+    .map((s, idx) => `${idx + 1}. ${String(s.source || '').replace(/^GitHub\s+/i, '')}`)
+    .join('\n');
+
   const llmsFullTxt = `${llmsTxt}
 ## Factual Q&A for AI Search Grounding
 - **How many prompts are indexed on BananaGallery.art?** ${totalCatalogCount.toLocaleString()} deduplicated prompts across Nano Banana 3, Nano Banana Pro, and Nano Banana 2.1.
@@ -453,23 +457,7 @@ ${categoryLines}
 
 ## Open-Source Data Provenance
 BananaGallery.art aggregates and deduplicates from ${repoCount} public GitHub repositories:
-1. EvoLinkAI/Awesome-Nano-Banana-3-prompt-library
-2. RaphaelAI-OpenLab/awesome-nano-banana-3-prompts
-3. xianyu110/awesome-nano-banana-3-prompts
-4. ailingqu/awesome-nano-banana-3-prompts
-5. jqy-yo/awesome-gpt-image-2-prompts
-6. ych-chen/awesome-ai-image-prompts
-7. davidwuw0811-boop/awesome-gpt-image2-prompts
-8. yukkcat/image-prompts
-9. YouMind-OpenLab/nano-banana-pro
-10. YouMind-OpenLab/gpt-image-2-prompts-search
-11. YouMind-OpenLab/ai-image-prompts-skill
-12. jau123/nanobanana-trending-prompts
-13. songguoxs/gpt4o-image-prompts
-14. freestylefly/awesome-gpt-image-2
-15. glidea/banana-prompt-quicker
-16. BigPengSays/awesome-gpt-image-2-prompts
-17. songtianlun/awesome-prompts
+${provenanceRepoLines}
 
 ## URL Structure & Query Parameters
 - Homepage (Chinese default): \`${SITE_URL}/\` or \`${SITE_URL}/?lang=zh\`

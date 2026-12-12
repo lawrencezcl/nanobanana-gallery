@@ -24,7 +24,7 @@ export default defineConfig(() => {
           name: 'BananaGallery.art',
           short_name: 'BananaArt',
           description:
-            '50,224 curated Nano Banana 3, Pro & 2.1 AI image prompts with bilingual search, prompt anatomy, 3D Pavilion, and offline bookmarks.',
+            '60,224 curated Nano Banana 3, Pro & 2.1 AI image prompts with bilingual search, prompt anatomy, 3D Pavilion, and offline bookmarks.',
           theme_color: '#FAF9F6',
           background_color: '#09090B',
           display: 'standalone',

@@ -394,14 +394,14 @@ function buildBaseJsonLd(brand: EdgeBrand, totalCountLabel: string): Record<stri
           '12 creative categories from portraits and e-commerce to 3D rendering and typography',
           'Bilingual Chinese & English full-text search and multi-facet filters',
           'Interactive prompt anatomy syntax breakdown and one-click copy',
-          'Automated 4-hour open-source sync across 17 repositories and C2PA provenance metadata',
+          'Automated 4-hour open-source sync across 23 repositories and C2PA provenance metadata',
         ],
       },
       {
         '@type': 'Dataset',
         '@id': `${siteUrl}/#dataset`,
         name: `${siteName} Open-Source Nano Banana Prompt Dataset`,
-        description: `Deduplicated bilingual catalog of ${totalCountLabel} Nano Banana 3, Pro, and 2.1 text-to-image prompts across 12 creative categories, aggregated from 17 open-source repositories.`,
+        description: `Deduplicated bilingual catalog of ${totalCountLabel} Nano Banana 3, Pro, and 2.1 text-to-image prompts across 12 creative categories, aggregated from 23 open-source repositories.`,
         url: `${siteUrl}/`,
         license: 'https://creativecommons.org/licenses/by/4.0/',
         variableMeasured: [
@@ -455,7 +455,7 @@ function buildBaseJsonLd(brand: EdgeBrand, totalCountLabel: string): Record<stri
             name: '图库内容多久更新一次？如何保障数据质量与版权合规？',
             acceptedAnswer: {
               '@type': 'Answer',
-              text: '我们的开源自动化同步流水线每 4 小时同步 17 大开源提示词仓库，经过 pHash 与 64-bit SimHash 双层去重及双语安全过滤后入库；每条作品均保留原始作者署名、出处链接与 C2PA 内容凭证标识，并提供 24 小时版权下架通道。',
+              text: '我们的开源自动化同步流水线每 4 小时同步 23 大开源提示词仓库，经过 pHash 与 64-bit SimHash 双层去重及双语安全过滤后入库；每条作品均保留原始作者署名、出处链接与 C2PA 内容凭证标识，并提供 24 小时版权下架通道。',
             },
           },
         ],
@@ -577,7 +577,7 @@ export async function onRequest(context: PagesMiddlewareContext): Promise<Respon
   const isEn = url.searchParams.get('lang') === 'en';
   const pathname = url.pathname.replace(/\/+$/, '') || '/';
   const linksIndex = await getCategoryLinksIndex(context.env, context.request.url);
-  const totalCountLabel = (linksIndex?.totalCatalogCount || 50224).toLocaleString();
+  const totalCountLabel = (linksIndex?.totalCatalogCount || 60224).toLocaleString();
   let seo: ResolvedSeo | null = null;
 
   if (isAdminPath) {
@@ -943,8 +943,8 @@ export async function onRequest(context: PagesMiddlewareContext): Promise<Respon
         ? `About, Provenance & Takedown — ${SITE_NAME}`
         : `关于、数据溯源与版权合规 — ${SITE_NAME}`,
       description: isEn
-        ? `Learn about ${SITE_NAME} open-source curation across 17 repositories, dual-layer deduplication, C2PA provenance, and 24-hour takedown policy.`
-        : `了解 ${SITE_NAME} 的 17 大开源提示词信源、pHash/SimHash 双层去重标准、C2PA 凭证标注与 24 小时版权下架通道。`,
+        ? `Learn about ${SITE_NAME} open-source curation across 23 repositories, dual-layer deduplication, C2PA provenance, and 24-hour takedown policy.`
+        : `了解 ${SITE_NAME} 的 23 大开源提示词信源、pHash/SimHash 双层去重标准、C2PA 凭证标注与 24 小时版权下架通道。`,
       canonical: urlStr,
       robots: isPreviewHost ? 'noindex, nofollow' : 'index, follow, max-image-preview:large',
       ogType: 'website',
@@ -953,7 +953,7 @@ export async function onRequest(context: PagesMiddlewareContext): Promise<Respon
       ogLocaleAlt: isEn ? 'zh_CN' : 'en_US',
       ssrBodyHtml: renderSsrShell(
         `<h1>${isEn ? `About ${escapeHtml(SITE_NAME)}, Provenance & Takedown` : `关于 ${escapeHtml(SITE_NAME)}、数据溯源与版权合规`}</h1>
-        <p>${isEn ? `${escapeHtml(SITE_NAME)} indexes ${totalCountLabel} deduplicated Nano Banana 3, Pro, and 2.1 AI image prompts aggregated every 4 hours from 17 public open-source repositories with C2PA provenance markers and a 24-hour creator takedown SLA.` : `${escapeHtml(SITE_NAME)} 每 4 小时从 17 个公开开源仓库采集并经 pHash + 64-bit SimHash 双层去重收录 ${totalCountLabel} 条 Nano Banana 提示词，完整保留作者署名、C2PA 标识与 24 小时下架通道。`}</p>
+        <p>${isEn ? `${escapeHtml(SITE_NAME)} indexes ${totalCountLabel} deduplicated Nano Banana 3, Pro, and 2.1 AI image prompts aggregated every 4 hours from 23 public open-source repositories with C2PA provenance markers and a 24-hour creator takedown SLA.` : `${escapeHtml(SITE_NAME)} 每 4 小时从 23 个公开开源仓库采集并经 pHash + 64-bit SimHash 双层去重收录 ${totalCountLabel} 条 Nano Banana 提示词，完整保留作者署名、C2PA 标识与 24 小时下架通道。`}</p>
         ${renderCategoryListHtml(isEn, linksIndex)}`,
         isEn,
         SITE_NAME,
@@ -987,7 +987,7 @@ export async function onRequest(context: PagesMiddlewareContext): Promise<Respon
       ogLocaleAlt: isEn ? 'zh_CN' : 'en_US',
       ssrBodyHtml: renderSsrShell(
         `<h1>${isEn ? `${escapeHtml(SITE_NAME)} — ${totalCountLabel} Curated Nano Banana 3 & Pro Image Prompts` : `${escapeHtml(SITE_NAME)} — ${totalCountLabel} 条 Nano Banana 3 / Pro 图文提示词灵感库`}</h1>
-        <p>${isEn ? `Discover reusable Nano Banana 3, Nano Banana Pro, and Nano Banana 2.1 text-to-image prompts across 12 creative disciplines with bilingual Chinese & English search, syntax anatomy breakdown, interactive 3D Architectural Pavilion, and one-click copy.` : `聚合 17 大开源提示词仓库，每 4 小时自动去重收录 ${totalCountLabel} 条 Nano Banana 3 / Pro / 2.1 高清实测案例与原始提示词，支持中英文检索、语法拆解、3D 建筑展馆与一键复制。`}</p>
+        <p>${isEn ? `Discover reusable Nano Banana 3, Nano Banana Pro, and Nano Banana 2.1 text-to-image prompts across 12 creative disciplines with bilingual Chinese & English search, syntax anatomy breakdown, interactive 3D Architectural Pavilion, and one-click copy.` : `聚合 23 大开源提示词仓库，每 4 小时自动去重收录 ${totalCountLabel} 条 Nano Banana 3 / Pro / 2.1 高清实测案例与原始提示词，支持中英文检索、语法拆解、3D 建筑展馆与一键复制。`}</p>
         ${renderPromptLinksListHtml(featured, isEn, isEn ? 'Featured Curated Nano Banana Prompts' : '精选 Nano Banana 旗舰提示词案例')}
         ${renderCategoryListHtml(isEn, linksIndex)}`,
         isEn,
