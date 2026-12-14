@@ -51,34 +51,36 @@ function normalizeOrigin(origin: string): string {
   return origin.replace(/\/+$/, '');
 }
 
-function buildHreflangs(canonicalUrl: string): {
+function buildHreflangs(baseUrl: string): {
   hreflangZh: string;
   hreflangEn: string;
   hreflangDefault: string;
 } {
-  const sep = canonicalUrl.includes('?') ? '&' : '?';
+  const sep = baseUrl.includes('?') ? '&' : '?';
   return {
-    hreflangZh: `${canonicalUrl}${sep}lang=zh`,
-    hreflangEn: `${canonicalUrl}${sep}lang=en`,
-    hreflangDefault: canonicalUrl,
+    hreflangZh: baseUrl,
+    hreflangEn: `${baseUrl}${sep}lang=en`,
+    hreflangDefault: baseUrl,
   };
 }
 
 export function buildSeoMetadata(ctx: SeoContext): SeoMetadata {
   const origin = normalizeOrigin(ctx.origin);
   const siteName = resolveSiteBrand(origin).brandName;
+  const isPrivateRoute = ctx.route === 'admin' || ctx.route === 'login' || ctx.route === 'account';
   const path = buildRoutePath(
     ctx.route,
     ctx.category?.slug ?? null,
-    ctx.route === 'admin' || ctx.route === 'pricing' || ctx.route === 'login' || ctx.route === 'account'
+    isPrivateRoute || ctx.route === 'pricing'
       ? null
       : ctx.activeCase?.id ?? null,
   );
-  const canonicalUrl = `${origin}${path}`;
+  const baseCanonicalUrl = `${origin}${path}`;
+  const isZh = ctx.lang === 'zh';
+  const canonicalUrl = !isPrivateRoute && !isZh ? `${baseCanonicalUrl}?lang=en` : baseCanonicalUrl;
   const defaultOgImage = `${origin}/og-cover.jpg`;
   const countLabel = ctx.totalPublished.toLocaleString();
-  const isZh = ctx.lang === 'zh';
-  const hreflangs = buildHreflangs(canonicalUrl);
+  const hreflangs = buildHreflangs(baseCanonicalUrl);
 
   if (ctx.route === 'admin') {
     return {

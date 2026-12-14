@@ -75,7 +75,7 @@ BananaGallery.art aggregates and deduplicates from 23 public GitHub repositories
 23. ImgEdify/awesome-nano-banana-pro-prompts
 
 ## URL Structure & Query Parameters
-- Homepage (Chinese default): `https://bananagallery.art/` or `https://bananagallery.art/?lang=zh`
+- Homepage (Chinese default): `https://bananagallery.art/`
 - Homepage (English): `https://bananagallery.art/?lang=en`
 - Full-text search: `https://bananagallery.art/?q={keyword}`
 - 3D Architectural Pavilion: `https://bananagallery.art/3d`

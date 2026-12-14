@@ -286,7 +286,7 @@ test('buildSeoMetadata sets bananagallery.art canonical, hreflang, /prompt/:id p
   const { buildSeoMetadata, buildRouteJsonLd, DEFAULT_SITE_URL } = await import('./seo');
   assert.equal(DEFAULT_SITE_URL, 'https://bananagallery.art');
 
-  const homeMeta = buildSeoMetadata({
+  const homeMetaEn = buildSeoMetadata({
     origin: 'https://bananagallery.art',
     route: 'explore',
     lang: 'en',
@@ -294,12 +294,25 @@ test('buildSeoMetadata sets bananagallery.art canonical, hreflang, /prompt/:id p
     category: null,
     activeCase: null,
   });
-  assert.equal(homeMeta.canonicalUrl, 'https://bananagallery.art/');
-  assert.equal(homeMeta.hreflangZh, 'https://bananagallery.art/?lang=zh');
-  assert.equal(homeMeta.hreflangEn, 'https://bananagallery.art/?lang=en');
-  assert.equal(homeMeta.hreflangDefault, 'https://bananagallery.art/');
-  assert.ok(homeMeta.title.includes('15,224'));
-  assert.ok(homeMeta.robots.includes('index, follow'));
+  assert.equal(homeMetaEn.canonicalUrl, 'https://bananagallery.art/?lang=en');
+  assert.equal(homeMetaEn.hreflangZh, 'https://bananagallery.art/');
+  assert.equal(homeMetaEn.hreflangEn, 'https://bananagallery.art/?lang=en');
+  assert.equal(homeMetaEn.hreflangDefault, 'https://bananagallery.art/');
+  assert.ok(homeMetaEn.title.includes('15,224'));
+  assert.ok(homeMetaEn.robots.includes('index, follow'));
+
+  const homeMetaZh = buildSeoMetadata({
+    origin: 'https://bananagallery.art',
+    route: 'explore',
+    lang: 'zh',
+    totalPublished: 15224,
+    category: null,
+    activeCase: null,
+  });
+  assert.equal(homeMetaZh.canonicalUrl, 'https://bananagallery.art/');
+  assert.equal(homeMetaZh.hreflangZh, 'https://bananagallery.art/');
+  assert.equal(homeMetaZh.hreflangEn, 'https://bananagallery.art/?lang=en');
+  assert.equal(homeMetaZh.hreflangDefault, 'https://bananagallery.art/');
 
   const homeLd = buildRouteJsonLd({
     origin: 'https://bananagallery.art',
@@ -325,7 +338,9 @@ test('buildSeoMetadata sets bananagallery.art canonical, hreflang, /prompt/:id p
     category: CATEGORIES[0],
     activeCase: promptCase,
   });
-  assert.equal(promptMeta.canonicalUrl, 'https://bananagallery.art/prompt/nb-2026-001');
+  assert.equal(promptMeta.canonicalUrl, 'https://bananagallery.art/prompt/nb-2026-001?lang=en');
+  assert.equal(promptMeta.hreflangZh, 'https://bananagallery.art/prompt/nb-2026-001');
+  assert.equal(promptMeta.hreflangEn, 'https://bananagallery.art/prompt/nb-2026-001?lang=en');
   assert.equal(promptMeta.ogType, 'article');
   assert.equal(promptMeta.ogImage, 'https://cdn.example.com/shinjuku.jpg');
 
@@ -596,7 +611,8 @@ test('buildSeoMetadata & buildRoutePath support the /3d architectural pavilion r
     category: null,
     activeCase: null,
   });
-  assert.equal(meta.canonicalUrl, 'https://bananagallery.art/3d');
+  assert.equal(meta.canonicalUrl, 'https://bananagallery.art/3d?lang=en');
+  assert.equal(meta.hreflangZh, 'https://bananagallery.art/3d');
   assert.ok(meta.title.includes('3D Architectural Pavilion'));
   assert.ok(meta.robots.includes('index, follow'));
 });

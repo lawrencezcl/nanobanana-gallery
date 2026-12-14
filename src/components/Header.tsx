@@ -89,6 +89,26 @@ export function Header({
         <nav aria-label="Primary" className="hidden sm:flex items-center gap-5 lg:gap-7 min-w-0 overflow-x-auto no-scrollbar">
           {navItems.map((item) => {
             const active = route === item.id;
+            const isPrivateAuth = item.id === 'login' || item.id === 'account';
+            const cls = `min-h-[44px] sm:min-h-[40px] px-1 sm:px-1.5 inline-flex items-center text-[11px] sm:text-sm font-medium whitespace-nowrap shrink-0 border-b-2 transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-900 dark:focus-visible:ring-[#F5C400] cursor-pointer ${
+              active
+                ? 'text-zinc-950 dark:text-zinc-50 border-[#EAB308]'
+                : 'text-zinc-600 dark:text-zinc-400 border-transparent hover:text-zinc-950 dark:hover:text-zinc-100 hover:border-zinc-300 dark:hover:border-zinc-700'
+            }`;
+            if (isPrivateAuth) {
+              return (
+                <button
+                  key={item.id}
+                  type="button"
+                  onClick={() => onNavigate(item.id)}
+                  aria-current={active ? 'page' : undefined}
+                  className={cls}
+                >
+                  <span className="sm:hidden">{item.shortLabel}</span>
+                  <span className="hidden sm:inline">{item.label}</span>
+                </button>
+              );
+            }
             return (
               <a
                 key={item.id}
@@ -98,11 +118,7 @@ export function Header({
                   onNavigate(item.id);
                 }}
                 aria-current={active ? 'page' : undefined}
-                className={`min-h-[44px] sm:min-h-[40px] px-1 sm:px-1.5 inline-flex items-center text-[11px] sm:text-sm font-medium whitespace-nowrap shrink-0 border-b-2 transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-900 dark:focus-visible:ring-[#F5C400] ${
-                  active
-                    ? 'text-zinc-950 dark:text-zinc-50 border-[#EAB308]'
-                    : 'text-zinc-600 dark:text-zinc-400 border-transparent hover:text-zinc-950 dark:hover:text-zinc-100 hover:border-zinc-300 dark:hover:border-zinc-700'
-                }`}
+                className={cls}
               >
                 <span className="sm:hidden">{item.shortLabel}</span>
                 <span className="hidden sm:inline">{item.label}</span>

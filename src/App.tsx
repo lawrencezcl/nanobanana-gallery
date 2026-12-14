@@ -1675,7 +1675,7 @@ export default function App() {
             <p>{t.footer.disclaimer}</p>
             <div className="flex items-center gap-4">
               <a
-                href="/?lang=zh"
+                href="/"
                 onClick={(e) => {
                   e.preventDefault();
                   setLang('zh');

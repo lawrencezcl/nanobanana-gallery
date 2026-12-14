@@ -1030,7 +1030,9 @@ export async function onRequest(context: PagesMiddlewareContext): Promise<Respon
   }
 
   const targetSeo = seo;
-  const sep = targetSeo.canonical.includes('?') ? '&' : '?';
+  const baseCanonical = targetSeo.canonical;
+  const sep = baseCanonical.includes('?') ? '&' : '?';
+  const effectiveCanonical = !isPrivateAuthPath && isEn ? `${baseCanonical}${sep}lang=en` : baseCanonical;
   const baseJsonLd = buildBaseJsonLd(brand, totalCountLabel);
   const dynamicKeywords = `${SITE_NAME}, ${brand.domain}, Nano Banana, Nano Banana 3, Nano Banana Pro, Nano Banana prompts, AI image prompts, Nano Banana 提示词, 文生图灵感库, Gemini image generation, prompt gallery, prompt anatomy`;
   const dynamicNoscript = `<main style="max-width:960px;margin:40px auto;padding:0 20px;font-family:sans-serif;line-height:1.6;"><h1>${escapeHtml(SITE_NAME)} — ${totalCountLabel} Nano Banana Image Prompts</h1><p>Curated bilingual gallery of Nano Banana 3, Pro, and 2.1 text-to-image prompts across 12 creative categories.</p>${renderCategoryListHtml(isEn, linksIndex)}<p><a href="/rss.xml">RSS Feed</a> · <a href="/sitemap.xml">XML Sitemap</a> · <a href="/about">About &amp; Provenance</a></p></main>`;
@@ -1078,22 +1080,22 @@ export async function onRequest(context: PagesMiddlewareContext): Promise<Respon
     })
     .on('link[rel="canonical"]', {
       element(el) {
-        el.setAttribute('href', targetSeo.canonical);
+        el.setAttribute('href', effectiveCanonical);
       },
     })
     .on('link[rel="alternate"][hreflang="zh-CN"]', {
       element(el) {
-        el.setAttribute('href', `${targetSeo.canonical}${sep}lang=zh`);
+        el.setAttribute('href', baseCanonical);
       },
     })
     .on('link[rel="alternate"][hreflang="en"]', {
       element(el) {
-        el.setAttribute('href', `${targetSeo.canonical}${sep}lang=en`);
+        el.setAttribute('href', `${baseCanonical}${sep}lang=en`);
       },
     })
     .on('link[rel="alternate"][hreflang="x-default"]', {
       element(el) {
-        el.setAttribute('href', targetSeo.canonical);
+        el.setAttribute('href', baseCanonical);
       },
     })
     .on('link[rel="alternate"][type="application/rss+xml"]', {
@@ -1114,7 +1116,7 @@ export async function onRequest(context: PagesMiddlewareContext): Promise<Respon
     })
     .on('meta[property="og:url"]', {
       element(el) {
-        el.setAttribute('content', targetSeo.canonical);
+        el.setAttribute('content', effectiveCanonical);
       },
     })
     .on('meta[property="og:title"]', {

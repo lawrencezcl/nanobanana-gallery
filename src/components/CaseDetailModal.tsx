@@ -708,18 +708,17 @@ export function CaseDetailModal({
                   <span className="text-[11px] text-zinc-500 dark:text-zinc-400">
                     {isZh ? '发现版权问题或需撤稿？' : 'Rights concern or attribution issue?'}
                   </span>
-                  <a
-                    href={`/about?report=${encodeURIComponent(item.id)}`}
-                    onClick={(e) => {
-                      if (onReportTakedown && !e.metaKey && !e.ctrlKey) {
-                        e.preventDefault();
+                  <button
+                    type="button"
+                    onClick={() => {
+                      if (onReportTakedown) {
                         onReportTakedown(item);
                       }
                     }}
-                    className="text-[11px] font-semibold text-zinc-900 dark:text-[#F5C400] underline underline-offset-2 hover:opacity-80 whitespace-nowrap"
+                    className="text-[11px] font-semibold text-zinc-900 dark:text-[#F5C400] underline underline-offset-2 hover:opacity-80 whitespace-nowrap cursor-pointer"
                   >
                     {isZh ? '版权反馈 / 申请下架' : 'Report / Takedown'}
-                  </a>
+                  </button>
                 </div>
               </div>
               {/* Social Share Bar (Copy Link, X, Pinterest, Weibo) */}

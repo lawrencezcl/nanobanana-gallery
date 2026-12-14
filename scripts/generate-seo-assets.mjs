@@ -190,7 +190,7 @@ ${coreUrls
     const sep = u.loc.includes('?') ? '&amp;' : '?';
     const alternates = u.hreflang
       ? `
-    <xhtml:link rel="alternate" hreflang="zh-CN" href="${u.loc}${sep}lang=zh" />
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="${u.loc}" />
     <xhtml:link rel="alternate" hreflang="en" href="${u.loc}${sep}lang=en" />
     <xhtml:link rel="alternate" hreflang="x-default" href="${u.loc}" />`
       : '';
@@ -454,7 +454,7 @@ BananaGallery.art aggregates and deduplicates from ${repoCount} public GitHub re
 ${provenanceRepoLines}
 
 ## URL Structure & Query Parameters
-- Homepage (Chinese default): \`${SITE_URL}/\` or \`${SITE_URL}/?lang=zh\`
+- Homepage (Chinese default): \`${SITE_URL}/\`
 - Homepage (English): \`${SITE_URL}/?lang=en\`
 - Full-text search: \`${SITE_URL}/?q={keyword}\`
 - 3D Architectural Pavilion: \`${SITE_URL}/3d\`
