@@ -1,12 +1,12 @@
 {
-  "id": "run-202612160908",
+  "id": "run-202612162050",
   "trigger": "cold_start",
-  "startedAt": "2026-12-16T09:08:17.669Z",
-  "durationSec": 36,
-  "casesNew": 50200,
+  "startedAt": "2026-12-16T20:50:43.279Z",
+  "durationSec": 43,
+  "casesNew": 60200,
   "casesVariant": 0,
-  "casesDup": 21529,
-  "casesFiltered": 32205,
+  "casesDup": 21469,
+  "casesFiltered": 22308,
   "successRate": 99.5,
   "sourceStats": [
     {
@@ -20,18 +20,18 @@
     {
       "source": "GitHub RaphaelAI-OpenLab/awesome-nano-banana-3-prompts",
       "type": "github",
-      "fetched": 216,
-      "accepted": 209,
+      "fetched": 223,
+      "accepted": 216,
       "duplicates": 0,
       "failed": 7
     },
     {
       "source": "GitHub xianyu110/awesome-nano-banana-3-prompts",
       "type": "github",
-      "fetched": 783,
-      "accepted": 410,
+      "fetched": 819,
+      "accepted": 436,
       "duplicates": 0,
-      "failed": 373
+      "failed": 383
     },
     {
       "source": "GitHub ailingqu/awesome-nano-banana-3-prompts",
