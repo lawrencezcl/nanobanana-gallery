@@ -168,10 +168,25 @@ function main() {
   }
 
   // 1. Write public/sitemap-core.xml
+  // 2026-12-16 AI action plan: editorial task collections (SEO landing pages)
+  const COLLECTIONS = [
+    { slug: 'ecommerce-heroshots', pri: '0.9' },
+    { slug: 'typography-posters', pri: '0.9' },
+    { slug: 'film-portraits', pri: '0.85' },
+    { slug: 'sticker-packs', pri: '0.85' },
+    { slug: 'isometric-3d', pri: '0.85' },
+  ];
+
   const coreUrls = [
     { loc: `${SITE_URL}/`, priority: '1.0', changefreq: 'daily', hreflang: true },
     { loc: `${SITE_URL}/3d`, priority: '0.9', changefreq: 'weekly', hreflang: true },
     { loc: `${SITE_URL}/categories`, priority: '0.9', changefreq: 'daily', hreflang: true },
+    ...COLLECTIONS.map((c) => ({
+      loc: `${SITE_URL}/collection/${c.slug}`,
+      priority: c.pri,
+      changefreq: 'weekly',
+      hreflang: true,
+    })),
     ...CATEGORIES.map((cat) => ({
       loc: `${SITE_URL}/category/${cat.slug}`,
       priority: '0.85',

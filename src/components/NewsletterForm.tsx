@@ -134,7 +134,9 @@ export function NewsletterForm({
               if (error) setError(null);
             }}
             placeholder={
-              isZh ? '输入邮箱，每周收 10 条精选提示词...' : 'you@studio.com — 10 curated prompts weekly...'
+              isZh
+                ? '输入邮箱，每周收 50 条高分提示词（含本期爆款）...'
+                : 'you@studio.com — 50 top prompts weekly (incl. trending)...'
             }
             aria-label={isZh ? '订阅邮箱地址' : 'Email address for weekly prompt digest'}
             required

@@ -533,6 +533,27 @@ function GenericEditorialPrint({ preset, title }: { preset: string; title: strin
   );
 }
 
+/**
+ * Resolve the WebP thumbnail variant for local images.
+ *
+ * Local hero images ship ~1MB originals; thumbs/ carries 320w/640w WebP
+ * (10-40x smaller). Card grids load the 640w variant via srcset, the modal
+ * (priority=true) keeps the original for full fidelity. Remote URLs are
+ * returned untouched — they are already CDN-served source images.
+ */
+function artworkVariants(imageUrl: string): { src: string; srcSet?: string } {
+  if (!imageUrl.startsWith('/images/')) return { src: imageUrl };
+  const base = imageUrl.replace(/\.(jpe?g|png)$/i, '');
+  return {
+    src: `${base}-640.webp`.replace('/images/', '/images/thumbs/'),
+    srcSet: [
+      `${base}-320.webp`.replace('/images/', '/images/thumbs/') + ' 320w',
+      `${base}-640.webp`.replace('/images/', '/images/thumbs/') + ' 640w',
+      imageUrl + ' 1024w',
+    ].join(', '),
+  };
+}
+
 export function CaseArtwork({
   item,
   alt,
@@ -544,10 +565,13 @@ export function CaseArtwork({
   const frameClass = fill ? 'h-full' : ASPECT_CLASS[item.aspectRatio] || 'aspect-[4/3]';
 
   if (item.imageUrl && !imgFailed) {
+    const { src, srcSet } = artworkVariants(item.imageUrl);
     return (
       <div className={`relative w-full overflow-hidden bg-zinc-100 dark:bg-zinc-900 ${frameClass} ${className}`}>
         <img
-          src={item.imageUrl}
+          src={priority ? item.imageUrl : src}
+          srcSet={priority ? undefined : srcSet}
+          sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 320px"
           alt={alt}
           width={item.width || 1024}
           height={item.height || 1024}

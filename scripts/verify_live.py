@@ -125,6 +125,36 @@ def main():
     else:
         check("bundle asset found", False, "no index js in html")
 
+    # 14 restored catalog: 61 shards, manifest 60200, sitemap 60224
+    s, _, body = hit(BASE + "/data/catalog-manifest.json")
+    md = json.loads(body.decode())
+    check("manifest totalCases 60200", s == 200 and md.get("totalCases") == 60200, md.get("totalCases"))
+    check("manifest has 61 shards", len(md.get("shards", [])) == 61, len(md.get("shards", [])))
+    s, _, body = hit(BASE + "/data/shard-51.json")
+    check("shard-51 (NB3 expansion) live", s == 200 and len(body) > 500000, s)
+    s, _, body = hit(BASE + "/data/shard-60.json")
+    check("shard-60 live", s == 200 and len(body) > 100000, s)
+
+    # 15 collections SSR
+    s, _, body = hit(BASE + "/collection/ecommerce-heroshots")
+    ch = body.decode("utf-8", "ignore")
+    check(
+        "collection ecommerce-heroshots 200 with SSR title",
+        s == 200 and "电商主图转化精选" in ch and "CollectionPage" in ch,
+    )
+    s, _, body = hit(BASE + "/collection/typography-posters")
+    ch = body.decode("utf-8", "ignore")
+    check("collection typography-posters 200", s == 200 and "零乱码双语排版海报" in ch)
+
+    # 16 sitemap-core lists collections
+    s, _, body = hit(BASE + "/sitemap-core.xml")
+    sm = body.decode("utf-8", "ignore")
+    check("sitemap-core has 5 collections", sm.count("/collection/") >= 5, sm.count("/collection/"))
+
+    # 17 WebP thumbs live
+    s, _, _ = hit(BASE + "/images/thumbs/case_3d_pavilion_1796776314233-640.webp")
+    check("webp thumb 640w live", s == 200, s)
+
     failed = [n for n, ok in results if not ok]
     print(f"\n{'='*50}\n{len(results)-len(failed)}/{len(results)} passed")
     if failed:

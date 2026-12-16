@@ -4,11 +4,13 @@ import type {
   CaseStatus,
   FilterState,
   Language,
+  NanoModel,
   PromptCase,
   SyncRun,
   TakedownRequest,
 } from './types/case';
 import { CATEGORIES } from './data/categories';
+import { COLLECTION_FILTERS } from './lib/collections';
 import { INCREMENTAL_SYNC_CANDIDATES, SEED_CASES } from './data/seedCases';
 import { INITIAL_SYNC_RUNS } from './data/seedSyncRuns';
 import { TRANSLATIONS } from './i18n/translations';
@@ -390,6 +392,21 @@ export default function App() {
             caseId: reportId,
             sourceUrl: `${getCurrentSiteBrand().origin}/prompt/${encodeURIComponent(reportId)}`,
           });
+        }
+      } else if (path.startsWith('/collection/')) {
+        // 2026-12-16 AI action plan: editorial task collections render as an
+        // explore view with the collection's category+query prefilled.
+        const slug = path.replace('/collection/', '').split(/[/?#]/)[0];
+        const col = COLLECTION_FILTERS[slug];
+        setRoute('explore');
+        setSelectedCategorySlug(col?.categorySlug ?? null);
+        setActiveCaseId(null);
+        if (col) {
+          setFilters((prev) => ({
+            ...prev,
+            query: col.query,
+            models: col.modelFilter ? [col.modelFilter as NanoModel] : [],
+          }));
         }
       } else if (path.startsWith('/category/')) {
         const slug = path.replace('/category/', '').split(/[/?#]/)[0];

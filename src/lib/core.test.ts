@@ -1148,15 +1148,22 @@ test('PWA pure helpers classify platforms, enforce install banner cooldowns, and
   );
   assert.equal(detectPwaPlatform('Mozilla/5.0 (Windows NT 10.0; Win64; x64) Firefox/130', false, false), 'browser_guide');
 
-  // Install banner visibility & 7-day dismiss cooldown
+  // Install banner visibility, 2nd-visit gating (2026-12-16 AI action plan),
+  // and 7-day dismiss cooldown
   const now = Date.parse('2026-12-11T12:00:00Z');
   assert.equal(shouldShowInstallBanner({ isInstalled: true, dismissedAt: null, nowMs: now }), false);
-  assert.equal(shouldShowInstallBanner({ isInstalled: false, dismissedAt: null, nowMs: now }), true);
+  // First visit: never ask (don't compete with the core copy-prompt action)
+  assert.equal(shouldShowInstallBanner({ isInstalled: false, dismissedAt: null, nowMs: now, visitCount: 1 }), false);
+  // Second visit: eligible
+  assert.equal(shouldShowInstallBanner({ isInstalled: false, dismissedAt: null, nowMs: now, visitCount: 2 }), true);
+  // Legacy callers without visitCount treat as 1st visit (banner hidden)
+  assert.equal(shouldShowInstallBanner({ isInstalled: false, dismissedAt: null, nowMs: now }), false);
   assert.equal(
     shouldShowInstallBanner({
       isInstalled: false,
       dismissedAt: now - 3 * 24 * 60 * 60 * 1000,
       nowMs: now,
+      visitCount: 3,
     }),
     false,
   );
@@ -1165,6 +1172,7 @@ test('PWA pure helpers classify platforms, enforce install banner cooldowns, and
       isInstalled: false,
       dismissedAt: now - 8 * 24 * 60 * 60 * 1000,
       nowMs: now,
+      visitCount: 3,
     }),
     true,
   );

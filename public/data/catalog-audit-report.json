@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2026-12-12T03:47:22.703Z",
-  "catalogVersion": "v2.1-2026-12-12",
+  "generatedAt": "2026-12-16T11:55:21.355Z",
+  "catalogVersion": "v2.1-2026-12-16",
   "metrics": {
     "total_prompts": 60224,
     "published_prompts": 60224,
@@ -20,73 +20,73 @@
         "id": 1,
         "slug": "portraits-selfies",
         "nameEn": "Portraits & Selfies",
-        "count": 12457
+        "count": 12427
       },
       {
         "id": 2,
         "slug": "product-ecommerce",
         "nameEn": "Product & E-Commerce",
-        "count": 5703
+        "count": 5687
       },
       {
         "id": 3,
         "slug": "posters-layout",
         "nameEn": "Posters & Layout",
-        "count": 4945
+        "count": 4946
       },
       {
         "id": 4,
         "slug": "illustration-art",
         "nameEn": "Illustration & Art",
-        "count": 3188
+        "count": 3179
       },
       {
         "id": 5,
         "slug": "photography",
         "nameEn": "Photography",
-        "count": 1394
+        "count": 1397
       },
       {
         "id": 6,
         "slug": "characters-ip",
         "nameEn": "Characters & IP",
-        "count": 1868
+        "count": 1873
       },
       {
         "id": 7,
         "slug": "3d-rendering",
         "nameEn": "3D & Rendering",
-        "count": 2847
+        "count": 2861
       },
       {
         "id": 8,
         "slug": "typography",
         "nameEn": "Typography Design",
-        "count": 8033
+        "count": 8044
       },
       {
         "id": 9,
         "slug": "stickers-assets",
         "nameEn": "Stickers & Assets",
-        "count": 11064
+        "count": 11084
       },
       {
         "id": 10,
         "slug": "scenes-environments",
         "nameEn": "Scenes & Environments",
-        "count": 1298
+        "count": 1301
       },
       {
         "id": 11,
         "slug": "memes-fun",
         "nameEn": "Memes & Fun",
-        "count": 2500
+        "count": 2495
       },
       {
         "id": 12,
         "slug": "scifi-fantasy",
         "nameEn": "Sci-Fi & Fantasy",
-        "count": 4927
+        "count": 4930
       }
     ]
   },
@@ -116,18 +116,18 @@
     "explanation": "All 24 curated seed cases (6 photographic + 18 vector SVG-preset designs with dynamic OG cards at /og/p/{id}.svg) are now included in sitemap-prompts, seo-prompt-index, and llms.txt alongside all 60,200 harvested records."
   },
   "contentTypeCounts": {
-    "ready_prompt": 47624,
-    "template": 12024,
-    "structured_prompt": 576
+    "ready_prompt": 47618,
+    "template": 12033,
+    "structured_prompt": 573
   },
   "qualityScan": {
     "scannedCount": 60224,
     "duplicateIdCount": 0,
     "counts": {
-      "emptyOrTooShort": 13,
+      "emptyOrTooShort": 12,
       "overlong": 0,
-      "hasPlaceholders": 12132,
-      "malformedJson": 180,
+      "hasPlaceholders": 12141,
+      "malformedJson": 177,
       "hasRawHtml": 4,
       "missingAuthor": 31,
       "missingSourceUrl": 0
@@ -136,91 +136,90 @@
     "note": "Flagged items are tagged for review and UI template/JSON badges; no public records are auto-deleted without manual approval.",
     "sampleFlagged": {
       "emptyOrTooShort": [
-        "gh-00312",
-        "gh-00314",
-        "gh-00325",
-        "gh-01749",
-        "gh-01779",
-        "gh-01847",
-        "gh-02250",
-        "gh-02264",
-        "gh-02357",
-        "gh-02358",
-        "gh-06305",
-        "gh-10557",
-        "gh-10571"
+        "gh-00402",
+        "gh-00292",
+        "gh-01921",
+        "gh-01951",
+        "gh-02019",
+        "gh-02422",
+        "gh-02436",
+        "gh-02529",
+        "gh-02530",
+        "gh-06477",
+        "gh-10729",
+        "gh-10743"
       ],
       "malformedJson": [
-        "gh-00003",
-        "gh-00949",
-        "gh-02375",
-        "gh-02624",
-        "gh-03373",
-        "gh-03517",
-        "gh-04287",
-        "gh-07084",
-        "gh-07729",
-        "gh-11212",
-        "gh-14008",
-        "gh-20279",
-        "gh-20964",
-        "gh-21239",
-        "gh-21458",
-        "gh-21530",
-        "gh-21676",
-        "gh-21967",
-        "gh-22188",
-        "gh-22387"
+        "gh-00100",
+        "gh-01121",
+        "gh-02547",
+        "gh-02796",
+        "gh-03545",
+        "gh-03689",
+        "gh-04459",
+        "gh-07256",
+        "gh-07901",
+        "gh-11384",
+        "gh-14180",
+        "gh-20451",
+        "gh-21136",
+        "gh-21411",
+        "gh-21630",
+        "gh-21702",
+        "gh-21848",
+        "gh-22139",
+        "gh-22360",
+        "gh-22559"
       ],
       "hasRawHtml": [
-        "gh-14346",
-        "gh-49052",
+        "gh-14518",
+        "gh-49224",
         "gh-50925",
         "gh-53436"
       ],
       "templateSamples": [
-        "gh-50301",
-        "gh-50236",
-        "gh-50332",
-        "gh-50408",
-        "gh-50257",
-        "gh-50248",
         "gh-00003",
-        "gh-00002",
-        "gh-00052",
-        "gh-00061",
-        "gh-00237",
-        "gh-00056",
-        "gh-00145",
-        "gh-00098",
-        "gh-00262",
-        "gh-00188",
-        "gh-00075",
-        "gh-00060",
-        "gh-00279",
-        "gh-00250"
+        "gh-00103",
+        "gh-00086",
+        "gh-00100",
+        "gh-00259",
+        "gh-00152",
+        "gh-00046",
+        "gh-00401",
+        "gh-00248",
+        "gh-00156",
+        "gh-00095",
+        "gh-00160",
+        "gh-00161",
+        "gh-00175",
+        "gh-00198",
+        "gh-00322",
+        "gh-00342",
+        "gh-00414",
+        "gh-00418",
+        "gh-00420"
       ],
       "structuredJsonSamples": [
-        "gh-00003",
-        "gh-00866",
-        "gh-00880",
-        "gh-00887",
-        "gh-00949",
-        "gh-01234",
-        "gh-02075",
-        "gh-02375",
-        "gh-02459",
-        "gh-02624",
-        "gh-02629",
-        "gh-02970",
-        "gh-02997",
-        "gh-03025",
-        "gh-03271",
-        "gh-03275",
-        "gh-03373",
-        "gh-03483",
-        "gh-03517",
-        "gh-03672"
+        "gh-00100",
+        "gh-01038",
+        "gh-01052",
+        "gh-01059",
+        "gh-01121",
+        "gh-01406",
+        "gh-02247",
+        "gh-02547",
+        "gh-02631",
+        "gh-02796",
+        "gh-02801",
+        "gh-03142",
+        "gh-03169",
+        "gh-03197",
+        "gh-03443",
+        "gh-03447",
+        "gh-03545",
+        "gh-03655",
+        "gh-03689",
+        "gh-03844"
       ]
     }
   }

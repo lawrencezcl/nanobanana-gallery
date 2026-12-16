@@ -155,6 +155,65 @@ function isXmlSitemapPath(pathname: string): boolean {
   return lower === '/sitemap.xml' || lower === '/sitemap-core.xml' || /^\/sitemap-prompts-\d+\.xml$/.test(lower);
 }
 
+// 2026-12-16 AI action plan: editorial task-oriented collections. These are
+// cross-category "get this job done" landing pages (SEO + newsletter hooks),
+// distinct from the 12 category hubs. Each maps to an existing in-app filter
+// combination so the SPA renders the same list the SSR copy describes.
+const COLLECTION_MAP: Record<
+  string,
+  {
+    nameZh: string;
+    nameEn: string;
+    descZh: string;
+    descEn: string;
+    query: string;
+    categorySlug?: string;
+    modelFilter?: string;
+  }
+> = {
+  'ecommerce-heroshots': {
+    nameZh: '电商主图转化精选',
+    nameEn: 'E-commerce Hero Shots',
+    descZh: '面向电商运营与卖家的 50+ 高转化主图提示词：白底转场景、棚拍光影、包装样机与广告级构图，按复制热度排序。',
+    descEn: '50+ conversion-ready hero-shot prompts for sellers: studio lighting, packaging mockups, and ad-grade composition, ranked by copy counts.',
+    query: 'product',
+    categorySlug: 'product-ecommerce',
+  },
+  'typography-posters': {
+    nameZh: '零乱码双语排版海报',
+    nameEn: 'Native Typography Posters',
+    descZh: 'Nano Banana 3 原生图文排版能力实测精选：中英混排、瑞士网格、杂志封面与信息图，告别乱码字。',
+    descEn: 'Hand-tested Nano Banana 3 native typography prompts: bilingual layouts, Swiss grids, magazine covers, and infographics.',
+    query: 'poster',
+    categorySlug: 'posters-layout',
+    modelFilter: 'nano-banana-3',
+  },
+  'film-portraits': {
+    nameZh: '35mm 胶片感人像',
+    nameEn: '35mm Film Portraits',
+    descZh: '胶片颗粒、闪光灯氛围、街拍叙事与影棚情绪人像提示词合集，含完整光线与镜头参数。',
+    descEn: 'Analog grain, flash atmosphere, street storytelling, and studio mood portrait prompts with full lighting and lens parameters.',
+    query: 'portrait',
+    categorySlug: 'portraits-selfies',
+  },
+  'sticker-packs': {
+    nameZh: '透明底贴纸与素材包',
+    nameEn: 'Transparent Sticker Packs',
+    descZh: '可拆图层的透明底矢量贴纸套组、无缝图案与品牌素材提示词，直接用于聊天表情与周边设计。',
+    descEn: 'Die-cut transparent sticker sheets, seamless patterns, and brand asset prompts, ready for chat stickers and merch design.',
+    query: 'sticker',
+    categorySlug: 'stickers-assets',
+  },
+  'isometric-3d': {
+    nameZh: '等轴测 3D 微缩世界',
+    nameEn: 'Isometric 3D Dioramas',
+    descZh: '等轴测微缩场景、建筑剖面、PBR 材质与 Blender 风格渲染提示词，适合插画师与概念设计师。',
+    descEn: 'Isometric dioramas, architectural cutaways, and PBR material render prompts for illustrators and concept designers.',
+    query: 'isometric',
+    categorySlug: '3d-rendering',
+  },
+};
+
 const CATEGORY_MAP: Record<
   string,
   { nameZh: string; nameEn: string; descZh: string; descEn: string }
@@ -318,6 +377,21 @@ function renderSsrNav(isEn: boolean, siteName: string): string {
       <a href="/about">${isEn ? 'About' : '关于与合规'}</a>
     </nav>
   </header>`;
+}
+
+function renderCollectionListHtml(isEn: boolean): string {
+  const entries = Object.entries(COLLECTION_MAP);
+  if (!entries.length) return '';
+  const items = entries
+    .map(
+      ([slug, col]) =>
+        `<li><a href="/collection/${escapeHtml(slug)}">${escapeHtml(isEn ? col.nameEn : col.nameZh)}</a> — ${escapeHtml(isEn ? col.descEn : col.descZh)}</li>`,
+    )
+    .join('\n');
+  return `<section>
+    <h2>${isEn ? 'All Editorial Collections' : '全部精选合集'}</h2>
+    <ul>${items}</ul>
+  </section>`;
 }
 
 function renderCategoryListHtml(isEn: boolean, linksIndex: EdgeCategoryLinksIndex | null): string {
@@ -837,6 +911,63 @@ export async function onRequest(context: PagesMiddlewareContext): Promise<Respon
                 { '@type': 'ListItem', position: 1, name: SITE_NAME, item: `${SITE_URL}/` },
                 { '@type': 'ListItem', position: 2, name: isEn ? 'Categories' : '分类目录', item: `${SITE_URL}/categories` },
                 { '@type': 'ListItem', position: 3, name: catName, item: catUrl },
+              ],
+            },
+          ],
+        },
+      };
+    }
+  } else if (pathname.startsWith('/collection/')) {
+    // 2026-12-16 AI action plan: task-oriented editorial collections (SEO
+    // landing pages + newsletter hooks). SSR mirrors the category handler.
+    const slug = pathname.slice('/collection/'.length).split('/')[0] || '';
+    const col = COLLECTION_MAP[slug];
+    if (col) {
+      const colName = isEn ? col.nameEn : col.nameZh;
+      const colDesc = isEn ? col.descEn : col.descZh;
+      const colUrl = `${SITE_URL}/collection/${slug}`;
+      const colItems = col.categorySlug
+        ? linksIndex?.byCategory?.[col.categorySlug]?.items || []
+        : linksIndex?.featured || [];
+
+      seo = {
+        langAttr: isEn ? 'en' : 'zh-CN',
+        title: isEn
+          ? `${colName} — Nano Banana Prompt Collection | ${SITE_NAME}`
+          : `${colName} — Nano Banana 提示词合集 | ${SITE_NAME}`,
+        description: colDesc,
+        canonical: colUrl,
+        robots: isPreviewHost ? 'noindex, nofollow' : 'index, follow, max-image-preview:large, max-snippet:-1',
+        ogType: 'website',
+        ogImage: `${SITE_URL}/og-cover.jpg`,
+        ogLocale: isEn ? 'en_US' : 'zh_CN',
+        ogLocaleAlt: isEn ? 'zh_CN' : 'en_US',
+        ssrBodyHtml: renderSsrShell(
+          `<nav aria-label="Breadcrumb"><a href="/">${escapeHtml(SITE_NAME)}</a> / <a href="/categories">${isEn ? 'Collections' : '精选合集'}</a> / <span>${escapeHtml(colName)}</span></nav>
+          <h1>${escapeHtml(colName)}</h1>
+          <p>${escapeHtml(colDesc)}</p>
+          ${renderPromptLinksListHtml(colItems, isEn, isEn ? `Top ${colName} Prompts` : `「${colName}」精选提示词`)}
+          ${renderCollectionListHtml(isEn)}`,
+          isEn,
+          SITE_NAME,
+        ),
+        jsonLd: {
+          '@context': 'https://schema.org',
+          '@graph': [
+            {
+              '@type': 'CollectionPage',
+              name: `${colName} — ${SITE_NAME}`,
+              description: colDesc,
+              url: colUrl,
+              inLanguage: isEn ? 'en' : 'zh-CN',
+              isPartOf: { '@id': `${SITE_URL}/#website` },
+            },
+            {
+              '@type': 'BreadcrumbList',
+              itemListElement: [
+                { '@type': 'ListItem', position: 1, name: SITE_NAME, item: `${SITE_URL}/` },
+                { '@type': 'ListItem', position: 2, name: isEn ? 'Collections' : '精选合集', item: `${SITE_URL}/collections` },
+                { '@type': 'ListItem', position: 3, name: colName, item: colUrl },
               ],
             },
           ],

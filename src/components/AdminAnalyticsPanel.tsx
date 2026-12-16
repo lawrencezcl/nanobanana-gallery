@@ -1,3 +1,4 @@
+import { useEffect, useState } from 'react';
 import { Pencil, TrendingUp } from 'lucide-react';
 import type { Category, Language, PromptCase } from '../types/case';
 import type { AdminAnalyticsSummary } from '../lib/adminAnalytics';
@@ -8,15 +9,95 @@ interface AdminAnalyticsPanelProps {
   analytics: AdminAnalyticsSummary;
   categoryById: Map<number, Category>;
   onEditCase: (item: PromptCase) => void;
+  adminToken?: string | null;
 }
 
 const BAR_COLORS = ['bg-zinc-950', 'bg-[#EAB308]', 'bg-zinc-500', 'bg-zinc-300'];
+
+/** Live human funnel from D1 /api/admin/funnel (session-attributed, bot-excluded). */
+interface FunnelRow {
+  stage: string;
+  label: string;
+  sessions: number;
+  pctOfFirst: number;
+}
+
+function HumanFunnelCard({ lang, token }: { lang: Language; token?: string | null }) {
+  const isZh = lang === 'zh';
+  const [rows, setRows] = useState<FunnelRow[] | null>(null);
+  const [sessions, setSessions] = useState(0);
+  const [err, setErr] = useState<string | null>(null);
+
+  useEffect(() => {
+    let alive = true;
+    fetch('/api/admin/funnel?days=14', {
+      headers: token ? { Authorization: `Bearer ${token}` } : {},
+    })
+      .then((r) => (r.ok ? r.json() : Promise.reject(new Error(String(r.status)))))
+      .then((d: { funnel?: FunnelRow[]; sessions?: number }) => {
+        if (!alive) return;
+        setRows(d.funnel ?? []);
+        setSessions(d.sessions ?? 0);
+      })
+      .catch((e: Error) => alive && setErr(e.message));
+    return () => {
+      alive = false;
+    };
+  }, [token]);
+
+  const maxSessions = Math.max(1, ...(rows ?? []).map((r) => r.sessions));
+
+  return (
+    <section className="p-5 bg-white border border-zinc-200 rounded-xl space-y-3">
+      <div className="flex items-center justify-between">
+        <h2 className="font-display text-lg font-semibold text-zinc-950">
+          {isZh ? '真人漏斗（近 14 天 · 按会话）' : 'Human Funnel (14d · by session)'}
+        </h2>
+        <span className="text-xs text-zinc-500">
+          {isZh ? `${sessions} 个真人会话` : `${sessions} human sessions`}
+        </span>
+      </div>
+      {err && (
+        <p className="text-xs text-amber-700">
+          {isZh ? `漏斗数据不可用（${err}）——需绑定 D1 或登录。` : `Funnel unavailable (${err}).`}
+        </p>
+      )}
+      {rows === null && !err && <p className="text-xs text-zinc-400">{isZh ? '加载中…' : 'Loading…'}</p>}
+      {rows && rows.length === 0 && (
+        <p className="text-xs text-zinc-400">
+          {isZh ? '暂无真人事件（埋点 2026-12-16 上线，需积累）。' : 'No human events yet.'}
+        </p>
+      )}
+      <div className="space-y-2">
+        {(rows ?? []).map((row, i) => (
+          <div key={row.stage} className="space-y-1">
+            <div className="flex items-center justify-between text-xs">
+              <span className="font-medium text-zinc-700">
+                {i + 1}. {row.label}
+              </span>
+              <span className="font-mono tabular-nums text-zinc-500">
+                {row.sessions.toLocaleString()} · {row.pctOfFirst}%
+              </span>
+            </div>
+            <div className="h-2.5 bg-zinc-100 rounded-full overflow-hidden">
+              <div
+                className={`h-full rounded-full ${BAR_COLORS[i % BAR_COLORS.length]}`}
+                style={{ width: `${Math.max(2, (row.sessions / maxSessions) * 100)}%` }}
+              />
+            </div>
+          </div>
+        ))}
+      </div>
+    </section>
+  );
+}
 
 export function AdminAnalyticsPanel({
   lang,
   analytics,
   categoryById,
   onEditCase,
+  adminToken,
 }: AdminAnalyticsPanelProps) {
   const isZh = lang === 'zh';
 
@@ -27,6 +108,9 @@ export function AdminAnalyticsPanel({
 
   return (
     <div className="space-y-6">
+      {/* Live human funnel (D1 usage_events, session-attributed) */}
+      <HumanFunnelCard lang={lang} token={adminToken} />
+
       {/* Operational Engagement & Quality Metric Strip */}
       <div className="bg-white border border-zinc-200 rounded-xl grid grid-cols-2 lg:grid-cols-4 divide-y lg:divide-y-0 lg:divide-x divide-zinc-200">
         <div className="p-4 space-y-1">

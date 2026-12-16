@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import {
   PWA_DISMISS_STORAGE_KEY,
   detectPwaPlatform,
+  recordVisitAndCount,
   shouldShowInstallBanner,
   type PwaInstallPlatform,
 } from '../lib/pwa';
@@ -48,6 +49,12 @@ export function usePWAInstall() {
   const [isIOS, setIsIOS] = useState(false);
   const [isMobileViewport, setIsMobileViewport] = useState(false);
   const [dismissedAt, setDismissedAt] = useState<number | null>(() => readDismissedTimestamp());
+  const [visitCount, setVisitCount] = useState(1);
+
+  useEffect(() => {
+    // Install-ask timing: only from the 2nd distinct day-visit (AI action plan).
+    setVisitCount(recordVisitAndCount());
+  }, []);
 
   useEffect(() => {
     const checkStandalone = () =>
@@ -119,6 +126,7 @@ export function usePWAInstall() {
       isInstalled,
       dismissedAt,
       nowMs: Date.now(),
+      visitCount,
     });
 
   return {

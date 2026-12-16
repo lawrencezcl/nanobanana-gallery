@@ -689,6 +689,7 @@ export function AdminPortalShell({
               analytics={analytics}
               categoryById={categoryById}
               onEditCase={openEditModal}
+              adminToken={session.token}
             />
 
             {/* Category Balance + Recent Audit Log */}

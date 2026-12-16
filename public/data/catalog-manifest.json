@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2026-12-16T09:08:17.669Z",
-  "totalCases": 50200,
+  "generatedAt": "2026-12-16T11:55:21.355Z",
+  "totalCases": 60200,
   "shardSize": 1000,
   "shards": [
     "shard-00.json",
@@ -53,24 +53,34 @@
     "shard-47.json",
     "shard-48.json",
     "shard-49.json",
-    "shard-50.json"
+    "shard-50.json",
+    "shard-51.json",
+    "shard-52.json",
+    "shard-53.json",
+    "shard-54.json",
+    "shard-55.json",
+    "shard-56.json",
+    "shard-57.json",
+    "shard-58.json",
+    "shard-59.json",
+    "shard-60.json"
   ],
   "categoryCounts": {
-    "1": 9497,
-    "2": 4839,
-    "3": 4281,
-    "4": 2546,
-    "5": 1024,
-    "6": 1603,
-    "7": 2259,
-    "8": 7375,
-    "9": 9642,
-    "10": 788,
-    "11": 2163,
-    "12": 4183
+    "1": 12425,
+    "2": 5685,
+    "3": 4944,
+    "4": 3177,
+    "5": 1395,
+    "6": 1871,
+    "7": 2859,
+    "8": 8042,
+    "9": 11082,
+    "10": 1299,
+    "11": 2493,
+    "12": 4928
   },
   "modelCounts": {
-    "nano-banana-3": 24469,
+    "nano-banana-3": 34469,
     "nano-banana-pro": 25640,
     "nano-banana-2.1": 91
   },
@@ -361,5 +371,21 @@
       }
     ],
     "errorTop": []
-  }
+  },
+  "catalogVersion": "v2.1-2026-12-16",
+  "metrics": {
+    "total_prompts": 60224,
+    "published_prompts": 60224,
+    "indexable_prompts": 60224,
+    "verified_detail_pages": 60224,
+    "suppressed_prompts": 0,
+    "seed_prompts": 24,
+    "harvested_prompts": 60200
+  },
+  "contentTypeCounts": {
+    "ready_prompt": 47618,
+    "template": 12033,
+    "structured_prompt": 573
+  },
+  "reconciliationNote": "Unified 100% count reconciliation: 60,200 harvested shard records + 24 curated seed records = 60,224 published & indexable prompt detail pages (0 discrepancy; previously 18 SVG-preset seed cases were omitted from sitemap-prompts)."
 }

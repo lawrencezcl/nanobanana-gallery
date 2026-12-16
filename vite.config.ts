@@ -29,7 +29,9 @@ export default defineConfig(() => {
           background_color: '#09090B',
           display: 'standalone',
           orientation: 'any',
-          start_url: '/',
+          // src=pwa lets D1 telemetry attribute sessions launched from an
+          // installed home-screen icon (AI action plan: PWA attribution).
+          start_url: '/?src=pwa',
           scope: '/',
           categories: ['design', 'photo', 'productivity'],
           icons: [
