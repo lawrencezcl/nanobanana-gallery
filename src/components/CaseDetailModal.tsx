@@ -114,6 +114,11 @@ export function CaseDetailModal({
     setManualCopyText(null);
   }, [item?.id]);
 
+  // Funnel: each opened detail counts as a prompt_view (D1 session-grouped).
+  useEffect(() => {
+    if (item) track('prompt_view', { id: item.id, model: item.model });
+  }, [item?.id]);
+
   useEffect(() => {
     if (!item) return;
     const onKeyDown = (e: KeyboardEvent) => {
@@ -164,6 +169,12 @@ export function CaseDetailModal({
       track('copy_prompt', { id: item.id, mode: 'filled_template', filledCount: filledResult.filledCount });
       window.setTimeout(() => setFilledCopied(false), 1800);
     });
+  };
+
+  // Funnel: copy -> outbound "generate the same" deep link with UTM attribution.
+  const generateTarget = `https://gemini.google.com/app?utm_source=bananagallery&utm_medium=prompt_detail&utm_campaign=generate_same&ref=${encodeURIComponent(item.id)}`;
+  const handleGenerateClick = () => {
+    track('outbound_click', { id: item.id, target: 'gemini', model: item.model });
   };
 
   const handleCopyPermalink = () => {
@@ -588,6 +599,24 @@ export function CaseDetailModal({
                   />
                 </div>
               )}
+
+              {/* Generate-the-same outbound CTA (funnel: copy -> outbound_click) */}
+              <div className="flex items-center gap-2 pt-1">
+                <a
+                  href={generateTarget}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  data-testid="generate-same-cta"
+                  onClick={handleGenerateClick}
+                  className="min-h-[38px] px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-zinc-900 dark:text-zinc-100 hover:border-zinc-900 dark:hover:border-[#F5C400] inline-flex items-center justify-center gap-2 transition-colors cursor-pointer"
+                >
+                  <ExternalLink className="w-4 h-4" aria-hidden="true" />
+                  <span>{isZh ? '去 Gemini 生成同款' : 'Generate this in Gemini'}</span>
+                </a>
+                <span className="text-[11px] text-zinc-500 dark:text-zinc-400 hidden sm:inline">
+                  {isZh ? '复制后粘贴即可出图' : 'Paste the copied prompt to render'}
+                </span>
+              </div>
             </div>
 
             {/* Interactive Style Tags */}

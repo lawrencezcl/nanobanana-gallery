@@ -2,38 +2,61 @@ User-agent: *
 Allow: /
 Disallow: /admin
 Disallow: /admin/
-Disallow: /api/admin/
+Disallow: /api/
+Disallow: /account
+Disallow: /account/
+Disallow: /login
+Disallow: /login/
+
+# Ahrefs site-audit crawler caused 500k+ requests/day and 3% 504s on origin.
+# SEO link data does not need our HTML; block it outright until crawl budget recovers.
+User-agent: AhrefsBot
+Disallow: /
 
 # Explicit welcome for major search & AI discovery crawlers (public pages only)
 User-agent: Googlebot
 Allow: /
 Disallow: /admin
-Disallow: /api/admin/
+Disallow: /api/
 
 User-agent: Googlebot-Image
 Allow: /
 Disallow: /admin
+Disallow: /api/
 
 User-agent: Bingbot
 Allow: /
 Disallow: /admin
-Disallow: /api/admin/
+Disallow: /api/
 
 User-agent: Baiduspider
 Allow: /
 Disallow: /admin
-Disallow: /api/admin/
+Disallow: /api/
 
 User-agent: OAI-SearchBot
 Allow: /
 Disallow: /admin
+Disallow: /api/
 
 User-agent: PerplexityBot
 Allow: /
 Disallow: /admin
+Disallow: /api/
 
 User-agent: ClaudeBot
 Allow: /
 Disallow: /admin
+Disallow: /api/
+
+User-agent: GPTBot
+Allow: /
+Disallow: /admin
+Disallow: /api/
+
+User-agent: Google-Extended
+Allow: /
+Disallow: /admin
+Disallow: /api/
 
 Sitemap: https://bananagallery.art/sitemap.xml

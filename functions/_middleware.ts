@@ -497,6 +497,16 @@ export async function onRequest(context: PagesMiddlewareContext): Promise<Respon
   const SITE_URL = brand.siteUrl;
   const SITE_NAME = brand.siteName;
 
+  // 0. Domain consolidation (2026-12-16 AI action plan D1):
+  // bananagallery.site / bananagallery.cn / nanobananagallery.com previously
+  // served the same content as self-canonical 200s, splitting SEO authority
+  // across 4 zones. They now 301 (path + query preserved) to the primary
+  // domain bananagallery.art so all inbound equity concentrates on one host.
+  if (brand.isAlternateDomain && !hostname.endsWith('.pages.dev')) {
+    const target = `https://bananagallery.art${url.pathname}${url.search}`;
+    return Response.redirect(target, 301);
+  }
+
   // 1. Canonical 301 redirect: www.<domain> -> apex domain across all bound custom domains
   if (BOUND_WWW_HOSTS.has(hostname)) {
     const apexHost = hostname.slice(4);
