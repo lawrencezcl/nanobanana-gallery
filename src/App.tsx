@@ -4,13 +4,11 @@ import type {
   CaseStatus,
   FilterState,
   Language,
-  NanoModel,
   PromptCase,
   SyncRun,
   TakedownRequest,
 } from './types/case';
 import { CATEGORIES } from './data/categories';
-import { COLLECTION_FILTERS } from './lib/collections';
 import { INCREMENTAL_SYNC_CANDIDATES, SEED_CASES } from './data/seedCases';
 import { INITIAL_SYNC_RUNS } from './data/seedSyncRuns';
 import { TRANSLATIONS } from './i18n/translations';
@@ -19,6 +17,7 @@ import { checkDuplicate, computeSimHash64, evaluateQualityGate } from './lib/ded
 import {
   fetchCatalogManifest,
   fetchCatalogShard,
+  fetchPromptShardById,
   type CatalogManifest,
 } from './lib/catalogLoader';
 import { applySeoToDocument, buildRoutePath } from './lib/seo';
@@ -169,12 +168,77 @@ function loadJson<T>(key: string, fallback: T): T {
   }
 }
 
+interface ParsedBrowserLocation {
+  route: AppRoute;
+  selectedCategorySlug: string | null;
+  activeCaseId: string | null;
+  langParam: Language | null;
+  queryParam: string;
+  magicLinkToken: string | null;
+  reportId: string | null;
+}
+
+function parseBrowserLocation(): ParsedBrowserLocation {
+  if (typeof window === 'undefined') {
+    return {
+      route: 'explore',
+      selectedCategorySlug: null,
+      activeCaseId: null,
+      langParam: null,
+      queryParam: '',
+      magicLinkToken: null,
+      reportId: null,
+    };
+  }
+  const hashPath = window.location.hash.replace(/^#/, '');
+  const path = hashPath.startsWith('/') ? hashPath : window.location.pathname;
+  const params = new URLSearchParams(window.location.search);
+  const rawLang = params.get('lang');
+  const langParam: Language | null = rawLang === 'en' || rawLang === 'zh' ? rawLang : null;
+  const queryParam = params.get('q')?.trim() || '';
+
+  if (path.startsWith('/admin')) {
+    return { route: 'admin', selectedCategorySlug: null, activeCaseId: null, langParam, queryParam, magicLinkToken: null, reportId: null };
+  }
+  if (path.startsWith('/3d')) {
+    return { route: 'pavilion', selectedCategorySlug: null, activeCaseId: null, langParam, queryParam, magicLinkToken: null, reportId: null };
+  }
+  if (path.startsWith('/pricing')) {
+    return { route: 'pricing', selectedCategorySlug: null, activeCaseId: null, langParam, queryParam, magicLinkToken: null, reportId: null };
+  }
+  if (path.startsWith('/login')) {
+    return { route: 'login', selectedCategorySlug: null, activeCaseId: null, langParam, queryParam, magicLinkToken: params.get('t') || null, reportId: null };
+  }
+  if (path.startsWith('/account')) {
+    return { route: 'account', selectedCategorySlug: null, activeCaseId: null, langParam, queryParam, magicLinkToken: null, reportId: null };
+  }
+  if (path.startsWith('/prompt/')) {
+    const rawId = decodeURIComponent(path.slice('/prompt/'.length).split(/[/?#]/)[0] || '');
+    return { route: 'explore', selectedCategorySlug: null, activeCaseId: rawId || null, langParam, queryParam, magicLinkToken: null, reportId: null };
+  }
+  if (path.startsWith('/about')) {
+    return { route: 'about', selectedCategorySlug: null, activeCaseId: null, langParam, queryParam, magicLinkToken: null, reportId: params.get('report') || null };
+  }
+  if (path.startsWith('/category/')) {
+    const slug = path.replace('/category/', '').split(/[/?#]/)[0];
+    return { route: 'categories', selectedCategorySlug: slug || null, activeCaseId: null, langParam, queryParam, magicLinkToken: null, reportId: null };
+  }
+  if (path.startsWith('/categories')) {
+    return { route: 'categories', selectedCategorySlug: null, activeCaseId: null, langParam, queryParam, magicLinkToken: null, reportId: null };
+  }
+  return { route: 'explore', selectedCategorySlug: null, activeCaseId: null, langParam, queryParam, magicLinkToken: null, reportId: null };
+}
+
 export default function App() {
-  const [lang, setLang] = useState<Language>(() =>
-    loadJson<Language>(STORAGE_KEYS.lang, 'zh'),
+  const initialLoc = useMemo(() => parseBrowserLocation(), []);
+
+  const [lang, setLang] = useState<Language>(
+    () => initialLoc.langParam ?? loadJson<Language>(STORAGE_KEYS.lang, 'zh'),
   );
-  const [route, setRoute] = useState<AppRoute>('explore');
-  const [selectedCategorySlug, setSelectedCategorySlug] = useState<string | null>(null);
+  const [route, setRoute] = useState<AppRoute>(initialLoc.route);
+  const [selectedCategorySlug, setSelectedCategorySlug] = useState<string | null>(
+    initialLoc.selectedCategorySlug,
+  );
 
   // Admin Bearer session strictly held in React memory (never localStorage/sessionStorage)
   const [adminSession, setAdminSession] = useState<AdminSession | null>(null);
@@ -183,7 +247,7 @@ export default function App() {
   // Member session (Magic Link auth) — restored via HttpOnly cookie on mount; Bearer token in memory
   const [memberUser, setMemberUser] = useState<MemberUser | null>(null);
   const [memberToken, setMemberToken] = useState<string | null>(null);
-  const [magicLinkToken, setMagicLinkToken] = useState<string | null>(null);
+  const [magicLinkToken, setMagicLinkToken] = useState<string | null>(initialLoc.magicLinkToken);
 
   const [overrides, setOverrides] = useState<AdminOverrides>(() => {
     const loaded = loadJson<Partial<AdminOverrides>>(STORAGE_KEYS.overrides, EMPTY_OVERRIDES);
@@ -197,6 +261,7 @@ export default function App() {
   const [remoteCases, setRemoteCases] = useState<PromptCase[]>([]);
   const [loadedShards, setLoadedShards] = useState(0);
   const shardLoadingRef = useRef(false);
+  const loadedShardNamesRef = useRef<Set<string>>(new Set());
 
   const [syncRuns, setSyncRuns] = useState<SyncRun[]>(() =>
     loadJson<SyncRun[]>(STORAGE_KEYS.runs, INITIAL_SYNC_RUNS),
@@ -205,10 +270,20 @@ export default function App() {
     loadJson<TakedownRequest[]>(STORAGE_KEYS.tickets, []),
   );
 
-  const [filters, setFilters] = useState<FilterState>(DEFAULT_FILTERS);
+  const [filters, setFilters] = useState<FilterState>(() =>
+    initialLoc.queryParam ? { ...DEFAULT_FILTERS, query: initialLoc.queryParam } : DEFAULT_FILTERS,
+  );
   const [visibleLimit, setVisibleLimit] = useState(PAGE_STEP);
-  const [activeCaseId, setActiveCaseId] = useState<string | null>(null);
-  const [reportPrefill, setReportPrefill] = useState<{ caseId: string; sourceUrl: string } | null>(null);
+  const [activeCaseId, setActiveCaseId] = useState<string | null>(initialLoc.activeCaseId);
+  const [reportPrefill, setReportPrefill] = useState<{ caseId: string; sourceUrl: string } | null>(
+    () =>
+      initialLoc.reportId
+        ? {
+            caseId: initialLoc.reportId,
+            sourceUrl: `${getCurrentSiteBrand().origin}/prompt/${encodeURIComponent(initialLoc.reportId)}`,
+          }
+        : null,
+  );
   const [copiedId, setCopiedId] = useState<string | null>(null);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
   const [showCopyNewsletterNudge, setShowCopyNewsletterNudge] = useState(false);
@@ -281,7 +356,13 @@ export default function App() {
 
       const firstShard = await fetchCatalogShard(mf.shards[0], controller.signal, mf.generatedAt);
       if (cancelled) return;
-      setRemoteCases(firstShard);
+      loadedShardNamesRef.current.add(mf.shards[0]);
+      setRemoteCases((prev) => {
+        if (prev.length === 0) return firstShard;
+        const seen = new Set(prev.map((c) => c.id));
+        const unique = firstShard.filter((c) => !seen.has(c.id));
+        return unique.length > 0 ? [...firstShard, ...prev.filter((c) => !firstShard.some((f) => f.id === c.id))] : prev;
+      });
       setLoadedShards(1);
     }
 
@@ -292,17 +373,53 @@ export default function App() {
     };
   }, []);
 
-  // Load remaining shards progressively ONLY on demand (search, filter, category, deep prompt link, load more, or admin)
+  // O(1) targeted single-shard hydration for /prompt/:id deep links (avoids downloading 60 shards / ~70 MB)
+  useEffect(() => {
+    if (!activeCaseId) return;
+    if (
+      SEED_CASES.some((s) => s.id === activeCaseId) ||
+      overrides.addedCases.some((c) => c.id === activeCaseId) ||
+      remoteCases.some((c) => c.id === activeCaseId) ||
+      Boolean(savedSnapshots[activeCaseId])
+    ) {
+      return;
+    }
+
+    const controller = new AbortController();
+    let cancelled = false;
+
+    fetchPromptShardById(activeCaseId, manifest?.generatedAt, controller.signal).then(
+      ({ shardName, cases: fetchedCases }) => {
+        if (cancelled || !shardName || fetchedCases.length === 0) return;
+        loadedShardNamesRef.current.add(shardName);
+        setRemoteCases((prev) => {
+          const seen = new Set(prev.map((c) => c.id));
+          const unique = fetchedCases.filter((c) => !seen.has(c.id));
+          return unique.length > 0 ? [...prev, ...unique] : prev;
+        });
+      },
+    );
+
+    return () => {
+      cancelled = true;
+      controller.abort();
+    };
+  }, [activeCaseId, manifest?.generatedAt, overrides.addedCases, remoteCases, savedSnapshots]);
+
+  // Load remaining shards progressively ONLY on demand (search, filter, category, load more, or admin)
   const ensureRemainingShardsLoaded = useCallback(async () => {
     if (!manifest || shardLoadingRef.current || loadedShards >= manifest.shards.length) return;
     shardLoadingRef.current = true;
     try {
-      const remaining = manifest.shards.slice(Math.max(1, loadedShards));
+      const remaining = manifest.shards
+        .slice(Math.max(1, loadedShards))
+        .filter((name) => !loadedShardNamesRef.current.has(name));
       for (let i = 0; i < remaining.length; i += 3) {
         const batchNames = remaining.slice(i, i + 3);
         const batchResults = await Promise.all(
           batchNames.map((name) => fetchCatalogShard(name, undefined, manifest.generatedAt)),
         );
+        batchNames.forEach((name) => loadedShardNamesRef.current.add(name));
         const flattened = batchResults.flat();
         if (flattened.length > 0) {
           setRemoteCases((prev) => {
@@ -313,12 +430,13 @@ export default function App() {
         }
         setLoadedShards((n) => Math.min(manifest.shards.length, n + batchNames.length));
       }
+      setLoadedShards(manifest.shards.length);
     } finally {
       shardLoadingRef.current = false;
     }
   }, [manifest, loadedShards]);
 
-  // Trigger on-demand shard hydration when searching, filtering, browsing categories/3d/admin, or opening a deep prompt URL
+  // Trigger on-demand shard hydration when searching, filtering, browsing categories/admin, or loading deeper pagination
   useEffect(() => {
     if (!manifest || loadedShards === 0 || loadedShards >= manifest.shards.length) return;
     const needsFullCatalog =
@@ -331,8 +449,7 @@ export default function App() {
       (filters.contentType !== undefined && filters.contentType !== 'all') ||
       route === 'categories' ||
       route === 'admin' ||
-      visibleLimit > 600 ||
-      (activeCaseId !== null && !SEED_CASES.some((s) => s.id === activeCaseId) && !remoteCases.some((c) => c.id === activeCaseId));
+      visibleLimit > 600;
 
     if (needsFullCatalog) {
       ensureRemainingShardsLoaded();
@@ -343,97 +460,35 @@ export default function App() {
     filters,
     route,
     visibleLimit,
-    activeCaseId,
-    remoteCases,
     ensureRemainingShardsLoaded,
   ]);
 
-  // Sync clean SEO pathname (/prompt/:id, /category/:slug, /categories, /3d, /pricing, /login, /account, /about, /admin), ?q=, and ?lang=
+  // Sync clean SEO pathname (/prompt/:id, /category/:slug, /categories, /3d, /pricing, /login, /account, /about, /admin), ?q=, and ?lang= on popstate/hashchange
   useEffect(() => {
     const syncFromLocation = () => {
-      const hashPath = window.location.hash.replace(/^#/, '');
-      const path = hashPath.startsWith('/') ? hashPath : window.location.pathname;
-      const params = new URLSearchParams(window.location.search);
-
-      if (path.startsWith('/admin')) {
-        setRoute('admin');
-        setSelectedCategorySlug(null);
-        setActiveCaseId(null);
-      } else if (path.startsWith('/3d')) {
-        setRoute('pavilion');
-        setSelectedCategorySlug(null);
-        setActiveCaseId(null);
-      } else if (path.startsWith('/pricing')) {
-        setRoute('pricing');
-        setSelectedCategorySlug(null);
-        setActiveCaseId(null);
-      } else if (path.startsWith('/login')) {
-        setRoute('login');
-        setSelectedCategorySlug(null);
-        setActiveCaseId(null);
-        const tokenParam = params.get('t');
-        setMagicLinkToken(tokenParam || null);
-      } else if (path.startsWith('/account')) {
-        setRoute('account');
-        setSelectedCategorySlug(null);
-        setActiveCaseId(null);
-      } else if (path.startsWith('/prompt/')) {
-        const rawId = decodeURIComponent(path.slice('/prompt/'.length).split(/[/?#]/)[0] || '');
-        setRoute('explore');
-        setSelectedCategorySlug(null);
-        setActiveCaseId(rawId || null);
-      } else if (path.startsWith('/about')) {
-        setRoute('about');
-        setSelectedCategorySlug(null);
-        setActiveCaseId(null);
-        const reportId = params.get('report');
-        if (reportId) {
-          setReportPrefill({
-            caseId: reportId,
-            sourceUrl: `${getCurrentSiteBrand().origin}/prompt/${encodeURIComponent(reportId)}`,
-          });
-        }
-      } else if (path.startsWith('/collection/')) {
-        // 2026-12-16 AI action plan: editorial task collections render as an
-        // explore view with the collection's category+query prefilled.
-        const slug = path.replace('/collection/', '').split(/[/?#]/)[0];
-        const col = COLLECTION_FILTERS[slug];
-        setRoute('explore');
-        setSelectedCategorySlug(col?.categorySlug ?? null);
-        setActiveCaseId(null);
-        if (col) {
-          setFilters((prev) => ({
-            ...prev,
-            query: col.query,
-            models: col.modelFilter ? [col.modelFilter as NanoModel] : [],
-          }));
-        }
-      } else if (path.startsWith('/category/')) {
-        const slug = path.replace('/category/', '').split(/[/?#]/)[0];
-        setRoute('categories');
-        setSelectedCategorySlug(slug || null);
-        setActiveCaseId(null);
-      } else if (path.startsWith('/categories')) {
-        setRoute('categories');
-        setSelectedCategorySlug(null);
-        setActiveCaseId(null);
-      } else {
-        setRoute('explore');
-        setSelectedCategorySlug(null);
-        setActiveCaseId(null);
+      const parsed = parseBrowserLocation();
+      setRoute(parsed.route);
+      setSelectedCategorySlug(parsed.selectedCategorySlug);
+      setActiveCaseId(parsed.activeCaseId);
+      if (parsed.route === 'login') {
+        setMagicLinkToken(parsed.magicLinkToken);
       }
-
-      const q = params.get('q');
-      if (q && q.trim().length > 0) {
-        setFilters((prev) => (prev.query === q ? prev : { ...prev, query: q }));
+      if (parsed.route === 'about' && parsed.reportId) {
+        setReportPrefill({
+          caseId: parsed.reportId,
+          sourceUrl: `${getCurrentSiteBrand().origin}/prompt/${encodeURIComponent(parsed.reportId)}`,
+        });
       }
-      const langParam = params.get('lang');
-      if (langParam === 'en' || langParam === 'zh') {
-        setLang(langParam);
+      if (parsed.queryParam.length > 0) {
+        setFilters((prev) =>
+          prev.query === parsed.queryParam ? prev : { ...prev, query: parsed.queryParam },
+        );
+      }
+      if (parsed.langParam) {
+        setLang(parsed.langParam);
       }
     };
 
-    syncFromLocation();
     window.addEventListener('popstate', syncFromLocation);
     window.addEventListener('hashchange', syncFromLocation);
     return () => {
@@ -756,6 +811,28 @@ export default function App() {
 
   // Dynamically update document title, meta description, canonical URL, hreflang, OG/Twitter cards & JSON-LD
   useEffect(() => {
+    const currentPath = window.location.pathname;
+    const isKnownHtmlPath =
+      currentPath === '/' ||
+      currentPath.startsWith('/admin') ||
+      currentPath.startsWith('/3d') ||
+      currentPath.startsWith('/pricing') ||
+      currentPath.startsWith('/login') ||
+      currentPath.startsWith('/account') ||
+      currentPath.startsWith('/prompt/') ||
+      currentPath.startsWith('/about') ||
+      currentPath.startsWith('/category/') ||
+      currentPath.startsWith('/categories');
+    if (!isKnownHtmlPath) {
+      return;
+    }
+    // Preserve Edge-SSR /prompt/:id canonical, title & JSON-LD while the deep-linked prompt shard is hydrating (or on 404)
+    if (route !== 'admin' && activeCaseId && !activeCase) {
+      return;
+    }
+    if (route === 'categories' && selectedCategorySlug && !activeCategory) {
+      return;
+    }
     const seoCategory =
       route !== 'admin' && activeCase
         ? CATEGORIES.find((c) => c.id === activeCase.categoryId) || activeCategory
@@ -768,7 +845,7 @@ export default function App() {
       category: seoCategory,
       activeCase: route === 'admin' ? null : activeCase,
     });
-  }, [route, lang, totalPublishedDisplay, activeCategory, activeCase]);
+  }, [route, lang, totalPublishedDisplay, activeCategory, selectedCategorySlug, activeCase, activeCaseId]);
 
   const pushCleanUrl = (nextPath: string) => {
     if (window.location.pathname !== nextPath || window.location.hash) {

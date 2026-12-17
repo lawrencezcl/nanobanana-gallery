@@ -130,6 +130,64 @@ export async function fetchCatalogManifest(signal?: AbortSignal): Promise<Catalo
   }
 }
 
+export interface IdToShardIndex {
+  v: number;
+  shards: string[];
+  r: [number, number, number][];
+  o?: Record<string, number>;
+}
+
+export function resolveShardNameFromIndex(
+  index: IdToShardIndex | null | undefined,
+  id: string,
+): string | null {
+  if (!index || !id || !Array.isArray(index.shards)) return null;
+  if (index.o && typeof index.o[id] === 'number') {
+    return index.shards[index.o[id]] ?? null;
+  }
+  const m = /^gh-(\d{5,})$/.exec(id);
+  if (!m) return null;
+  const num = Number(m[1]);
+  if (!Number.isSafeInteger(num) || String(num).padStart(5, '0') !== m[1]) {
+    return null;
+  }
+  const ranges = index.r || [];
+  let lo = 0;
+  let hi = ranges.length - 1;
+  while (lo <= hi) {
+    const mid = (lo + hi) >>> 1;
+    const range = ranges[mid];
+    if (num < range[0]) {
+      hi = mid - 1;
+    } else if (num > range[1]) {
+      lo = mid + 1;
+    } else {
+      return index.shards[range[2]] ?? null;
+    }
+  }
+  return null;
+}
+
+let cachedIdToShardIndexPromise: Promise<IdToShardIndex | null> | null = null;
+
+export async function fetchIdToShardIndex(
+  version?: string,
+  signal?: AbortSignal,
+): Promise<IdToShardIndex | null> {
+  if (!cachedIdToShardIndexPromise) {
+    const url = version
+      ? `/data/id-to-shard.json?v=${encodeURIComponent(version)}`
+      : '/data/id-to-shard.json';
+    cachedIdToShardIndexPromise = fetch(url, { signal })
+      .then((res) => (res.ok ? ((res.json()) as Promise<IdToShardIndex>) : null))
+      .catch(() => {
+        cachedIdToShardIndexPromise = null;
+        return null;
+      });
+  }
+  return cachedIdToShardIndexPromise;
+}
+
 export async function fetchCatalogShard(
   shardName: string,
   signal?: AbortSignal,
@@ -147,3 +205,16 @@ export async function fetchCatalogShard(
     return [];
   }
 }
+
+export async function fetchPromptShardById(
+  id: string,
+  version?: string,
+  signal?: AbortSignal,
+): Promise<{ shardName: string | null; cases: PromptCase[] }> {
+  const index = await fetchIdToShardIndex(version, signal);
+  const shardName = resolveShardNameFromIndex(index, id);
+  if (!shardName) return { shardName: null, cases: [] };
+  const cases = await fetchCatalogShard(shardName, signal, version);
+  return { shardName, cases };
+}
+

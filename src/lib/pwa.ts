@@ -4,30 +4,7 @@ export type PwaInstallPlatform = 'installed' | 'native_prompt' | 'ios_safari' | 
 
 export const PWA_DISMISS_STORAGE_KEY = 'nanobanana_pwa_banner_dismissed_v1';
 export const OFFLINE_SAVED_SNAPSHOTS_KEY = 'nanobanana_saved_snapshots_v1';
-export const PWA_VISITS_STORAGE_KEY = 'nanobanana_pwa_visit_count_v1';
 const MAX_OFFLINE_SNAPSHOTS = 200;
-
-/**
- * Counts distinct calendar-day visits (localStorage). The install banner only
- * shows from the 2nd distinct visit — first-time visitors land in exploration
- * mode and an install ask competes with the core "copy prompt" action.
- * Derived from the 2026-12-16 AI action plan (PWA install timing).
- */
-export function recordVisitAndCount(): number {
-  if (typeof window === 'undefined') return 1;
-  try {
-    const today = new Date().toISOString().slice(0, 10);
-    const days = JSON.parse(window.localStorage.getItem(PWA_VISITS_STORAGE_KEY) || '[]') as string[];
-    if (!days.includes(today)) {
-      days.push(today);
-    }
-    const recent = days.slice(-30);
-    window.localStorage.setItem(PWA_VISITS_STORAGE_KEY, JSON.stringify(recent));
-    return recent.length;
-  } catch {
-    return 1;
-  }
-}
 
 /**
  * Classifies the best installation path for the current device/browser.
@@ -47,8 +24,7 @@ export function detectPwaPlatform(
 }
 
 /**
- * Determines whether the non-intrusive mobile install banner should be visible:
- * only from the 2nd distinct visit (AI action plan: don't ask on first contact),
+ * Determines whether the non-intrusive mobile install banner should be visible,
  * respecting standalone mode and a configurable dismiss cooldown window.
  */
 export function shouldShowInstallBanner(params: {
@@ -56,10 +32,8 @@ export function shouldShowInstallBanner(params: {
   dismissedAt: number | null;
   nowMs: number;
   cooldownDays?: number;
-  visitCount?: number;
 }): boolean {
   if (params.isInstalled) return false;
-  if ((params.visitCount ?? 1) < 2) return false;
   if (params.dismissedAt && Number.isFinite(params.dismissedAt)) {
     const cooldownMs = (params.cooldownDays ?? 7) * 24 * 60 * 60 * 1000;
     if (params.nowMs - params.dismissedAt < cooldownMs) {

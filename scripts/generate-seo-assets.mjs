@@ -82,28 +82,66 @@ function isValidHttpsUrl(url) {
 function loadHarvestedCases() {
   const manifestPath = path.join(DATA_DIR, 'catalog-manifest.json');
   if (!fs.existsSync(manifestPath)) {
-    return { manifest: null, items: [] };
+    return { manifest: null, items: [], shardById: new Map() };
   }
   const manifest = JSON.parse(fs.readFileSync(manifestPath, 'utf8'));
   const items = [];
-  for (const shardName of manifest.shards || []) {
+  const shardById = new Map();
+  const shards = manifest.shards || [];
+  for (let sIdx = 0; sIdx < shards.length; sIdx++) {
+    const shardName = shards[sIdx];
     const shardPath = path.join(DATA_DIR, shardName);
     if (!fs.existsSync(shardPath)) continue;
     const raw = JSON.parse(fs.readFileSync(shardPath, 'utf8'));
     if (Array.isArray(raw)) {
       for (const row of raw) {
         items.push(row);
+        if (row?.id && !shardById.has(row.id)) {
+          shardById.set(row.id, sIdx);
+        }
       }
     }
   }
-  return { manifest, items };
+  return { manifest, items, shardById };
+}
+
+function buildCompactIdToShardIndex(shards, shardById) {
+  const numericEntries = [];
+  const overrides = {};
+  for (const [id, shardIdx] of shardById.entries()) {
+    const m = /^gh-(\d{5,})$/.exec(id);
+    if (m) {
+      const num = Number(m[1]);
+      if (Number.isSafeInteger(num) && String(num).padStart(5, '0') === m[1]) {
+        numericEntries.push([num, shardIdx]);
+        continue;
+      }
+    }
+    overrides[id] = shardIdx;
+  }
+  numericEntries.sort((a, b) => a[0] - b[0]);
+  const ranges = [];
+  for (const [num, shardIdx] of numericEntries) {
+    const last = ranges[ranges.length - 1];
+    if (last && last[2] === shardIdx && last[1] + 1 === num) {
+      last[1] = num;
+    } else {
+      ranges.push([num, num, shardIdx]);
+    }
+  }
+  return {
+    v: 1,
+    shards,
+    r: ranges,
+    o: overrides,
+  };
 }
 
 function main() {
   const today = new Date().toISOString().slice(0, 10);
   const nowRfc2822 = new Date().toUTCString();
   const SEED_SEO_ENTRIES = loadSeedSeoEntries();
-  const { manifest, items } = loadHarvestedCases();
+  const { manifest, items, shardById } = loadHarvestedCases();
 
   const totalCatalogCount =
     manifest?.metrics?.published_prompts || (manifest?.totalCases || items.length) + SEED_SEO_ENTRIES.length;
@@ -168,25 +206,10 @@ function main() {
   }
 
   // 1. Write public/sitemap-core.xml
-  // 2026-12-16 AI action plan: editorial task collections (SEO landing pages)
-  const COLLECTIONS = [
-    { slug: 'ecommerce-heroshots', pri: '0.9' },
-    { slug: 'typography-posters', pri: '0.9' },
-    { slug: 'film-portraits', pri: '0.85' },
-    { slug: 'sticker-packs', pri: '0.85' },
-    { slug: 'isometric-3d', pri: '0.85' },
-  ];
-
   const coreUrls = [
     { loc: `${SITE_URL}/`, priority: '1.0', changefreq: 'daily', hreflang: true },
     { loc: `${SITE_URL}/3d`, priority: '0.9', changefreq: 'weekly', hreflang: true },
     { loc: `${SITE_URL}/categories`, priority: '0.9', changefreq: 'daily', hreflang: true },
-    ...COLLECTIONS.map((c) => ({
-      loc: `${SITE_URL}/collection/${c.slug}`,
-      priority: c.pri,
-      changefreq: 'weekly',
-      hreflang: true,
-    })),
     ...CATEGORIES.map((cat) => ({
       loc: `${SITE_URL}/category/${cat.slug}`,
       priority: '0.85',
@@ -293,6 +316,14 @@ ${allSitemaps
   fs.writeFileSync(
     path.join(DATA_DIR, 'seo-prompt-index.json'),
     JSON.stringify(edgeIndex),
+    'utf8',
+  );
+
+  // 4b. Write public/data/id-to-shard.json (Compact O(log R) shard index covering ALL 60,200+ harvested prompts)
+  const idToShardIndex = buildCompactIdToShardIndex(manifest?.shards || [], shardById);
+  fs.writeFileSync(
+    path.join(DATA_DIR, 'id-to-shard.json'),
+    JSON.stringify(idToShardIndex),
     'utf8',
   );
 
@@ -491,11 +522,15 @@ ${topShowcaseLines}
   const catLinksSizeKb = Math.round(
     fs.statSync(path.join(DATA_DIR, 'seo-category-links.json')).size / 1024,
   );
+  const idToShardSizeKb = (
+    fs.statSync(path.join(DATA_DIR, 'id-to-shard.json')).size / 1024
+  ).toFixed(1);
   console.log('=== SEO ASSETS GENERATED (v2.0) ===');
   console.log(`Catalog Total: ${totalCatalogCount}`);
   console.log(`Sitemap Index: sitemap.xml -> ${allSitemaps.join(', ')}`);
   console.log(`Indexed Prompt Permalinks: ${allIndexed.length} across ${promptSitemapFiles.length} shards`);
   console.log(`Edge Prompt Lookup Index: seo-prompt-index.json (${indexSizeKb} KB, ${EDGE_INDEX_LIMIT} prompts)`);
+  console.log(`Compact ID-to-Shard Index: id-to-shard.json (${idToShardSizeKb} KB, ${idToShardIndex.r.length} ranges, ${shardById.size} IDs)`);
   console.log(`Edge Category Links Index: seo-category-links.json (${catLinksSizeKb} KB)`);
   console.log(`RSS Feed: rss.xml (${rssItems.length} items with unique media enclosures)`);
   console.log(`GEO Files: llms.txt + llms-full.txt + IndexNow key`);

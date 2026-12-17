@@ -189,10 +189,12 @@
       }
     </script>
 
-    <!-- Self-hosted fonts (latin subsets of Bricolage Grotesque / JetBrains Mono /
-         Plus Jakarta Sans). CJK glyphs fall back to system fonts, removing the
-         fonts.googleapis.com dependency that stalls first paint in CN. -->
-    <link href="/fonts/fonts.css" rel="stylesheet" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;600;700&family=JetBrains+Mono:wght@400;500&family=Noto+Sans+SC:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
   </head>
   <body class="bg-[#FAFAFA] dark:bg-[#09090B] text-[#18181B] dark:text-[#FAFAFA] antialiased selection:bg-[#F5C400] selection:text-[#18181B]">
     <div id="root"></div>

@@ -65,21 +65,12 @@ SUB_RES=$(curl -s -o /dev/null -w '%{http_code}' -X POST "$BASE/api/subscribe" -
 echo "[9] POST /api/subscribe validation HTTP status: ${SUB_RES}"
 [ "$SUB_RES" -eq 400 ] || { echo "FAIL: /api/subscribe expected 400 for invalid email, got ${SUB_RES}"; exit 1; }
 
-# 10. Single-source catalog reconciliation (total === published === indexable === verified)
-# 2026-12-16 fix: manifest exposes totalCases (harvested shards) while the
-# authoritative total/published/indexable metrics live in catalog-audit-report
-# (60,224 = 24 seeds + 60,200 harvested). Check the audit report metrics, not
-# fields the manifest never carried (old check expected stale schema and
-# failed on a clean main deploy).
-AUDIT_JSON_METRICS=$(curl -fsSL "$BASE/data/catalog-audit-report.json")
-MANIFEST_TOTAL=$(curl -fsSL "$BASE/data/catalog-manifest.json" | grep -o '"totalCases": [0-9]*' | grep -o '[0-9]*')
-SEED_TOTAL=$(echo "$AUDIT_JSON_METRICS" | grep -o '"seed_prompts": [0-9]*' | grep -o '[0-9]*')
-RECON_TOTAL=$((MANIFEST_TOTAL + SEED_TOTAL))
-for FIELD in total_prompts published_prompts indexable_prompts; do
-  echo "$AUDIT_JSON_METRICS" | grep -q "\"$FIELD\": 60224" || { echo "FAIL: catalog-audit-report missing $FIELD=60224"; exit 1; }
-done
-[ "$RECON_TOTAL" -eq 60224 ] || { echo "FAIL: manifest totalCases ($MANIFEST_TOTAL) + seeds ($SEED_TOTAL) != 60224"; exit 1; }
-echo "[10] Catalog single-source 60,224 reconciliation (audit metrics + manifest+seeds): PASS"
+# 10. Single-source catalog manifest reconciliation (total === published === indexable === verified === 60224)
+MANIFEST_JSON=$(curl -fsSL "$BASE/data/catalog-manifest.json")
+echo "$MANIFEST_JSON" | grep -q '"total_prompts": 60224' || { echo "FAIL: catalog-manifest missing total_prompts=60224"; exit 1; }
+echo "$MANIFEST_JSON" | grep -q '"published_prompts": 60224' || { echo "FAIL: catalog-manifest missing published_prompts=60224"; exit 1; }
+echo "$MANIFEST_JSON" | grep -q '"indexable_prompts": 60224' || { echo "FAIL: catalog-manifest missing indexable_prompts=60224"; exit 1; }
+echo "[10] Catalog manifest single-source 60,224 reconciliation: PASS"
 
 # 11. Catalog quality audit report accessible and valid
 AUDIT_JSON=$(curl -fsSL "$BASE/data/catalog-audit-report.json")

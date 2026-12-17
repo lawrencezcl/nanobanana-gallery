@@ -1341,31 +1341,14 @@ async function main() {
   }
 
   // Write sharded JSON files under public/data/
-  //
-  // 2026-12-16 fix (root cause of the "10k detail pages fell back to generic
-  // shells" incident): the 4h sync used to DELETE every shard-*.json and
-  // rewrite only its own TARGET_COUNT cases, silently dropping the 10,000
-  // NB3 expansion records appended by expand-nb3-10k.mjs (commit 79b23c8) —
-  // sitemap/SEO/edge index kept referencing them while payload vanished.
-  // New rule: never delete shards beyond this run's output range; merge any
-  // existing records with ids we did not reproduce back into the catalog.
   const outDir = path.resolve(process.cwd(), 'public/data');
   await fs.mkdir(outDir, { recursive: true });
 
   const existingFiles = await fs.readdir(outDir);
-  const producedIds = new Set(ordered.map((c) => c.id));
-  const preserved = [];
   for (const f of existingFiles) {
     if (f.startsWith('shard-') && f.endsWith('.json')) {
-      const rows = JSON.parse(await fs.readFile(path.join(outDir, f), 'utf8'));
-      for (const row of rows) {
-        if (!producedIds.has(row.id)) preserved.push(row);
-      }
+      await fs.unlink(path.join(outDir, f));
     }
-  }
-  if (preserved.length > 0) {
-    ordered.push(...preserved);
-    console.log(`Preserved ${preserved.length} external records (e.g. NB3 expansion) not produced by this scan.`);
   }
 
   const shardNames = [];

@@ -1148,22 +1148,15 @@ test('PWA pure helpers classify platforms, enforce install banner cooldowns, and
   );
   assert.equal(detectPwaPlatform('Mozilla/5.0 (Windows NT 10.0; Win64; x64) Firefox/130', false, false), 'browser_guide');
 
-  // Install banner visibility, 2nd-visit gating (2026-12-16 AI action plan),
-  // and 7-day dismiss cooldown
+  // Install banner visibility & 7-day dismiss cooldown
   const now = Date.parse('2026-12-11T12:00:00Z');
   assert.equal(shouldShowInstallBanner({ isInstalled: true, dismissedAt: null, nowMs: now }), false);
-  // First visit: never ask (don't compete with the core copy-prompt action)
-  assert.equal(shouldShowInstallBanner({ isInstalled: false, dismissedAt: null, nowMs: now, visitCount: 1 }), false);
-  // Second visit: eligible
-  assert.equal(shouldShowInstallBanner({ isInstalled: false, dismissedAt: null, nowMs: now, visitCount: 2 }), true);
-  // Legacy callers without visitCount treat as 1st visit (banner hidden)
-  assert.equal(shouldShowInstallBanner({ isInstalled: false, dismissedAt: null, nowMs: now }), false);
+  assert.equal(shouldShowInstallBanner({ isInstalled: false, dismissedAt: null, nowMs: now }), true);
   assert.equal(
     shouldShowInstallBanner({
       isInstalled: false,
       dismissedAt: now - 3 * 24 * 60 * 60 * 1000,
       nowMs: now,
-      visitCount: 3,
     }),
     false,
   );
@@ -1172,7 +1165,6 @@ test('PWA pure helpers classify platforms, enforce install banner cooldowns, and
       isInstalled: false,
       dismissedAt: now - 8 * 24 * 60 * 60 * 1000,
       nowMs: now,
-      visitCount: 3,
     }),
     true,
   );
@@ -1199,5 +1191,43 @@ test('PWA pure helpers classify platforms, enforce install banner cooldowns, and
   assert.equal(getDynamicThemeColor('light'), '#FAF9F6');
   assert.equal(getDynamicThemeColor('dark'), '#08080A');
 });
+
+test('resolveShardNameFromIndex maps 100% of all 60,200 harvested prompt IDs in id-to-shard.json to their exact shard and returns null for unknown IDs', async () => {
+  const fs = await import('node:fs');
+  const path = await import('node:path');
+  const { resolveShardNameFromIndex } = await import('./catalogLoader');
+
+  const indexPath = path.resolve(process.cwd(), 'public/data/id-to-shard.json');
+  const manifestPath = path.resolve(process.cwd(), 'public/data/catalog-manifest.json');
+  const index = JSON.parse(fs.readFileSync(indexPath, 'utf8'));
+  const manifest = JSON.parse(fs.readFileSync(manifestPath, 'utf8'));
+
+  assert.ok(fs.statSync(indexPath).size < 15 * 1024, 'id-to-shard.json must stay compact (<15 KB)');
+  assert.equal(index.shards.length, manifest.shards.length);
+
+  let verifiedCount = 0;
+  for (const shardName of manifest.shards as string[]) {
+    const rows = JSON.parse(
+      fs.readFileSync(path.resolve(process.cwd(), 'public/data', shardName), 'utf8'),
+    ) as Array<{ id: string }>;
+    for (const row of rows) {
+      const resolved = resolveShardNameFromIndex(index, row.id);
+      assert.equal(resolved, shardName, `Expected ${row.id} -> ${shardName}, got ${resolved}`);
+      verifiedCount += 1;
+    }
+  }
+  assert.equal(verifiedCount, 60200);
+
+  // Spot-check deep prompts outside top-3,000 SEO index
+  assert.ok(resolveShardNameFromIndex(index, 'gh-12188'));
+  assert.ok(resolveShardNameFromIndex(index, 'gh-50201'));
+
+  // Unknown / malformed IDs must return null
+  assert.equal(resolveShardNameFromIndex(index, 'does-not-exist-999'), null);
+  assert.equal(resolveShardNameFromIndex(index, 'gh-999999'), null);
+  assert.equal(resolveShardNameFromIndex(index, 'gh-000001'), null);
+  assert.equal(resolveShardNameFromIndex(index, ''), null);
+});
+
 
 

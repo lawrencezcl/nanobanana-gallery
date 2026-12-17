@@ -58,6 +58,27 @@ interface EdgeCategoryLinksIndex {
   byCategory: Record<string, { count: number; items: EdgeCategoryLinkItem[] }>;
 }
 
+interface IdToShardIndex {
+  v: number;
+  shards: string[];
+  r: [number, number, number][];
+  o?: Record<string, number>;
+}
+
+interface CompactShardRow {
+  id: string;
+  tZh?: string;
+  tEn?: string;
+  img?: string;
+  ar?: string;
+  res?: string;
+  p?: string;
+  cat?: number;
+  m?: string;
+  au?: string | { name?: string; handle?: string; username?: string };
+  pub?: string;
+}
+
 interface HtmlRewriterElement {
   getAttribute(name: string): string | null;
   setAttribute(name: string, value: string): void;
@@ -155,65 +176,6 @@ function isXmlSitemapPath(pathname: string): boolean {
   return lower === '/sitemap.xml' || lower === '/sitemap-core.xml' || /^\/sitemap-prompts-\d+\.xml$/.test(lower);
 }
 
-// 2026-12-16 AI action plan: editorial task-oriented collections. These are
-// cross-category "get this job done" landing pages (SEO + newsletter hooks),
-// distinct from the 12 category hubs. Each maps to an existing in-app filter
-// combination so the SPA renders the same list the SSR copy describes.
-const COLLECTION_MAP: Record<
-  string,
-  {
-    nameZh: string;
-    nameEn: string;
-    descZh: string;
-    descEn: string;
-    query: string;
-    categorySlug?: string;
-    modelFilter?: string;
-  }
-> = {
-  'ecommerce-heroshots': {
-    nameZh: '电商主图转化精选',
-    nameEn: 'E-commerce Hero Shots',
-    descZh: '面向电商运营与卖家的 50+ 高转化主图提示词：白底转场景、棚拍光影、包装样机与广告级构图，按复制热度排序。',
-    descEn: '50+ conversion-ready hero-shot prompts for sellers: studio lighting, packaging mockups, and ad-grade composition, ranked by copy counts.',
-    query: 'product',
-    categorySlug: 'product-ecommerce',
-  },
-  'typography-posters': {
-    nameZh: '零乱码双语排版海报',
-    nameEn: 'Native Typography Posters',
-    descZh: 'Nano Banana 3 原生图文排版能力实测精选：中英混排、瑞士网格、杂志封面与信息图，告别乱码字。',
-    descEn: 'Hand-tested Nano Banana 3 native typography prompts: bilingual layouts, Swiss grids, magazine covers, and infographics.',
-    query: 'poster',
-    categorySlug: 'posters-layout',
-    modelFilter: 'nano-banana-3',
-  },
-  'film-portraits': {
-    nameZh: '35mm 胶片感人像',
-    nameEn: '35mm Film Portraits',
-    descZh: '胶片颗粒、闪光灯氛围、街拍叙事与影棚情绪人像提示词合集，含完整光线与镜头参数。',
-    descEn: 'Analog grain, flash atmosphere, street storytelling, and studio mood portrait prompts with full lighting and lens parameters.',
-    query: 'portrait',
-    categorySlug: 'portraits-selfies',
-  },
-  'sticker-packs': {
-    nameZh: '透明底贴纸与素材包',
-    nameEn: 'Transparent Sticker Packs',
-    descZh: '可拆图层的透明底矢量贴纸套组、无缝图案与品牌素材提示词，直接用于聊天表情与周边设计。',
-    descEn: 'Die-cut transparent sticker sheets, seamless patterns, and brand asset prompts, ready for chat stickers and merch design.',
-    query: 'sticker',
-    categorySlug: 'stickers-assets',
-  },
-  'isometric-3d': {
-    nameZh: '等轴测 3D 微缩世界',
-    nameEn: 'Isometric 3D Dioramas',
-    descZh: '等轴测微缩场景、建筑剖面、PBR 材质与 Blender 风格渲染提示词，适合插画师与概念设计师。',
-    descEn: 'Isometric dioramas, architectural cutaways, and PBR material render prompts for illustrators and concept designers.',
-    query: 'isometric',
-    categorySlug: '3d-rendering',
-  },
-};
-
 const CATEGORY_MAP: Record<
   string,
   { nameZh: string; nameEn: string; descZh: string; descEn: string }
@@ -292,8 +254,135 @@ const CATEGORY_MAP: Record<
   },
 };
 
+const CATEGORY_BY_ID: Record<number, { slug: string; nameZh: string; nameEn: string }> = {
+  1: { slug: 'portraits-selfies', nameZh: '人像与自拍', nameEn: 'Portraits & Selfies' },
+  2: { slug: 'product-ecommerce', nameZh: '产品与电商', nameEn: 'Product & E-Commerce' },
+  3: { slug: 'posters-layout', nameZh: '海报与版式', nameEn: 'Posters & Layout' },
+  4: { slug: 'illustration-art', nameZh: '插画与艺术', nameEn: 'Illustration & Art' },
+  5: { slug: 'photography', nameZh: '摄影风格', nameEn: 'Photography' },
+  6: { slug: 'characters-ip', nameZh: '角色与 IP', nameEn: 'Characters & IP' },
+  7: { slug: '3d-rendering', nameZh: '3D 与渲染', nameEn: '3D & Rendering' },
+  8: { slug: 'typography', nameZh: '文字设计', nameEn: 'Typography Design' },
+  9: { slug: 'stickers-assets', nameZh: '贴纸与素材', nameEn: 'Stickers & Assets' },
+  10: { slug: 'scenes-environments', nameZh: '场景与环境', nameEn: 'Scenes & Environments' },
+  11: { slug: 'memes-fun', nameZh: '梗图与趣味', nameEn: 'Memes & Fun' },
+  12: { slug: 'scifi-fantasy', nameZh: '科幻与奇幻', nameEn: 'Sci-Fi & Fantasy' },
+};
+
 let cachedPromptIndex: Record<string, EdgePromptRecord> | null = null;
 let cachedCategoryLinks: EdgeCategoryLinksIndex | null = null;
+let cachedIdToShard: IdToShardIndex | null = null;
+
+function cleanEdgeText(str: unknown, maxLen: number): string {
+  return String(str ?? '')
+    .replace(/[\x00-\x1f\x7f]+/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim()
+    .slice(0, maxLen);
+}
+
+function normalizeEdgeAuthor(au: CompactShardRow['au']): string {
+  if (typeof au === 'string' && au.trim()) return cleanEdgeText(au, 60);
+  if (au && typeof au === 'object') {
+    const candidate = au.name || au.handle || au.username;
+    if (typeof candidate === 'string' && candidate.trim()) return cleanEdgeText(candidate, 60);
+  }
+  return 'Community Creator';
+}
+
+function lookupShardNameForId(index: IdToShardIndex, id: string): string | null {
+  if (index.o && typeof index.o[id] === 'number') {
+    return index.shards[index.o[id]] ?? null;
+  }
+  const m = /^gh-(\d{5,})$/.exec(id);
+  if (!m) return null;
+  const num = Number(m[1]);
+  if (!Number.isSafeInteger(num) || String(num).padStart(5, '0') !== m[1]) {
+    return null;
+  }
+  let lo = 0;
+  let hi = index.r.length - 1;
+  while (lo <= hi) {
+    const mid = (lo + hi) >>> 1;
+    const range = index.r[mid];
+    if (num < range[0]) {
+      hi = mid - 1;
+    } else if (num > range[1]) {
+      lo = mid + 1;
+    } else {
+      return index.shards[range[2]] ?? null;
+    }
+  }
+  return null;
+}
+
+async function getIdToShardIndex(
+  env: EdgeEnv,
+  requestUrl: string,
+): Promise<IdToShardIndex | null> {
+  if (cachedIdToShard) return cachedIdToShard;
+  if (!env.ASSETS) return null;
+  try {
+    const assetUrl = new URL('/data/id-to-shard.json', requestUrl);
+    const res = await env.ASSETS.fetch(new Request(assetUrl.toString()));
+    if (!res.ok) return null;
+    cachedIdToShard = (await res.json()) as IdToShardIndex;
+    return cachedIdToShard;
+  } catch {
+    return null;
+  }
+}
+
+async function getPromptRecordFromShard(
+  env: EdgeEnv,
+  requestUrl: string,
+  rawId: string,
+  fallbackOgCard: string,
+): Promise<{ record: EdgePromptRecord | null; indexLoaded: boolean }> {
+  const idIndex = await getIdToShardIndex(env, requestUrl);
+  if (!idIndex || !env.ASSETS) {
+    return { record: null, indexLoaded: false };
+  }
+  const shardName = lookupShardNameForId(idIndex, rawId);
+  if (!shardName) {
+    return { record: null, indexLoaded: true };
+  }
+  try {
+    const shardUrl = new URL(`/data/${shardName}`, requestUrl);
+    const res = await env.ASSETS.fetch(new Request(shardUrl.toString()));
+    if (!res.ok) return { record: null, indexLoaded: false };
+    const rows = (await res.json()) as CompactShardRow[];
+    if (!Array.isArray(rows)) return { record: null, indexLoaded: false };
+    const row = rows.find((r) => r?.id === rawId);
+    if (!row) return { record: null, indexLoaded: true };
+    const cat = CATEGORY_BY_ID[Number(row.cat) || 1] || CATEGORY_BY_ID[1];
+    const promptText = cleanEdgeText(row.p || '', 520);
+    const img =
+      typeof row.img === 'string' && /^https:\/\/[^\s<>"]+$/.test(row.img)
+        ? row.img
+        : fallbackOgCard;
+    return {
+      indexLoaded: true,
+      record: {
+        t: cleanEdgeText(row.tZh || row.tEn || promptText, 85),
+        te: cleanEdgeText(row.tEn || row.tZh || promptText, 85),
+        d: cleanEdgeText(promptText, 155),
+        p: promptText,
+        i: img,
+        c: cat.slug,
+        cn: cat.nameZh,
+        ce: cat.nameEn,
+        m: row.m || 'nano-banana-pro',
+        ar: row.ar || '3:4',
+        res: row.res || '2K',
+        au: normalizeEdgeAuthor(row.au),
+        dt: String(row.pub || '2026-12-13').slice(0, 10),
+      },
+    };
+  } catch {
+    return { record: null, indexLoaded: false };
+  }
+}
 
 async function getPromptIndex(
   env: EdgeEnv,
@@ -377,21 +466,6 @@ function renderSsrNav(isEn: boolean, siteName: string): string {
       <a href="/about">${isEn ? 'About' : '关于与合规'}</a>
     </nav>
   </header>`;
-}
-
-function renderCollectionListHtml(isEn: boolean): string {
-  const entries = Object.entries(COLLECTION_MAP);
-  if (!entries.length) return '';
-  const items = entries
-    .map(
-      ([slug, col]) =>
-        `<li><a href="/collection/${escapeHtml(slug)}">${escapeHtml(isEn ? col.nameEn : col.nameZh)}</a> — ${escapeHtml(isEn ? col.descEn : col.descZh)}</li>`,
-    )
-    .join('\n');
-  return `<section>
-    <h2>${isEn ? 'All Editorial Collections' : '全部精选合集'}</h2>
-    <ul>${items}</ul>
-  </section>`;
 }
 
 function renderCategoryListHtml(isEn: boolean, linksIndex: EdgeCategoryLinksIndex | null): string {
@@ -571,16 +645,6 @@ export async function onRequest(context: PagesMiddlewareContext): Promise<Respon
   const SITE_URL = brand.siteUrl;
   const SITE_NAME = brand.siteName;
 
-  // 0. Domain consolidation (2026-12-16 AI action plan D1):
-  // bananagallery.site / bananagallery.cn / nanobananagallery.com previously
-  // served the same content as self-canonical 200s, splitting SEO authority
-  // across 4 zones. They now 301 (path + query preserved) to the primary
-  // domain bananagallery.art so all inbound equity concentrates on one host.
-  if (brand.isAlternateDomain && !hostname.endsWith('.pages.dev')) {
-    const target = `https://bananagallery.art${url.pathname}${url.search}`;
-    return Response.redirect(target, 301);
-  }
-
   // 1. Canonical 301 redirect: www.<domain> -> apex domain across all bound custom domains
   if (BOUND_WWW_HOSTS.has(hostname)) {
     const apexHost = hostname.slice(4);
@@ -685,6 +749,7 @@ export async function onRequest(context: PagesMiddlewareContext): Promise<Respon
   const linksIndex = await getCategoryLinksIndex(context.env, context.request.url);
   const totalCountLabel = (linksIndex?.totalCatalogCount || 60224).toLocaleString();
   let seo: ResolvedSeo | null = null;
+  let responseStatusOverride: number | null = null;
 
   if (isAdminPath) {
     seo = {
@@ -707,9 +772,20 @@ export async function onRequest(context: PagesMiddlewareContext): Promise<Respon
   } else if (pathname.startsWith('/prompt/')) {
     const rawId = decodeURIComponent(pathname.slice('/prompt/'.length).split('/')[0] || '');
     const index = await getPromptIndex(context.env, context.request.url);
-    const rec = index?.[rawId];
     const promptUrl = `${SITE_URL}/prompt/${encodeURIComponent(rawId)}`;
     const fallbackOgCard = `${SITE_URL}/og/p/${encodeURIComponent(rawId)}.svg`;
+    let rec: EdgePromptRecord | null = rawId ? index?.[rawId] ?? null : null;
+    let confirmedMissing = !rawId;
+    if (!rec && rawId) {
+      const shardLookup = await getPromptRecordFromShard(
+        context.env,
+        context.request.url,
+        rawId,
+        fallbackOgCard,
+      );
+      rec = shardLookup.record;
+      confirmedMissing = shardLookup.indexLoaded && !rec;
+    }
 
     if (rec) {
       const titleCore = isEn ? rec.te || rec.t : rec.t || rec.te;
@@ -826,6 +902,31 @@ export async function onRequest(context: PagesMiddlewareContext): Promise<Respon
           ],
         },
       };
+    } else if (confirmedMissing) {
+      responseStatusOverride = 404;
+      headers.set('X-Robots-Tag', 'noindex, nofollow');
+      headers.set('Cache-Control', 'no-store');
+      seo = {
+        langAttr: isEn ? 'en' : 'zh-CN',
+        title: isEn ? `Prompt Not Found (404) | ${SITE_NAME}` : `未找到该提示词 (404) | ${SITE_NAME}`,
+        description: isEn
+          ? `The requested Nano Banana prompt (${rawId}) could not be found on ${SITE_NAME}.`
+          : `在 ${SITE_NAME} 中未找到编号为 ${rawId} 的提示词页面。`,
+        canonical: promptUrl,
+        robots: 'noindex, nofollow',
+        ogType: 'website',
+        ogImage: `${SITE_URL}/og-cover.jpg`,
+        ogLocale: isEn ? 'en_US' : 'zh_CN',
+        ogLocaleAlt: isEn ? 'zh_CN' : 'en_US',
+        ssrBodyHtml: renderSsrShell(
+          `<h1>${isEn ? '404 — Prompt Not Found' : '404 — 未找到该提示词'}</h1>
+          <p>${isEn ? `Prompt "${escapeHtml(rawId)}" does not exist or has been removed from ${escapeHtml(SITE_NAME)}.` : `提示词「${escapeHtml(rawId)}」不存在或已从 ${escapeHtml(SITE_NAME)} 移除。`}</p>
+          <p><a href="/">${isEn ? 'Return to Explore Gallery' : '返回首页探索灵感库'}</a></p>`,
+          isEn,
+          SITE_NAME,
+        ),
+        jsonLd: null,
+      };
     } else {
       const featured = (linksIndex?.featured || []).slice(0, 12);
       seo = {
@@ -916,62 +1017,29 @@ export async function onRequest(context: PagesMiddlewareContext): Promise<Respon
           ],
         },
       };
-    }
-  } else if (pathname.startsWith('/collection/')) {
-    // 2026-12-16 AI action plan: task-oriented editorial collections (SEO
-    // landing pages + newsletter hooks). SSR mirrors the category handler.
-    const slug = pathname.slice('/collection/'.length).split('/')[0] || '';
-    const col = COLLECTION_MAP[slug];
-    if (col) {
-      const colName = isEn ? col.nameEn : col.nameZh;
-      const colDesc = isEn ? col.descEn : col.descZh;
-      const colUrl = `${SITE_URL}/collection/${slug}`;
-      const colItems = col.categorySlug
-        ? linksIndex?.byCategory?.[col.categorySlug]?.items || []
-        : linksIndex?.featured || [];
-
+    } else {
+      responseStatusOverride = 404;
+      headers.set('X-Robots-Tag', 'noindex, nofollow');
+      headers.set('Cache-Control', 'no-store');
       seo = {
         langAttr: isEn ? 'en' : 'zh-CN',
-        title: isEn
-          ? `${colName} — Nano Banana Prompt Collection | ${SITE_NAME}`
-          : `${colName} — Nano Banana 提示词合集 | ${SITE_NAME}`,
-        description: colDesc,
-        canonical: colUrl,
-        robots: isPreviewHost ? 'noindex, nofollow' : 'index, follow, max-image-preview:large, max-snippet:-1',
+        title: isEn ? `Category Not Found (404) | ${SITE_NAME}` : `未找到该分类 (404) | ${SITE_NAME}`,
+        description: isEn
+          ? `The requested category could not be found on ${SITE_NAME}.`
+          : `在 ${SITE_NAME} 中未找到该分类页面。`,
+        canonical: `${SITE_URL}${pathname}`,
+        robots: 'noindex, nofollow',
         ogType: 'website',
         ogImage: `${SITE_URL}/og-cover.jpg`,
         ogLocale: isEn ? 'en_US' : 'zh_CN',
         ogLocaleAlt: isEn ? 'zh_CN' : 'en_US',
         ssrBodyHtml: renderSsrShell(
-          `<nav aria-label="Breadcrumb"><a href="/">${escapeHtml(SITE_NAME)}</a> / <a href="/categories">${isEn ? 'Collections' : '精选合集'}</a> / <span>${escapeHtml(colName)}</span></nav>
-          <h1>${escapeHtml(colName)}</h1>
-          <p>${escapeHtml(colDesc)}</p>
-          ${renderPromptLinksListHtml(colItems, isEn, isEn ? `Top ${colName} Prompts` : `「${colName}」精选提示词`)}
-          ${renderCollectionListHtml(isEn)}`,
+          `<h1>${isEn ? '404 — Category Not Found' : '404 — 未找到该分类'}</h1>
+          <p><a href="/categories">${isEn ? 'Browse All 12 Categories' : '浏览全部 12 大分类'}</a></p>`,
           isEn,
           SITE_NAME,
         ),
-        jsonLd: {
-          '@context': 'https://schema.org',
-          '@graph': [
-            {
-              '@type': 'CollectionPage',
-              name: `${colName} — ${SITE_NAME}`,
-              description: colDesc,
-              url: colUrl,
-              inLanguage: isEn ? 'en' : 'zh-CN',
-              isPartOf: { '@id': `${SITE_URL}/#website` },
-            },
-            {
-              '@type': 'BreadcrumbList',
-              itemListElement: [
-                { '@type': 'ListItem', position: 1, name: SITE_NAME, item: `${SITE_URL}/` },
-                { '@type': 'ListItem', position: 2, name: isEn ? 'Collections' : '精选合集', item: `${SITE_URL}/collections` },
-                { '@type': 'ListItem', position: 3, name: colName, item: colUrl },
-              ],
-            },
-          ],
-        },
+        jsonLd: null,
       };
     }
   } else if (pathname === '/3d') {
@@ -1129,7 +1197,7 @@ export async function onRequest(context: PagesMiddlewareContext): Promise<Respon
         isPartOf: { '@id': `${SITE_URL}/#website` },
       },
     };
-  } else {
+  } else if (pathname === '/') {
     // Homepage '/' (ALWAYS inject rich Edge-SSR body for both zh and en crawlers!)
     const featured = (linksIndex?.featured || []).slice(0, 20);
     seo = {
@@ -1158,11 +1226,35 @@ export async function onRequest(context: PagesMiddlewareContext): Promise<Respon
       ),
       jsonLd: null,
     };
+  } else {
+    responseStatusOverride = 404;
+    headers.set('X-Robots-Tag', 'noindex, nofollow');
+    headers.set('Cache-Control', 'no-store');
+    seo = {
+      langAttr: isEn ? 'en' : 'zh-CN',
+      title: isEn ? `Page Not Found (404) | ${SITE_NAME}` : `页面不存在 (404) | ${SITE_NAME}`,
+      description: isEn
+        ? `The requested page could not be found on ${SITE_NAME}.`
+        : `您访问的页面不存在于 ${SITE_NAME}。`,
+      canonical: `${SITE_URL}${pathname}`,
+      robots: 'noindex, nofollow',
+      ogType: 'website',
+      ogImage: `${SITE_URL}/og-cover.jpg`,
+      ogLocale: isEn ? 'en_US' : 'zh_CN',
+      ogLocaleAlt: isEn ? 'zh_CN' : 'en_US',
+      ssrBodyHtml: renderSsrShell(
+        `<h1>${isEn ? '404 — Page Not Found' : '404 — 页面不存在'}</h1>
+        <p><a href="/">${isEn ? 'Return to Explore Gallery' : '返回首页探索灵感库'}</a></p>`,
+        isEn,
+        SITE_NAME,
+      ),
+      jsonLd: null,
+    };
   }
 
   const baseResponse = new Response(response.body, {
-    status: response.status,
-    statusText: response.statusText,
+    status: responseStatusOverride ?? response.status,
+    statusText: responseStatusOverride === 404 ? 'Not Found' : response.statusText,
     headers,
   });
 
