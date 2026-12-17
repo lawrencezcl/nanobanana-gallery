@@ -775,7 +775,7 @@ export function CaseDetailModal({
                   lang={lang}
                   source="modal"
                   compact
-                  initialTopic={category?.slug}
+                  initialTopic={cat?.slug}
                 />
               </div>
             </div>
