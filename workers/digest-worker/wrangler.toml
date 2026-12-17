@@ -1,0 +1,17 @@
+name = "bananagallery-digest-worker"
+main = "index.ts"
+compatibility_date = "2026-12-09"
+
+# Runs every day at 01:00 UTC (09:00 Beijing Time UTC+8).
+# Dispatches to `daily` confirmed subscribers every day, and to `weekly` confirmed subscribers every Monday.
+[triggers]
+crons = ["0 1 * * *"]
+
+[[d1_databases]]
+binding = "DB"
+database_name = "bananagallery-db"
+database_id = "57fa5816-ab9b-4f22-9cc0-2ae511169388"
+
+[vars]
+APP_URL = "https://bananagallery.art"
+RESEND_FROM = "BananaGallery.art <digest@bananagallery.art>"

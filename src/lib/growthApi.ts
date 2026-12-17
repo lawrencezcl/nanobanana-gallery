@@ -1,5 +1,6 @@
 import type { Language, PromptCase } from '../types/case';
 import type { BillingInterval, MemberPlan } from './growthLogic';
+import type { DigestFrequency } from './subscriptionLogic';
 
 export interface MemberUser {
   id: string;
@@ -19,7 +20,11 @@ export interface SubscribeResponse {
   ok: boolean;
   status?: 'pending_confirmation' | 'already_confirmed';
   message?: string;
+  topics?: string[];
+  frequency?: DigestFrequency;
   confirmPreviewUrl?: string;
+  manageUrl?: string;
+  delivered?: boolean;
   error?: string;
 }
 
@@ -35,6 +40,8 @@ export async function subscribeNewsletter(payload: {
   lang: Language;
   source: string;
   consent: boolean;
+  topics?: string[];
+  frequency?: DigestFrequency;
 }): Promise<SubscribeResponse> {
   try {
     const res = await fetch('/api/subscribe', {

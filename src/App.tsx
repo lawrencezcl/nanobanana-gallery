@@ -678,7 +678,7 @@ export default function App() {
 
   const totalPublishedDisplay = useMemo(() => {
     if (allShardsLoaded) return publishedCases.length;
-    if (!manifest) return Math.max(publishedCases.length, 60224);
+    if (!manifest) return Math.max(publishedCases.length, 70224);
     let sum = 0;
     for (const val of categoryCounts.values()) sum += val;
     return Math.max(publishedCases.length, sum);
@@ -687,7 +687,7 @@ export default function App() {
   const nb3CountDisplay = useMemo(() => {
     const liveNb3 = publishedCases.filter((c) => c.model === 'nano-banana-3').length;
     if (allShardsLoaded) return liveNb3;
-    if (!manifest?.modelCounts) return Math.max(liveNb3, 34312);
+    if (!manifest?.modelCounts) return Math.max(liveNb3, 44312);
     const manifestNb3 = manifest.modelCounts['nano-banana-3'] || 0;
     const seedNb3 = [...overrides.addedCases, ...SEED_CASES].filter(
       (c) => (overrides.statusById[c.id] ?? c.status) === 'published' && c.model === 'nano-banana-3',
@@ -710,7 +710,7 @@ export default function App() {
     return base;
   }, [cases, effectiveFilters, savedOnly, savedIds, route]);
 
-  // Display full catalog count (60,224) before remaining shards hydrate when unfiltered
+  // Display full catalog count (70,224) before remaining shards hydrate when unfiltered
   const displayTotalMatching = useMemo(() => {
     if (allShardsLoaded || savedOnly) return filteredCases.length;
     const hasContentTypeFilter =
@@ -1370,6 +1370,9 @@ export default function App() {
         memberEmail={memberUser?.email ?? null}
         onNavigate={handleNavigate}
         onToggleLang={() => setLang((prev) => (prev === 'zh' ? 'en' : 'zh'))}
+        onJumpSubscribe={() => {
+          footerNewsletterRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }}
       />
 
       <main
@@ -1563,8 +1566,8 @@ export default function App() {
                         : 'How often is the library synced and how is provenance handled?',
                     a:
                       lang === 'zh'
-                        ? '开源自动化流水线每 4 小时同步 23 大开源提示词仓库，经过 pHash 与 64-bit SimHash 双层去重及双语安全过滤后入库；每条作品均保留原始作者署名、出处链接与 C2PA 内容凭证标识，并提供 24 小时版权下架通道。'
-                        : 'Our open-source pipeline syncs 23 GitHub repositories every 4 hours with pHash + 64-bit SimHash deduplication, bilingual SFW screening, author attribution, C2PA markers, and a 24-hour takedown channel.',
+                        ? '开源自动化流水线每 4 小时同步 27 大开源提示词仓库，经过 pHash 与 64-bit SimHash 双层去重及双语安全过滤后入库；每条作品均保留原始作者署名、出处链接与 C2PA 内容凭证标识，并提供 24 小时版权下架通道。'
+                        : 'Our open-source pipeline syncs 27 open-source repositories every 4 hours with pHash + 64-bit SimHash deduplication, bilingual SFW screening, author attribution, C2PA markers, and a 24-hour takedown channel.',
                   },
                 ].map((faq) => (
                   <details
@@ -1671,25 +1674,40 @@ export default function App() {
       <footer className="border-t border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 mt-16">
         <div className="max-w-[1760px] mx-auto px-4 sm:px-6 lg:px-10 py-10 space-y-8">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
-            <div ref={footerNewsletterRef} className="lg:col-span-5 space-y-4">
+            <div
+              id="newsletter-subscribe"
+              ref={footerNewsletterRef}
+              className="lg:col-span-6 space-y-4 scroll-mt-24"
+            >
               <div className="space-y-1.5">
                 <p className="font-display text-base font-bold text-zinc-950 dark:text-zinc-50">
                   {getCurrentSiteBrand().brandName}
                 </p>
-                <p className="text-xs text-zinc-500 dark:text-zinc-400 leading-relaxed max-w-md">
+                <p className="text-xs text-zinc-500 dark:text-zinc-400 leading-relaxed max-w-lg">
                   {lang === 'zh'
                     ? `面向设计师、摄影师与 AI 创作者的 ${totalPublishedDisplay.toLocaleString()} 条 Nano Banana 3 / Pro / 2.1 中英双语提示词视觉档案库。`
                     : `Curated bilingual archive of ${totalPublishedDisplay.toLocaleString()} Nano Banana 3, Pro & 2.1 text-to-image prompts for designers, photographers, and AI creators.`}
                 </p>
               </div>
 
-              <div className="space-y-2 max-w-md">
-                <p className="text-xs font-semibold text-zinc-900 dark:text-zinc-100">
-                  {lang === 'zh'
-                    ? '每周精选 10 条高转化提示词周报'
-                    : 'Weekly Digest: 10 Curated Nano Banana Prompts'}
-                </p>
-                <NewsletterForm lang={lang} source="footer" />
+              <div className="p-4 sm:p-5 rounded-2xl bg-zinc-50 dark:bg-zinc-900/70 border border-zinc-200 dark:border-zinc-800 space-y-3">
+                <div className="space-y-1">
+                  <p className="text-sm font-semibold text-zinc-950 dark:text-zinc-50">
+                    {lang === 'zh'
+                      ? '按主题订阅专业提示词灵感（每日 / 每周直达邮箱）'
+                      : 'Subscribe by Topic — Daily or Weekly Pro Prompt Digests'}
+                  </p>
+                  <p className="text-xs text-zinc-500 dark:text-zinc-400">
+                    {lang === 'zh'
+                      ? '勾选您关注的创作主题与频率，定期为您精选高分 Nano Banana 3 提示词与实测图例，随时一键调整或退订。'
+                      : 'Pick your favorite categories and cadence. Get hand-picked Nano Banana 3 prompts delivered automatically.'}
+                  </p>
+                </div>
+                <NewsletterForm
+                  lang={lang}
+                  source="footer"
+                  initialTopic={selectedCategorySlug || filters.categorySlug || undefined}
+                />
               </div>
 
               <div className="flex flex-wrap items-center gap-3 pt-1 text-xs text-zinc-500 dark:text-zinc-400">
@@ -1737,7 +1755,7 @@ export default function App() {
 
             <nav
               aria-label={lang === 'zh' ? '12 大分类导航' : '12 Prompt Categories'}
-              className="lg:col-span-7"
+              className="lg:col-span-6"
             >
               <p className="text-[11px] font-mono tracking-wider text-zinc-400 dark:text-zinc-500 mb-3">
                 {lang === 'zh' ? '12 大提示词专题目录' : '12 Curated Prompt Categories'}
@@ -1882,7 +1900,7 @@ export default function App() {
               }}
               className="pl-2 border-l border-zinc-700 dark:border-zinc-300 text-[#F5C400] dark:text-zinc-900 font-semibold underline underline-offset-2 cursor-pointer"
             >
-              {lang === 'zh' ? '每周收 10 条精选？' : 'Weekly 10 prompts?'}
+              {lang === 'zh' ? '订阅同主题每日/每周灵感？' : 'Daily/Weekly topic prompts?'}
             </button>
           )}
         </div>

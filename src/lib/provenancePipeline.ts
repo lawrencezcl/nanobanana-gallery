@@ -32,32 +32,32 @@ export function buildProvenancePipelineStages(
     {
       id: 'harvest',
       step: '01',
-      titleZh: '23 大开源仓库直连采集',
-      titleEn: '23 Open-Source GitHub Datasets',
+      titleZh: '27 大开源仓库直连采集',
+      titleEn: '27 Open-Source Prompt Datasets',
       shortTitleZh: '开源采集',
-      shortTitleEn: 'GitHub Harvest',
+      shortTitleEn: 'Open Harvest',
       summaryZh:
-        '每 4 小时自动同步全球 23 个高星 Nano Banana 3、Nano Banana Pro 与多模态提示词开源库，保留原始作者署名、原图直链与出处 URL。',
+        '每 4 小时自动同步全球 27 个高星 Nano Banana 3、Nano Banana Pro 与多模态提示词开源库（含 GitHub 与 HuggingFace 数据集），保留原始作者署名、原图直链与出处 URL。',
       summaryEn:
-        'Synced every 4 hours across 23 top-starred open-source Nano Banana 3, Pro, and visual prompt repositories with full author attribution and source URLs.',
+        'Synced every 4 hours across 27 top-starred GitHub & HuggingFace Nano Banana 3, Pro, and visual prompt datasets with full author attribution and source URLs.',
       metrics: [
-        { labelZh: '原始抓取样本', labelEn: 'Raw Candidates', value: '149,500+' },
-        { labelZh: '直连开源仓库', labelEn: 'GitHub Repos', value: '23' },
+        { labelZh: '原始抓取样本', labelEn: 'Raw Candidates', value: '177,000+' },
+        { labelZh: '直连开源仓库', labelEn: 'Open Datasets', value: '27' },
         { labelZh: '自动同步周期', labelEn: 'Sync Cadence', value: '4h' },
       ],
       highlightsZh: [
-        '覆盖 EvoLinkAI、RaphaelAI-OpenLab、hx23840、smallchao、ImgEdify、gpt-image2 等 23 大开源库',
+        '覆盖 BeatAPI、Goku-OpenLab、EvoLinkAI、RaphaelAI-OpenLab、ImgEdify、gpt-image2 等 27 大开源库',
         '兼容 Markdown 表格、JSON/JSONL 索引与结构化 Prompt-as-Code 模板',
       ],
       highlightsEn: [
-        'Indexes EvoLinkAI, RaphaelAI-OpenLab, hx23840, smallchao, ImgEdify, and gpt-image2 drops',
+        'Indexes BeatAPI, Goku-OpenLab, EvoLinkAI, RaphaelAI-OpenLab, ImgEdify, and gpt-image2 drops',
         'Parses Markdown galleries, JSON/JSONL catalogs, and structured Prompt-as-Code templates',
       ],
       repos: [
+        'beatapi/nano-banana-3-production-prompts',
+        'Goku-OpenLab/nano-banana-pro-prompts-datasets',
         'EvoLinkAI/Awesome-Nano-Banana-3-prompt-library',
         'RaphaelAI-OpenLab/awesome-nano-banana-3-prompts',
-        'hx23840/Awesome-Nano-Banana-3',
-        'smallchao/awesome-nano-banana-3',
         'ImgEdify/awesome-nano-banana-pro-prompts',
         'gpt-image2/awesome-gptimage2-prompts',
       ],
@@ -120,21 +120,21 @@ export function buildProvenancePipelineStages(
       shortTitleZh: '边缘交付',
       shortTitleEn: 'Edge Delivery',
       summaryZh:
-        '全量数据按紧凑 Schema 拆分为 61 个静态 JSON 分片与边缘 SEO 索引，部署至 Cloudflare 全球节点，首屏毫秒级呈现并支持按需全文检索。',
+        '全量数据按紧凑 Schema 拆分为 71 个静态 JSON 分片与边缘 SEO 索引，部署至 Cloudflare 全球节点，首屏毫秒级呈现并支持按需全文检索。',
       summaryEn:
-        'Packaged into 61 compact static JSON shards and an edge SEO lookup index on Cloudflare global nodes for instant first paint and on-demand full-catalog search.',
+        'Packaged into 71 compact static JSON shards and an edge SEO lookup index on Cloudflare global nodes for instant first paint and on-demand full-catalog search.',
       metrics: [
         { labelZh: '线上实测库容', labelEn: 'Live Prompts', value: formattedTotal },
-        { labelZh: '渐进加载分片', labelEn: 'JSON Shards', value: '61' },
-        { labelZh: '搜索引擎收录', labelEn: 'SEO Permalinks', value: '60,200+' },
+        { labelZh: '渐进加载分片', labelEn: 'JSON Shards', value: '71' },
+        { labelZh: '搜索引擎收录', labelEn: 'SEO Permalinks', value: '70,200+' },
       ],
       highlightsZh: [
-        '首屏仅加载核心精选分片（约 450 KB），检索与筛选时按需并发拉取全库 60,200+ 样本',
-        '原生输出 JSON-LD、13 分片 Image Sitemap、RSS 与 llms.txt 语义索引',
+        '首屏仅加载核心精选分片（约 450 KB），检索与筛选时按需并发拉取全库 70,200+ 样本',
+        '原生输出 JSON-LD、15 分片 Image Sitemap、RSS 与 llms.txt 语义索引',
       ],
       highlightsEn: [
-        'Loads only the priority editorial shard (~450 KB) on first paint and streams the full 60K+ index on demand',
-        'Serves dynamic JSON-LD, 13-shard Image Sitemaps, RSS feeds, and llms.txt for search & AI crawlers',
+        'Loads only the priority editorial shard (~450 KB) on first paint and streams the full 70K+ index on demand',
+        'Serves dynamic JSON-LD, 15-shard Image Sitemaps, RSS feeds, and llms.txt for search & AI crawlers',
       ],
     },
   ];

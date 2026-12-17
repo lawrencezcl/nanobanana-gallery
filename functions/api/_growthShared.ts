@@ -18,10 +18,21 @@ export interface D1Database {
 
 export interface GrowthEnv {
   DB?: D1Database;
+  ASSETS?: {
+    fetch: (input: RequestInfo | URL) => Promise<Response>;
+  };
+  EMAIL?: {
+    send: (message: unknown) => Promise<void>;
+  };
   JWT_SECRET?: string;
+  ADMIN_USERNAME?: string;
+  ADMIN_PASSWORD?: string;
   ADMIN_SESSION_SECRET?: string;
   RESEND_API_KEY?: string;
   RESEND_FROM?: string;
+  BREVO_API_KEY?: string;
+  SMTP_RELAY_URL?: string;
+  SMTP_RELAY_TOKEN?: string;
   STRIPE_SECRET_KEY?: string;
   STRIPE_WEBHOOK_SECRET?: string;
   STRIPE_PRICE_PRO_MONTHLY?: string;
@@ -73,8 +84,13 @@ export interface StoredSubscriber {
   lang: string;
   source: string;
   status: 'pending' | 'confirmed' | 'unsubscribed';
+  topics: string[];
+  frequency: 'daily' | 'weekly';
   confirmToken: string;
   unsubToken: string;
+  prefToken: string;
+  lastSentAt?: string | null;
+  digestCount?: number;
   createdAt: string;
 }
 
@@ -734,48 +750,126 @@ export async function revokeApiKeyForUser(
   return revoked;
 }
 
-export async function upsertSubscriber(
-  sub: StoredSubscriber,
+function parseTopicsJson(raw: string | null | undefined): string[] {
+  if (!raw) return ['all'];
+  try {
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) && parsed.length > 0
+      ? parsed.filter((x): x is string => typeof x === 'string')
+      : ['all'];
+  } catch {
+    return ['all'];
+  }
+}
+
+export async function getSubscriberByEmail(
+  email: string,
   env: GrowthEnv,
-): Promise<{ alreadyConfirmed: boolean; record: StoredSubscriber }> {
+): Promise<StoredSubscriber | null> {
+  const normalized = email.trim().toLowerCase();
   if (env.DB) {
     try {
       const existing = await env.DB.prepare(
-        'SELECT id, email, lang, source, status, confirm_token, unsub_token, created_at FROM subscribers WHERE email = ?',
+        `SELECT id, email, lang, source, status, topics_json, frequency, confirm_token, unsub_token, pref_token, last_sent_at, digest_count, created_at
+         FROM subscribers WHERE email = ?`,
       )
-        .bind(sub.email)
+        .bind(normalized)
         .first<{
           id: string;
           email: string;
           lang: string;
           source: string;
           status: 'pending' | 'confirmed' | 'unsubscribed';
+          topics_json: string | null;
+          frequency: string | null;
           confirm_token: string;
           unsub_token: string;
+          pref_token: string | null;
+          last_sent_at: string | null;
+          digest_count: number | null;
           created_at: string;
         }>();
-      if (existing && existing.status === 'confirmed') {
+      if (existing) {
         return {
-          alreadyConfirmed: true,
-          record: {
-            id: existing.id,
-            email: existing.email,
-            lang: existing.lang,
-            source: existing.source,
-            status: existing.status,
-            confirmToken: existing.confirm_token,
-            unsubToken: existing.unsub_token,
-            createdAt: existing.created_at,
-          },
+          id: existing.id,
+          email: existing.email,
+          lang: existing.lang || 'zh',
+          source: existing.source || 'footer',
+          status: existing.status,
+          topics: parseTopicsJson(existing.topics_json),
+          frequency: existing.frequency === 'daily' ? 'daily' : 'weekly',
+          confirmToken: existing.confirm_token || '',
+          unsubToken: existing.unsub_token,
+          prefToken: existing.pref_token || existing.unsub_token,
+          lastSentAt: existing.last_sent_at,
+          digestCount: existing.digest_count ?? 0,
+          createdAt: existing.created_at,
         };
       }
+    } catch {
+      // Fall back to isolate memory store
+    }
+  }
+  return memSubscribers.get(normalized) ?? null;
+}
+
+export async function upsertSubscriber(
+  sub: StoredSubscriber,
+  env: GrowthEnv,
+): Promise<{ alreadyConfirmed: boolean; record: StoredSubscriber }> {
+  const topicsJson = JSON.stringify(sub.topics.length > 0 ? sub.topics : ['all']);
+  const freq = sub.frequency === 'daily' ? 'daily' : 'weekly';
+  const nowIso = new Date().toISOString();
+
+  if (env.DB) {
+    try {
+      const existing = await getSubscriberByEmail(sub.email, env);
+      if (existing && existing.status === 'confirmed') {
+        await env.DB.prepare(
+          `UPDATE subscribers
+           SET lang = ?, topics_json = ?, frequency = ?, pref_token = COALESCE(pref_token, ?), updated_at = ?
+           WHERE email = ?`,
+        )
+          .bind(sub.lang, topicsJson, freq, sub.prefToken, nowIso, sub.email)
+          .run();
+        const updated: StoredSubscriber = {
+          ...existing,
+          lang: sub.lang,
+          topics: sub.topics,
+          frequency: freq,
+          prefToken: existing.prefToken || sub.prefToken,
+        };
+        memSubscribers.set(sub.email, updated);
+        return { alreadyConfirmed: true, record: updated };
+      }
       await env.DB.prepare(
-        `INSERT INTO subscribers (id, email, lang, source, status, confirm_token, unsub_token, created_at)
-         VALUES (?, ?, ?, ?, 'pending', ?, ?, ?)
-         ON CONFLICT(email) DO UPDATE SET lang=excluded.lang, source=excluded.source, status='pending', confirm_token=excluded.confirm_token`,
+        `INSERT INTO subscribers (id, email, lang, source, status, topics_json, frequency, confirm_token, unsub_token, pref_token, created_at, updated_at)
+         VALUES (?, ?, ?, ?, 'pending', ?, ?, ?, ?, ?, ?, ?)
+         ON CONFLICT(email) DO UPDATE SET
+           lang = excluded.lang,
+           source = excluded.source,
+           status = 'pending',
+           topics_json = excluded.topics_json,
+           frequency = excluded.frequency,
+           confirm_token = excluded.confirm_token,
+           pref_token = excluded.pref_token,
+           updated_at = excluded.updated_at`,
       )
-        .bind(sub.id, sub.email, sub.lang, sub.source, sub.confirmToken, sub.unsubToken, sub.createdAt)
+        .bind(
+          sub.id,
+          sub.email,
+          sub.lang,
+          sub.source,
+          topicsJson,
+          freq,
+          sub.confirmToken,
+          sub.unsubToken,
+          sub.prefToken,
+          sub.createdAt,
+          nowIso,
+        )
         .run();
+      memSubscribers.set(sub.email, sub);
       return { alreadyConfirmed: false, record: sub };
     } catch {
       // Fall back to isolate memory store
@@ -784,19 +878,74 @@ export async function upsertSubscriber(
 
   const existing = memSubscribers.get(sub.email);
   if (existing && existing.status === 'confirmed') {
-    return { alreadyConfirmed: true, record: existing };
+    const updated: StoredSubscriber = {
+      ...existing,
+      lang: sub.lang,
+      topics: sub.topics,
+      frequency: freq,
+      prefToken: existing.prefToken || sub.prefToken,
+    };
+    memSubscribers.set(sub.email, updated);
+    return { alreadyConfirmed: true, record: updated };
   }
   memSubscribers.set(sub.email, sub);
   return { alreadyConfirmed: false, record: sub };
 }
 
+export async function updateSubscriberPreferences(
+  email: string,
+  updates: { topics: string[]; frequency: 'daily' | 'weekly'; lang?: string; reactivate?: boolean },
+  env: GrowthEnv,
+): Promise<StoredSubscriber | null> {
+  const normalized = email.trim().toLowerCase();
+  const topicsJson = JSON.stringify(updates.topics.length > 0 ? updates.topics : ['all']);
+  const freq = updates.frequency === 'daily' ? 'daily' : 'weekly';
+  const nowIso = new Date().toISOString();
+
+  if (env.DB) {
+    try {
+      if (updates.reactivate) {
+        await env.DB.prepare(
+          `UPDATE subscribers
+           SET topics_json = ?, frequency = ?, lang = COALESCE(?, lang), status = 'confirmed', updated_at = ?
+           WHERE email = ?`,
+        )
+          .bind(topicsJson, freq, updates.lang || null, nowIso, normalized)
+          .run();
+      } else {
+        await env.DB.prepare(
+          `UPDATE subscribers
+           SET topics_json = ?, frequency = ?, lang = COALESCE(?, lang), updated_at = ?
+           WHERE email = ?`,
+        )
+          .bind(topicsJson, freq, updates.lang || null, nowIso, normalized)
+          .run();
+      }
+    } catch {
+      // ignore
+    }
+  }
+
+  const mem = memSubscribers.get(normalized);
+  if (mem) {
+    mem.topics = updates.topics;
+    mem.frequency = freq;
+    if (updates.lang) mem.lang = updates.lang;
+    if (updates.reactivate) mem.status = 'confirmed';
+    memSubscribers.set(normalized, mem);
+  }
+
+  return getSubscriberByEmail(normalized, env);
+}
+
 export async function markSubscriberConfirmed(email: string, env: GrowthEnv): Promise<void> {
+  const nowIso = new Date().toISOString();
   if (env.DB) {
     try {
       await env.DB.prepare(
-        "UPDATE subscribers SET status = 'confirmed', confirmed_at = ? WHERE email = ?",
+        "UPDATE subscribers SET status = 'confirmed', confirmed_at = ?, updated_at = ? WHERE email = ?",
       )
-        .bind(new Date().toISOString(), email)
+        .bind(nowIso, nowIso, email)
         .run();
     } catch {
       // ignore
@@ -810,10 +959,13 @@ export async function markSubscriberConfirmed(email: string, env: GrowthEnv): Pr
 }
 
 export async function markSubscriberUnsubscribed(email: string, env: GrowthEnv): Promise<void> {
+  const nowIso = new Date().toISOString();
   if (env.DB) {
     try {
-      await env.DB.prepare("UPDATE subscribers SET status = 'unsubscribed' WHERE email = ?")
-        .bind(email)
+      await env.DB.prepare(
+        "UPDATE subscribers SET status = 'unsubscribed', updated_at = ? WHERE email = ?",
+      )
+        .bind(nowIso, email)
         .run();
     } catch {
       // ignore
@@ -826,35 +978,107 @@ export async function markSubscriberUnsubscribed(email: string, env: GrowthEnv):
   }
 }
 
+export function detectConfiguredMailProvider(
+  env: GrowthEnv,
+): 'resend' | 'brevo' | 'smtp_relay' | 'none' {
+  if (env.RESEND_API_KEY && env.RESEND_API_KEY.trim()) return 'resend';
+  if (env.BREVO_API_KEY && env.BREVO_API_KEY.trim()) return 'brevo';
+  if (env.SMTP_RELAY_URL && env.SMTP_RELAY_URL.trim()) return 'smtp_relay';
+  return 'none';
+}
+
+function parseFromHeader(from: string): { name: string; email: string } {
+  const m = /^(.+?)\s*<([^>]+)>$/.exec(from.trim());
+  if (m) return { name: m[1].trim().replace(/^"|"$/g, ''), email: m[2].trim() };
+  return { name: 'BananaGallery.art', email: from.trim() || 'digest@bananagallery.art' };
+}
+
 export async function sendEmailViaResend(
   env: GrowthEnv,
-  params: { to: string; subject: string; html: string; unsubUrl?: string },
+  params: { to: string; subject: string; html: string; text?: string; unsubUrl?: string },
 ): Promise<boolean> {
-  if (!env.RESEND_API_KEY) return false;
-  try {
-    const headers: Record<string, string> = {};
-    if (params.unsubUrl) {
-      headers['List-Unsubscribe'] = `<${params.unsubUrl}>`;
-      headers['List-Unsubscribe-Post'] = 'List-Unsubscribe=One-Click';
-    }
-    const res = await fetch('https://api.resend.com/emails', {
-      method: 'POST',
-      headers: {
-        Authorization: `Bearer ${env.RESEND_API_KEY}`,
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify({
-        from: env.RESEND_FROM || 'BananaGallery.art <digest@bananagallery.art>',
-        to: [params.to],
-        subject: params.subject,
-        html: params.html,
-        headers,
-      }),
-    });
-    return res.ok;
-  } catch {
-    return false;
+  const from = env.RESEND_FROM || 'BananaGallery.art <digest@bananagallery.art>';
+  const parsedFrom = parseFromHeader(from);
+  const headers: Record<string, string> = {};
+  if (params.unsubUrl) {
+    headers['List-Unsubscribe'] = `<${params.unsubUrl}>`;
+    headers['List-Unsubscribe-Post'] = 'List-Unsubscribe=One-Click';
   }
+
+  // 1. Primary: Resend API (recommended for bananagallery.art custom domain)
+  if (env.RESEND_API_KEY && env.RESEND_API_KEY.trim()) {
+    try {
+      const res = await fetch('https://api.resend.com/emails', {
+        method: 'POST',
+        headers: {
+          Authorization: `Bearer ${env.RESEND_API_KEY.trim()}`,
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          from,
+          to: [params.to],
+          subject: params.subject,
+          html: params.html,
+          ...(params.text ? { text: params.text } : {}),
+          headers,
+        }),
+      });
+      if (res.ok) return true;
+    } catch {
+      // fall through
+    }
+  }
+
+  // 2. Secondary: Brevo Transactional/Digest HTTP API
+  if (env.BREVO_API_KEY && env.BREVO_API_KEY.trim()) {
+    try {
+      const res = await fetch('https://api.brevo.com/v3/smtp/email', {
+        method: 'POST',
+        headers: {
+          'api-key': env.BREVO_API_KEY.trim(),
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          sender: { name: parsedFrom.name, email: parsedFrom.email },
+          to: [{ email: params.to }],
+          subject: params.subject,
+          htmlContent: params.html,
+          ...(params.text ? { textContent: params.text } : {}),
+          headers,
+        }),
+      });
+      if (res.ok) return true;
+    } catch {
+      // fall through
+    }
+  }
+
+  // 3. Tertiary: Custom HTTP SMTP Relay (self-hosted Postal / Mailcow / Postfix webhook)
+  if (env.SMTP_RELAY_URL && env.SMTP_RELAY_URL.trim() && isSafePublicHttpsUrl(env.SMTP_RELAY_URL)) {
+    try {
+      const reqHeaders: Record<string, string> = { 'Content-Type': 'application/json' };
+      if (env.SMTP_RELAY_TOKEN) {
+        reqHeaders.Authorization = `Bearer ${env.SMTP_RELAY_TOKEN.trim()}`;
+      }
+      const res = await fetch(env.SMTP_RELAY_URL.trim(), {
+        method: 'POST',
+        headers: reqHeaders,
+        body: JSON.stringify({
+          from,
+          to: params.to,
+          subject: params.subject,
+          html: params.html,
+          text: params.text,
+          listUnsubscribe: params.unsubUrl,
+        }),
+      });
+      if (res.ok) return true;
+    } catch {
+      // fall through
+    }
+  }
+
+  return false;
 }
 
 export function escapeCsvCell(value: unknown): string {

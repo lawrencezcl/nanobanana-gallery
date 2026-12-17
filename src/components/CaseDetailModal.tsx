@@ -764,14 +764,19 @@ export function CaseDetailModal({
                 </div>
               </div>
 
-              {/* Embedded Weekly Prompt Digest Signup */}
+              {/* Embedded Topic + Daily/Weekly Prompt Digest Signup */}
               <div className="pt-4 border-t border-zinc-200 dark:border-zinc-800 space-y-2.5">
                 <p className="text-xs font-semibold text-zinc-900 dark:text-zinc-100">
                   {isZh
-                    ? '喜欢这条提示词？每周收 10 条精选'
-                    : 'Like this prompt? Get 10 curated prompts every week'}
+                    ? '喜欢这类提示词？订阅每日 / 每周同主题专业灵感'
+                    : 'Like this style? Get daily or weekly curated prompts in this topic'}
                 </p>
-                <NewsletterForm lang={lang} source="modal" compact />
+                <NewsletterForm
+                  lang={lang}
+                  source="modal"
+                  compact
+                  initialTopic={category?.slug}
+                />
               </div>
             </div>
           </div>

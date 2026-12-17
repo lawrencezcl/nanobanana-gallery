@@ -1013,7 +1013,7 @@ test('resolveServerEntitlements, isSafePublicHttpsUrl, and mapStripeEventToPlanU
   assert.equal(refunded.status, 'canceled');
 });
 
-test('catalog-manifest.json and catalog-audit-report.json reconcile exact 60,224 single-source counts and NB3 expansion', async () => {
+test('catalog-manifest.json and catalog-audit-report.json reconcile exact 70,224 single-source counts and NB3 expansion', async () => {
   const fs = await import('node:fs');
   const path = await import('node:path');
   const manifestPath = path.resolve(process.cwd(), 'public/data/catalog-manifest.json');
@@ -1021,15 +1021,15 @@ test('catalog-manifest.json and catalog-audit-report.json reconcile exact 60,224
   const manifest = JSON.parse(fs.readFileSync(manifestPath, 'utf8'));
   const audit = JSON.parse(fs.readFileSync(auditPath, 'utf8'));
 
-  assert.equal(manifest.metrics.total_prompts, 60224);
-  assert.equal(manifest.metrics.published_prompts, 60224);
-  assert.equal(manifest.metrics.indexable_prompts, 60224);
-  assert.equal(manifest.metrics.verified_detail_pages, 60224);
+  assert.equal(manifest.metrics.total_prompts, 70224);
+  assert.equal(manifest.metrics.published_prompts, 70224);
+  assert.equal(manifest.metrics.indexable_prompts, 70224);
+  assert.equal(manifest.metrics.verified_detail_pages, 70224);
   assert.equal(manifest.metrics.suppressed_prompts, 0);
-  assert.equal(manifest.shards.length, 61);
-  assert.ok(manifest.modelCounts['nano-banana-3'] >= 34297);
+  assert.equal(manifest.shards.length, 71);
+  assert.ok(manifest.modelCounts['nano-banana-3'] >= 44297);
   assert.equal(audit.categoryIntegrity.matchesPublishedPrompts, true);
-  assert.equal(audit.categoryIntegrity.categorySum, 60224);
+  assert.equal(audit.categoryIntegrity.categorySum, 70224);
   assert.ok(audit.contentTypeCounts.ready_prompt > 0);
   assert.ok(audit.contentTypeCounts.template > 0);
   assert.ok(audit.contentTypeCounts.structured_prompt > 0);
@@ -1192,7 +1192,7 @@ test('PWA pure helpers classify platforms, enforce install banner cooldowns, and
   assert.equal(getDynamicThemeColor('dark'), '#08080A');
 });
 
-test('resolveShardNameFromIndex maps 100% of all 60,200 harvested prompt IDs in id-to-shard.json to their exact shard and returns null for unknown IDs', async () => {
+test('resolveShardNameFromIndex maps 100% of all 70,200 harvested prompt IDs in id-to-shard.json to their exact shard and returns null for unknown IDs', async () => {
   const fs = await import('node:fs');
   const path = await import('node:path');
   const { resolveShardNameFromIndex } = await import('./catalogLoader');
@@ -1202,7 +1202,7 @@ test('resolveShardNameFromIndex maps 100% of all 60,200 harvested prompt IDs in 
   const index = JSON.parse(fs.readFileSync(indexPath, 'utf8'));
   const manifest = JSON.parse(fs.readFileSync(manifestPath, 'utf8'));
 
-  assert.ok(fs.statSync(indexPath).size < 15 * 1024, 'id-to-shard.json must stay compact (<15 KB)');
+  assert.ok(fs.statSync(indexPath).size < 20 * 1024, 'id-to-shard.json must stay compact (<20 KB)');
   assert.equal(index.shards.length, manifest.shards.length);
 
   let verifiedCount = 0;
@@ -1216,17 +1216,120 @@ test('resolveShardNameFromIndex maps 100% of all 60,200 harvested prompt IDs in 
       verifiedCount += 1;
     }
   }
-  assert.equal(verifiedCount, 60200);
+  assert.equal(verifiedCount, 70200);
 
-  // Spot-check deep prompts outside top-3,000 SEO index
+  // Spot-check deep prompts & brand-new 70K NB3 prompts
   assert.ok(resolveShardNameFromIndex(index, 'gh-12188'));
   assert.ok(resolveShardNameFromIndex(index, 'gh-50201'));
+  assert.ok(resolveShardNameFromIndex(index, 'gh-70200'));
 
   // Unknown / malformed IDs must return null
   assert.equal(resolveShardNameFromIndex(index, 'does-not-exist-999'), null);
   assert.equal(resolveShardNameFromIndex(index, 'gh-999999'), null);
   assert.equal(resolveShardNameFromIndex(index, 'gh-000001'), null);
   assert.equal(resolveShardNameFromIndex(index, ''), null);
+});
+
+test('subscriptionLogic normalizes topics/cadence, evaluates daily & weekly schedules, selects topic prompts, and escapes email HTML safely', async () => {
+  const {
+    normalizeSubscriptionTopics,
+    normalizeSubscriptionFrequency,
+    formatTopicLabels,
+    isSubscriberDueForDigest,
+    selectDigestPromptsForTopics,
+    buildDigestEmailContent,
+  } = await import('./subscriptionLogic');
+
+  assert.deepEqual(normalizeSubscriptionTopics(['3d-rendering', 'posters-layout', 'invalid-slug']), [
+    '3d-rendering',
+    'posters-layout',
+  ]);
+  assert.deepEqual(normalizeSubscriptionTopics(['all', '3d-rendering']), ['all']);
+  assert.deepEqual(normalizeSubscriptionTopics([]), ['all']);
+  assert.equal(normalizeSubscriptionFrequency('daily'), 'daily');
+  assert.equal(normalizeSubscriptionFrequency('monthly'), 'weekly');
+  assert.deepEqual(formatTopicLabels(['3d-rendering', 'typography'], 'zh'), ['3D 与渲染', '文字设计']);
+
+  // Schedule due logic
+  const monday = Date.parse('2026-12-21T01:00:00Z'); // Monday
+  const tuesday = Date.parse('2026-12-22T01:00:00Z'); // Tuesday
+  assert.equal(
+    isSubscriberDueForDigest({ status: 'pending', frequency: 'daily', lastSentAt: null }, monday),
+    false,
+  );
+  assert.equal(
+    isSubscriberDueForDigest({ status: 'confirmed', frequency: 'daily', lastSentAt: null }, tuesday),
+    true,
+  );
+  assert.equal(
+    isSubscriberDueForDigest(
+      { status: 'confirmed', frequency: 'daily', lastSentAt: new Date(tuesday - 10 * 3600 * 1000).toISOString() },
+      tuesday,
+    ),
+    false,
+  );
+  assert.equal(
+    isSubscriberDueForDigest(
+      { status: 'confirmed', frequency: 'daily', lastSentAt: new Date(tuesday - 22 * 3600 * 1000).toISOString() },
+      tuesday,
+    ),
+    true,
+  );
+  assert.equal(
+    isSubscriberDueForDigest({ status: 'confirmed', frequency: 'weekly', lastSentAt: null }, monday),
+    true,
+  );
+  assert.equal(
+    isSubscriberDueForDigest({ status: 'confirmed', frequency: 'weekly', lastSentAt: null }, tuesday),
+    false,
+  );
+  assert.equal(
+    isSubscriberDueForDigest(
+      { status: 'confirmed', frequency: 'weekly', lastSentAt: new Date(tuesday - 7 * 24 * 3600 * 1000).toISOString() },
+      tuesday,
+    ),
+    true,
+  );
+
+  // Prompt selection & XSS-safe email rendering
+  const catalog = {
+    featured: [{ id: 'f-1', t: '精选', te: 'Featured', d: 'Prompt F1', m: 'nano-banana-3', c: 'photography' }],
+    byCategory: {
+      '3d-rendering': {
+        count: 2,
+        items: [
+          { id: '3d-1', t: '<b>XSS</b> 3D', te: '3D One', d: '<script>alert(1)</script> Isometric studio', m: 'nano-banana-3', c: '3d-rendering' },
+          { id: '3d-2', t: '3D 陶瓷', te: '3D Two', d: 'Clay render', m: 'nano-banana-3', c: '3d-rendering' },
+        ],
+      },
+      'posters-layout': {
+        count: 1,
+        items: [
+          { id: 'p-1', t: '瑞士海报', te: 'Swiss Poster', d: 'Grid typography', m: 'nano-banana-3', c: 'posters-layout' },
+        ],
+      },
+    },
+  };
+  const picked = selectDigestPromptsForTopics(catalog, ['3d-rendering', 'posters-layout'], 3, 1);
+  assert.equal(picked.length, 3);
+  assert.ok(picked.some((p) => p.c === '3d-rendering'));
+  assert.ok(picked.some((p) => p.c === 'posters-layout'));
+
+  const email = buildDigestEmailContent({
+    brandName: 'BananaGallery.art',
+    siteUrl: 'https://bananagallery.art',
+    lang: 'zh',
+    frequency: 'daily',
+    topics: ['3d-rendering', 'posters-layout'],
+    prompts: picked,
+    manageUrl: 'https://bananagallery.art/api/preferences?t=abc',
+    unsubUrl: 'https://bananagallery.art/api/unsubscribe?t=def',
+    dateLabel: '2026-12-16',
+  });
+  assert.ok(email.subject.includes('每日灵感'));
+  assert.ok(!email.html.includes('<script>alert(1)</script>'));
+  assert.ok(email.html.includes('&lt;script&gt;alert(1)&lt;/script&gt;'));
+  assert.ok(email.html.includes('/api/preferences?t=abc'));
 });
 
 

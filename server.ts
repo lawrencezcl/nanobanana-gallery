@@ -4,6 +4,14 @@ import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { createServer as createViteServer } from 'vite';
+import {
+  escapeEmailHtml,
+  formatTopicLabels,
+  normalizeSubscriptionFrequency,
+  normalizeSubscriptionTopics,
+  SUBSCRIPTION_TOPICS,
+  type DigestFrequency,
+} from './src/lib/subscriptionLogic';
 
 const PORT = Number(process.env.PORT || 3000);
 const isProduction = process.env.NODE_ENV === 'production';
@@ -285,7 +293,17 @@ async function startServer() {
     bookmarks: string[];
     createdAt: string;
   }
-  const subscribersStore = new Map<string, { email: string; status: 'pending' | 'confirmed' | 'unsubscribed'; lang: string; source: string }>();
+  const subscribersStore = new Map<
+    string,
+    {
+      email: string;
+      status: 'pending' | 'confirmed' | 'unsubscribed';
+      lang: 'zh' | 'en';
+      source: string;
+      topics: string[];
+      frequency: DigestFrequency;
+    }
+  >();
   const membersStore = new Map<string, LocalMember>();
 
   const signGrowthToken = (payload: Record<string, unknown>, ttlMs: number): string => {
@@ -383,19 +401,46 @@ async function startServer() {
       res.status(400).json({ error: 'Explicit consent is required.' });
       return;
     }
+    const lang: 'zh' | 'en' = req.body?.lang === 'en' ? 'en' : 'zh';
+    const source = typeof req.body?.source === 'string' ? req.body.source.slice(0, 40) : 'footer';
+    const topics = normalizeSubscriptionTopics(req.body?.topics);
+    const frequency = normalizeSubscriptionFrequency(req.body?.frequency);
+    const origin = `${req.protocol}://${req.get('host')}`;
+    const prefToken = signGrowthToken({ kind: 'doi_pref', email: check.email }, 365 * 24 * 3600 * 1000);
+    const manageUrl = `${origin}/api/preferences?t=${encodeURIComponent(prefToken)}`;
+
     const existing = subscribersStore.get(check.email);
     if (existing?.status === 'confirmed') {
-      res.json({ ok: true, status: 'already_confirmed', message: 'Already subscribed.' });
+      existing.topics = topics;
+      existing.frequency = frequency;
+      existing.lang = lang;
+      res.json({
+        ok: true,
+        status: 'already_confirmed',
+        topics,
+        frequency,
+        manageUrl,
+        delivered: false,
+        message: 'Preferences updated for your confirmed subscription.',
+      });
       return;
     }
-    const lang = req.body?.lang === 'en' ? 'en' : 'zh';
-    const source = typeof req.body?.source === 'string' ? req.body.source.slice(0, 40) : 'footer';
-    subscribersStore.set(check.email, { email: check.email, status: 'pending', lang, source });
+    subscribersStore.set(check.email, {
+      email: check.email,
+      status: 'pending',
+      lang,
+      source,
+      topics,
+      frequency,
+    });
     const confirmToken = signGrowthToken({ kind: 'doi_confirm', email: check.email }, 7 * 24 * 3600 * 1000);
-    const origin = `${req.protocol}://${req.get('host')}`;
     res.json({
       ok: true,
       status: 'pending_confirmation',
+      topics,
+      frequency,
+      manageUrl,
+      delivered: false,
       message: 'Confirmation email queued.',
       confirmPreviewUrl: `${origin}/api/confirm?t=${encodeURIComponent(confirmToken)}`,
     });
@@ -410,10 +455,97 @@ async function startServer() {
     }
     const sub = subscribersStore.get(payload.email);
     if (sub) sub.status = 'confirmed';
+    const prefToken = signGrowthToken({ kind: 'doi_pref', email: payload.email }, 365 * 24 * 3600 * 1000);
+    const topicsLabel = formatTopicLabels(sub?.topics || ['all'], sub?.lang || 'zh').join(' · ');
+    const freqLabel = sub?.frequency === 'daily' ? '每日灵感 (Daily)' : '每周精选 (Weekly)';
     res
       .status(200)
       .type('html')
-      .send('<h1>订阅已确认 · Subscription Confirmed</h1><p>感谢订阅 BananaGallery.art 每周精选提示词。<a href="/">返回首页</a></p>');
+      .send(
+        `<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><title>订阅已确认</title></head><body style="font-family:system-ui,sans-serif;max-width:560px;margin:60px auto;padding:0 20px;"><h1>订阅已确认 · Subscription Confirmed</h1><p>邮箱：<strong>${escapeEmailHtml(payload.email)}</strong></p><p>推送频率：<strong>${escapeEmailHtml(freqLabel)}</strong><br/>订阅主题：<strong>${escapeEmailHtml(topicsLabel)}</strong></p><p><a href="/api/preferences?t=${encodeURIComponent(prefToken)}">修改订阅主题与频率</a> &middot; <a href="/">返回首页</a></p></body></html>`,
+      );
+  });
+
+  const renderLocalPreferencesHtml = (params: {
+    email: string;
+    token: string;
+    topics: string[];
+    frequency: DigestFrequency;
+    lang: 'zh' | 'en';
+    status: string;
+    savedBanner?: string;
+  }) => {
+    const isZh = params.lang === 'zh';
+    const selected = new Set(params.topics);
+    const boxes = SUBSCRIPTION_TOPICS.map(
+      (t) =>
+        `<label style="display:flex;align-items:center;gap:8px;padding:8px 10px;border:1px solid #e4e4e7;border-radius:10px;font-size:13px;"><input type="checkbox" name="topics" value="${escapeEmailHtml(t.slug)}" ${selected.has(t.slug) ? 'checked' : ''} /><span>${escapeEmailHtml(isZh ? t.nameZh : t.nameEn)}</span></label>`,
+    ).join('');
+    return `<!doctype html><html lang="${isZh ? 'zh-CN' : 'en'}"><head><meta charset="utf-8"><meta name="robots" content="noindex, nofollow"><title>Manage Subscription Preferences</title></head><body style="font-family:system-ui,sans-serif;max-width:620px;margin:40px auto;padding:0 16px;"><h1>${isZh ? '管理您的提示词灵感订阅' : 'Manage Your Prompt Digest Preferences'}</h1><p>${escapeEmailHtml(params.email)} (${escapeEmailHtml(params.status)})</p>${params.savedBanner ? `<div style="padding:10px 12px;background:#ecfdf5;border:1px solid #a7f3d0;border-radius:8px;margin-bottom:14px;">${escapeEmailHtml(params.savedBanner)}</div>` : ''}<form method="POST" action="/api/preferences"><input type="hidden" name="t" value="${escapeEmailHtml(params.token)}" /><p><label><input type="radio" name="frequency" value="weekly" ${params.frequency === 'weekly' ? 'checked' : ''} /> Weekly</label> <label><input type="radio" name="frequency" value="daily" ${params.frequency === 'daily' ? 'checked' : ''} /> Daily</label></p><div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:8px;margin-bottom:16px;">${boxes}</div><button type="submit" name="action" value="save" style="padding:10px 18px;background:#F5C400;border:none;border-radius:8px;font-weight:700;cursor:pointer;">${isZh ? '保存订阅设置' : 'Save Preferences'}</button> <a href="/" style="margin-left:12px;">${isZh ? '返回首页' : 'Back Home'}</a></form></body></html>`;
+  };
+
+  app.get('/api/preferences', (req, res) => {
+    const token = typeof req.query.t === 'string' ? req.query.t : undefined;
+    const payload = verifyGrowthToken<{ kind?: string; email?: string }>(token);
+    if (!payload || !payload.email || (payload.kind !== 'doi_pref' && payload.kind !== 'doi_unsub')) {
+      res.status(400).type('html').send('<h1>订阅管理链接无效或已过期</h1>');
+      return;
+    }
+    const sub = subscribersStore.get(payload.email);
+    const topics = sub?.topics || ['all'];
+    const frequency = sub?.frequency || 'weekly';
+    const lang: 'zh' | 'en' = sub?.lang === 'en' ? 'en' : 'zh';
+    const status = sub?.status || 'confirmed';
+    if (req.query.format === 'json') {
+      res.json({ ok: true, email: payload.email, topics, frequency, lang, status });
+      return;
+    }
+    res.status(200).type('html').send(
+      renderLocalPreferencesHtml({ email: payload.email, token: token || '', topics, frequency, lang, status }),
+    );
+  });
+
+  app.post('/api/preferences', express.urlencoded({ extended: true }), (req, res) => {
+    const token = typeof req.body?.t === 'string' ? req.body.t : undefined;
+    const payload = verifyGrowthToken<{ kind?: string; email?: string }>(token);
+    if (!payload || !payload.email || (payload.kind !== 'doi_pref' && payload.kind !== 'doi_unsub')) {
+      res.status(400).json({ error: 'Invalid or expired preferences token.' });
+      return;
+    }
+    const rawTopics = Array.isArray(req.body?.topics)
+      ? req.body.topics
+      : typeof req.body?.topics === 'string'
+        ? [req.body.topics]
+        : ['all'];
+    const topics = normalizeSubscriptionTopics(rawTopics);
+    const frequency = normalizeSubscriptionFrequency(req.body?.frequency);
+    const lang: 'zh' | 'en' = req.body?.lang === 'en' ? 'en' : 'zh';
+    const action = req.body?.action || 'save';
+    const existing = subscribersStore.get(payload.email);
+    const nextStatus = action === 'unsubscribe' ? 'unsubscribed' : 'confirmed';
+    subscribersStore.set(payload.email, {
+      email: payload.email,
+      status: nextStatus,
+      lang,
+      source: existing?.source || 'preferences',
+      topics,
+      frequency,
+    });
+    if (req.is('application/json')) {
+      res.json({ ok: true, email: payload.email, topics, frequency, lang, status: nextStatus });
+      return;
+    }
+    res.status(200).type('html').send(
+      renderLocalPreferencesHtml({
+        email: payload.email,
+        token: token || '',
+        topics,
+        frequency,
+        lang,
+        status: nextStatus,
+        savedBanner: action === 'unsubscribe' ? '已退订所有邮件。' : '订阅偏好已保存！',
+      }),
+    );
   });
 
   app.all('/api/unsubscribe', (req, res) => {

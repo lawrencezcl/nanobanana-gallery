@@ -4,6 +4,7 @@ import { TRANSLATIONS } from '../i18n/translations';
 import { CaseArtwork } from './CaseArtwork';
 import { MasonryGallery } from './MasonryGallery';
 import { FilterBar } from './FilterBar';
+import { NewsletterForm } from './NewsletterForm';
 
 interface CategoryDirectoryViewProps {
   lang: Language;
@@ -110,6 +111,20 @@ export function CategoryDirectoryView({
                 })}
               </div>
             </div>
+          </div>
+
+          <div className="p-4 sm:p-5 rounded-xl bg-zinc-50 dark:bg-zinc-900/70 border border-zinc-200 dark:border-zinc-800 space-y-2.5">
+            <p className="text-xs font-semibold text-zinc-900 dark:text-zinc-100">
+              {lang === 'zh'
+                ? `订阅「${activeCategory.nameZh}」主题提示词邮件（支持每日 / 每周推送）`
+                : `Subscribe to "${activeCategory.nameEn}" prompt digests (Daily or Weekly)`}
+            </p>
+            <NewsletterForm
+              lang={lang}
+              source="category"
+              compact
+              initialTopic={activeCategory.slug}
+            />
           </div>
         </div>
 

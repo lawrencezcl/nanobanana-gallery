@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
+import { Mail } from 'lucide-react';
 import type { Language } from '../types/case';
 import { TRANSLATIONS } from '../i18n/translations';
 import { getCurrentSiteBrand } from '../lib/siteBrand';
@@ -20,6 +21,7 @@ interface HeaderProps {
   memberEmail?: string | null;
   onNavigate: (route: AppRoute) => void;
   onToggleLang: () => void;
+  onJumpSubscribe?: () => void;
 }
 
 export function Header({
@@ -28,6 +30,7 @@ export function Header({
   memberEmail,
   onNavigate,
   onToggleLang,
+  onJumpSubscribe,
 }: HeaderProps) {
   const t = TRANSLATIONS[lang];
   const siteBrand = useMemo(() => getCurrentSiteBrand(), []);
@@ -127,8 +130,19 @@ export function Header({
           })}
         </nav>
 
-        {/* Zone 3: PWA Install Trigger + Language Switch */}
+        {/* Zone 3: Digest Jump + PWA Install Trigger + Language Switch */}
         <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+          {onJumpSubscribe && (
+            <button
+              type="button"
+              onClick={onJumpSubscribe}
+              data-testid="header-subscribe-btn"
+              className="hidden md:inline-flex items-center gap-1.5 min-h-[34px] sm:min-h-[40px] px-3 text-xs font-medium text-zinc-700 dark:text-zinc-200 bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-700 hover:border-zinc-900 dark:hover:border-[#F5C400] rounded-lg whitespace-nowrap shrink-0 transition-colors cursor-pointer"
+            >
+              <Mail className="w-3.5 h-3.5 text-[#CA8A04] dark:text-[#F5C400]" aria-hidden="true" />
+              <span>{lang === 'zh' ? '订阅灵感' : 'Digest'}</span>
+            </button>
+          )}
           <PWAInstallButton lang={lang} variant="header" />
           <button
             type="button"
