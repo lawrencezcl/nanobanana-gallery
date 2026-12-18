@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-17T20:20:57.320Z",
+  "generatedAt": "2026-12-18T04:14:21.826Z",
   "totalCases": 50200,
   "shardSize": 1000,
   "shards": [
@@ -56,22 +56,22 @@
     "shard-50.json"
   ],
   "categoryCounts": {
-    "1": 9486,
-    "2": 4837,
-    "3": 4283,
-    "4": 2544,
-    "5": 1022,
-    "6": 1604,
-    "7": 2267,
+    "1": 9485,
+    "2": 4838,
+    "3": 4284,
+    "4": 2545,
+    "5": 1026,
+    "6": 1603,
+    "7": 2265,
     "8": 7374,
-    "9": 9646,
-    "10": 788,
-    "11": 2167,
-    "12": 4182
+    "9": 9642,
+    "10": 792,
+    "11": 2165,
+    "12": 4181
   },
   "modelCounts": {
-    "nano-banana-3": 24533,
-    "nano-banana-pro": 25576,
+    "nano-banana-3": 24551,
+    "nano-banana-pro": 25558,
     "nano-banana-2.1": 91
   },
   "sources": [
@@ -86,8 +86,8 @@
     {
       "source": "GitHub RaphaelAI-OpenLab/awesome-nano-banana-3-prompts",
       "type": "github",
-      "fetched": 242,
-      "accepted": 233,
+      "fetched": 261,
+      "accepted": 252,
       "duplicates": 0,
       "failed": 9
     },
@@ -213,14 +213,14 @@
     }
   ],
   "latestSyncRun": {
-    "id": "run-202612172020",
+    "id": "run-202612180414",
     "trigger": "cold_start",
-    "startedAt": "2026-12-17T20:20:57.320Z",
-    "durationSec": 51,
+    "startedAt": "2026-12-18T04:14:21.826Z",
+    "durationSec": 52,
     "casesNew": 50200,
     "casesVariant": 0,
-    "casesDup": 21389,
-    "casesFiltered": 32445,
+    "casesDup": 21346,
+    "casesFiltered": 32507,
     "successRate": 99.5,
     "sourceStats": [
       {
@@ -234,8 +234,8 @@
       {
         "source": "GitHub RaphaelAI-OpenLab/awesome-nano-banana-3-prompts",
         "type": "github",
-        "fetched": 242,
-        "accepted": 233,
+        "fetched": 261,
+        "accepted": 252,
         "duplicates": 0,
         "failed": 9
       },
