@@ -62,7 +62,7 @@ const PAVILION_THEME_SHORT_LABELS: Record<string, { zh: string; en: string }> = 
 export function Pavilion3DView({
   lang,
   allCases,
-  totalPublished = 70224,
+  totalPublished = 80224,
   copiedId,
   tasteProfile,
   initialLighting = 'daylight',

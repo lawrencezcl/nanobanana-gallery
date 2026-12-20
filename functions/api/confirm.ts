@@ -55,7 +55,7 @@ export async function onRequestGet(context: GrowthContext): Promise<Response> {
           <div><strong>${lang === 'zh' ? '推送频率：' : 'Frequency: '}</strong>${escapeEmailHtml(cadenceLabel)}</div>
         </div>
         <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;">
-          <a href="/" style="display:inline-block;padding:10px 18px;background:#F5C400;color:#18181b;text-decoration:none;border-radius:10px;font-weight:700;font-size:14px;">${lang === 'zh' ? '返回探索 70,224 条提示词 →' : 'Explore 70,224 Prompts →'}</a>
+          <a href="/" style="display:inline-block;padding:10px 18px;background:#F5C400;color:#18181b;text-decoration:none;border-radius:10px;font-weight:700;font-size:14px;">${lang === 'zh' ? '返回探索 80,224 条提示词 →' : 'Explore 80,224 Prompts →'}</a>
           ${manageUrl ? `<a href="${escapeEmailHtml(manageUrl)}" style="display:inline-block;padding:10px 16px;border:1px solid #d4d4d8;color:#18181b;text-decoration:none;border-radius:10px;font-weight:600;font-size:13px;">${lang === 'zh' ? '调整主题与频率' : 'Manage Topics & Frequency'}</a>` : ''}
         </div>
       </div>

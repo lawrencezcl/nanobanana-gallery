@@ -1,18 +1,18 @@
 {
-  "generatedAt": "2026-12-17T03:39:54.138Z",
-  "catalogVersion": "v2.1-2026-12-17",
+  "generatedAt": "2026-12-20T13:41:51.085Z",
+  "catalogVersion": "v2.1-2026-12-20",
   "metrics": {
-    "total_prompts": 70224,
-    "published_prompts": 70224,
-    "indexable_prompts": 70224,
-    "verified_detail_pages": 70224,
+    "total_prompts": 80224,
+    "published_prompts": 80224,
+    "indexable_prompts": 80224,
+    "verified_detail_pages": 80224,
     "suppressed_prompts": 0,
     "seed_prompts": 24,
-    "harvested_prompts": 70200
+    "harvested_prompts": 80200
   },
   "categoryIntegrity": {
     "categoryCount": 12,
-    "categorySum": 70224,
+    "categorySum": 80224,
     "matchesPublishedPrompts": true,
     "emptyCategories": [],
     "perCategoryTotals": [
@@ -20,73 +20,73 @@
         "id": 1,
         "slug": "portraits-selfies",
         "nameEn": "Portraits & Selfies",
-        "count": 16362
+        "count": 18397
       },
       {
         "id": 2,
         "slug": "product-ecommerce",
         "nameEn": "Product & E-Commerce",
-        "count": 6651
+        "count": 7467
       },
       {
         "id": 3,
         "slug": "posters-layout",
         "nameEn": "Posters & Layout",
-        "count": 5448
+        "count": 6364
       },
       {
         "id": 4,
         "slug": "illustration-art",
         "nameEn": "Illustration & Art",
-        "count": 3786
+        "count": 4460
       },
       {
         "id": 5,
         "slug": "photography",
         "nameEn": "Photography",
-        "count": 1894
+        "count": 2284
       },
       {
         "id": 6,
         "slug": "characters-ip",
         "nameEn": "Characters & IP",
-        "count": 2075
+        "count": 2326
       },
       {
         "id": 7,
         "slug": "3d-rendering",
         "nameEn": "3D & Rendering",
-        "count": 3331
+        "count": 3783
       },
       {
         "id": 8,
         "slug": "typography",
         "nameEn": "Typography Design",
-        "count": 8342
+        "count": 9397
       },
       {
         "id": 9,
         "slug": "stickers-assets",
         "nameEn": "Stickers & Assets",
-        "count": 12464
+        "count": 14642
       },
       {
         "id": 10,
         "slug": "scenes-environments",
         "nameEn": "Scenes & Environments",
-        "count": 1636
+        "count": 1917
       },
       {
         "id": 11,
         "slug": "memes-fun",
         "nameEn": "Memes & Fun",
-        "count": 2708
+        "count": 2915
       },
       {
         "id": 12,
         "slug": "scifi-fantasy",
         "nameEn": "Sci-Fi & Fantasy",
-        "count": 5527
+        "count": 6272
       }
     ]
   },
@@ -113,22 +113,22 @@
       "nb-2026-023",
       "nb-2026-024"
     ],
-    "explanation": "All 24 curated seed cases (6 photographic + 18 vector SVG-preset designs with dynamic OG cards at /og/p/{id}.svg) are now included in sitemap-prompts, seo-prompt-index, and llms.txt alongside all 70,200 harvested records."
+    "explanation": "All 24 curated seed cases (6 photographic + 18 vector SVG-preset designs with dynamic OG cards at /og/p/{id}.svg) are now included in sitemap-prompts, seo-prompt-index, and llms.txt alongside all 80,200 harvested records."
   },
   "contentTypeCounts": {
-    "ready_prompt": 56874,
-    "template": 12610,
-    "structured_prompt": 740
+    "ready_prompt": 65570,
+    "template": 13868,
+    "structured_prompt": 786
   },
   "qualityScan": {
-    "scannedCount": 70224,
+    "scannedCount": 80224,
     "duplicateIdCount": 0,
     "counts": {
       "emptyOrTooShort": 17,
       "overlong": 0,
-      "hasPlaceholders": 12722,
-      "malformedJson": 241,
-      "hasRawHtml": 24,
+      "hasPlaceholders": 13982,
+      "malformedJson": 254,
+      "hasRawHtml": 36,
       "missingAuthor": 31,
       "missingSourceUrl": 0
     },
@@ -199,6 +199,8 @@
         "gh-67859"
       ],
       "templateSamples": [
+        "gh-70411",
+        "gh-70333",
         "gh-60206",
         "gh-60209",
         "gh-60293",
@@ -216,9 +218,7 @@
         "gh-00237",
         "gh-00056",
         "gh-00145",
-        "gh-00098",
-        "gh-00262",
-        "gh-00188"
+        "gh-00098"
       ],
       "structuredJsonSamples": [
         "gh-00003",

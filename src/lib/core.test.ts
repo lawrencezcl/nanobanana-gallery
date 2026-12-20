@@ -1013,7 +1013,7 @@ test('resolveServerEntitlements, isSafePublicHttpsUrl, and mapStripeEventToPlanU
   assert.equal(refunded.status, 'canceled');
 });
 
-test('catalog-manifest.json and catalog-audit-report.json reconcile exact 70,224 single-source counts and NB3 expansion', async () => {
+test('catalog-manifest.json and catalog-audit-report.json reconcile exact 80,224 single-source counts and NB3 expansion', async () => {
   const fs = await import('node:fs');
   const path = await import('node:path');
   const manifestPath = path.resolve(process.cwd(), 'public/data/catalog-manifest.json');
@@ -1021,15 +1021,15 @@ test('catalog-manifest.json and catalog-audit-report.json reconcile exact 70,224
   const manifest = JSON.parse(fs.readFileSync(manifestPath, 'utf8'));
   const audit = JSON.parse(fs.readFileSync(auditPath, 'utf8'));
 
-  assert.equal(manifest.metrics.total_prompts, 70224);
-  assert.equal(manifest.metrics.published_prompts, 70224);
-  assert.equal(manifest.metrics.indexable_prompts, 70224);
-  assert.equal(manifest.metrics.verified_detail_pages, 70224);
+  assert.equal(manifest.metrics.total_prompts, 80224);
+  assert.equal(manifest.metrics.published_prompts, 80224);
+  assert.equal(manifest.metrics.indexable_prompts, 80224);
+  assert.equal(manifest.metrics.verified_detail_pages, 80224);
   assert.equal(manifest.metrics.suppressed_prompts, 0);
-  assert.equal(manifest.shards.length, 71);
-  assert.ok(manifest.modelCounts['nano-banana-3'] >= 44297);
+  assert.equal(manifest.shards.length, 81);
+  assert.ok(manifest.modelCounts['nano-banana-3'] >= 54297);
   assert.equal(audit.categoryIntegrity.matchesPublishedPrompts, true);
-  assert.equal(audit.categoryIntegrity.categorySum, 70224);
+  assert.equal(audit.categoryIntegrity.categorySum, 80224);
   assert.ok(audit.contentTypeCounts.ready_prompt > 0);
   assert.ok(audit.contentTypeCounts.template > 0);
   assert.ok(audit.contentTypeCounts.structured_prompt > 0);
@@ -1192,7 +1192,7 @@ test('PWA pure helpers classify platforms, enforce install banner cooldowns, and
   assert.equal(getDynamicThemeColor('dark'), '#08080A');
 });
 
-test('resolveShardNameFromIndex maps 100% of all 70,200 harvested prompt IDs in id-to-shard.json to their exact shard and returns null for unknown IDs', async () => {
+test('resolveShardNameFromIndex maps 100% of all 80,200 harvested prompt IDs in id-to-shard.json to their exact shard and returns null for unknown IDs', async () => {
   const fs = await import('node:fs');
   const path = await import('node:path');
   const { resolveShardNameFromIndex } = await import('./catalogLoader');
@@ -1202,7 +1202,7 @@ test('resolveShardNameFromIndex maps 100% of all 70,200 harvested prompt IDs in 
   const index = JSON.parse(fs.readFileSync(indexPath, 'utf8'));
   const manifest = JSON.parse(fs.readFileSync(manifestPath, 'utf8'));
 
-  assert.ok(fs.statSync(indexPath).size < 20 * 1024, 'id-to-shard.json must stay compact (<20 KB)');
+  assert.ok(fs.statSync(indexPath).size < 25 * 1024, 'id-to-shard.json must stay compact (<25 KB)');
   assert.equal(index.shards.length, manifest.shards.length);
 
   let verifiedCount = 0;
@@ -1216,12 +1216,13 @@ test('resolveShardNameFromIndex maps 100% of all 70,200 harvested prompt IDs in 
       verifiedCount += 1;
     }
   }
-  assert.equal(verifiedCount, 70200);
+  assert.equal(verifiedCount, 80200);
 
-  // Spot-check deep prompts & brand-new 70K NB3 prompts
+  // Spot-check deep prompts & brand-new 80K NB3 prompts
   assert.ok(resolveShardNameFromIndex(index, 'gh-12188'));
   assert.ok(resolveShardNameFromIndex(index, 'gh-50201'));
   assert.ok(resolveShardNameFromIndex(index, 'gh-70200'));
+  assert.ok(resolveShardNameFromIndex(index, 'gh-80200'));
 
   // Unknown / malformed IDs must return null
   assert.equal(resolveShardNameFromIndex(index, 'does-not-exist-999'), null);
