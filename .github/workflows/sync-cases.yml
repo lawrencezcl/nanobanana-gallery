@@ -22,16 +22,27 @@ jobs:
         with:
           node-version: '22'
 
+      - name: Install dependencies
+        run: npm install --legacy-peer-deps
+
       - name: Run 4h multi-repo GitHub scanner
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
         run: node scripts/scan-github.mjs
 
-      - name: Commit updated catalog shards & sync report
+      - name: Purge NSFW / Creem-noncompliant catalog records
+        run: node scripts/purge-nsfw-catalog.mjs
+
+      - name: Reconcile catalog manifest, audit report, sitemaps, and indexes
+        run: |
+          npx tsx scripts/audit-catalog.ts
+          node scripts/generate-seo-assets.mjs
+
+      - name: Commit updated catalog shards, denylist, sitemaps, and sync report
         run: |
           git config user.name "nanobanana-bot"
           git config user.email "bot@nanobanana.gallery"
-          git add public/data/
+          git add public/
           git diff --staged --quiet || git commit -m "chore(sync): 4h incremental GitHub catalog refresh"
           git push

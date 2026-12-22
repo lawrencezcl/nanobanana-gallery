@@ -15,6 +15,7 @@
 
 import fs from 'node:fs';
 import path from 'node:path';
+import { evaluateCatalogCompliance } from '../src/lib/nsfwCompliance.mjs';
 
 const SITE_URL = 'https://bananagallery.art';
 const INDEXNOW_KEY = 'f9a8e7c6b5d44a1290e3c8b7a6d5e4f3';
@@ -151,8 +152,14 @@ function main() {
   const byCategory = new Map();
   for (const cat of CATEGORIES) byCategory.set(cat.id, []);
 
+  const denylistPath = path.join(DATA_DIR, 'nsfw-denylist.json');
+  const denylist = fs.existsSync(denylistPath)
+    ? JSON.parse(fs.readFileSync(denylistPath, 'utf8'))
+    : null;
+
   for (const row of items) {
     if (!row?.id) continue;
+    if (evaluateCatalogCompliance(row, denylist).blocked) continue;
     const list = byCategory.get(row.cat) || byCategory.get(1);
     if (list) list.push(row);
   }

@@ -1,16 +1,5 @@
 import type { PromptCase } from '../types/case';
-
-const NSFW_BLOCKLIST = [
-  'nsfw',
-  'nude',
-  'nudity',
-  'explicit gore',
-  'hentai',
-  'pornographic',
-  '色情',
-  '裸露',
-  '血腥暴力',
-];
+import { evaluateCatalogCompliance } from './nsfwCompliance';
 
 /**
  * Computes Hamming distance between two 16-character hexadecimal 64-bit hashes.
@@ -118,6 +107,9 @@ export interface DraftCaseInput {
   height: number;
   phash: string;
   sourceUrl?: string;
+  title?: string;
+  imageUrl?: string;
+  id?: string;
 }
 
 export interface QualityGateResult {
@@ -144,10 +136,15 @@ export function evaluateQualityGate(draft: DraftCaseInput): QualityGateResult {
     reasons.push(`Resolution below 768px long edge (${longEdge}px)`);
   }
 
-  const lower = prompt.toLowerCase();
-  const matchedNsfw = NSFW_BLOCKLIST.find((term) => lower.includes(term));
-  if (matchedNsfw) {
-    reasons.push(`Blocked by NSFW screen (${matchedNsfw})`);
+  const compliance = evaluateCatalogCompliance({
+    id: draft.id,
+    title: draft.title,
+    promptText: prompt,
+    imageUrl: draft.imageUrl,
+    sourceUrl: draft.sourceUrl,
+  });
+  if (compliance.blocked) {
+    reasons.push(`Blocked by NSFW screen (${compliance.reason || 'compliance'})`);
   }
 
   return {

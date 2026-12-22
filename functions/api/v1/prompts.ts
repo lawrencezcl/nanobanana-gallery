@@ -165,7 +165,7 @@ export async function onRequestGet(context: PublicApiContext): Promise<Response>
         schemaVersion: '1.0',
         requestId,
         catalogVersion: manifest?.catalogVersion || 'v2.1',
-        publishedTotal: manifest?.metrics?.published_prompts || 80224,
+        publishedTotal: manifest?.metrics?.published_prompts || 80160,
         matchedInIndex: filtered.length,
         count: page.length,
         nextCursor,

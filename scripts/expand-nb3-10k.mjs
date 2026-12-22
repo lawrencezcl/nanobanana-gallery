@@ -19,17 +19,11 @@
 
 import fs from 'node:fs/promises';
 import path from 'node:path';
+import { evaluateCatalogCompliance } from '../src/lib/nsfwCompliance.mjs';
 
 const ADD_TARGET = 10000;
 const SHARD_SIZE = 1000;
 const MAX_CATEGORY_SHARE = 0.32;
-
-const NSFW_BLOCKLIST = [
-  'nsfw', 'nude', 'nudity', 'naked', 'explicit gore', 'hentai', 'pornographic',
-  'lingerie', 'bikini', 'cleavage', 'swimsuit', 'underwear', 'boudoir', 'seductive',
-  'corset', 'stockings', 'panties', 'bralette', '色情', '裸露', '血腥', '泳衣',
-  '内衣', '比基尼', '堕落', '丝袜', '情趣', '性感内', '蕾丝内', '吊带睡衣',
-];
 
 const BLOCKED_IMAGE_HOSTS = new Set([
   'camo.githubusercontent.com',
@@ -153,8 +147,7 @@ function isSafeAndValid(prompt, imageUrl) {
   if (!prompt || typeof prompt !== 'string') return false;
   const trimmed = prompt.trim();
   if (trimmed.length < 14) return false;
-  const lower = trimmed.toLowerCase();
-  if (NSFW_BLOCKLIST.some((w) => lower.includes(w))) return false;
+  if (evaluateCatalogCompliance({ p: trimmed, img: imageUrl }).blocked) return false;
   return true;
 }
 

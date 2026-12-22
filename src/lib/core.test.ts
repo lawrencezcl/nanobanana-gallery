@@ -1013,7 +1013,7 @@ test('resolveServerEntitlements, isSafePublicHttpsUrl, and mapStripeEventToPlanU
   assert.equal(refunded.status, 'canceled');
 });
 
-test('catalog-manifest.json and catalog-audit-report.json reconcile exact 80,224 single-source counts and NB3 expansion', async () => {
+test('catalog-manifest.json and catalog-audit-report.json reconcile exact 80,160 single-source counts after NSFW purge', async () => {
   const fs = await import('node:fs');
   const path = await import('node:path');
   const manifestPath = path.resolve(process.cwd(), 'public/data/catalog-manifest.json');
@@ -1021,15 +1021,15 @@ test('catalog-manifest.json and catalog-audit-report.json reconcile exact 80,224
   const manifest = JSON.parse(fs.readFileSync(manifestPath, 'utf8'));
   const audit = JSON.parse(fs.readFileSync(auditPath, 'utf8'));
 
-  assert.equal(manifest.metrics.total_prompts, 80224);
-  assert.equal(manifest.metrics.published_prompts, 80224);
-  assert.equal(manifest.metrics.indexable_prompts, 80224);
-  assert.equal(manifest.metrics.verified_detail_pages, 80224);
+  assert.equal(manifest.metrics.total_prompts, 80160);
+  assert.equal(manifest.metrics.published_prompts, 80160);
+  assert.equal(manifest.metrics.indexable_prompts, 80160);
+  assert.equal(manifest.metrics.verified_detail_pages, 80160);
   assert.equal(manifest.metrics.suppressed_prompts, 0);
   assert.equal(manifest.shards.length, 81);
-  assert.ok(manifest.modelCounts['nano-banana-3'] >= 54297);
+  assert.ok(manifest.modelCounts['nano-banana-3'] >= 54248);
   assert.equal(audit.categoryIntegrity.matchesPublishedPrompts, true);
-  assert.equal(audit.categoryIntegrity.categorySum, 80224);
+  assert.equal(audit.categoryIntegrity.categorySum, 80160);
   assert.ok(audit.contentTypeCounts.ready_prompt > 0);
   assert.ok(audit.contentTypeCounts.template > 0);
   assert.ok(audit.contentTypeCounts.structured_prompt > 0);
@@ -1192,7 +1192,7 @@ test('PWA pure helpers classify platforms, enforce install banner cooldowns, and
   assert.equal(getDynamicThemeColor('dark'), '#08080A');
 });
 
-test('resolveShardNameFromIndex maps 100% of all 80,200 harvested prompt IDs in id-to-shard.json to their exact shard and returns null for unknown IDs', async () => {
+test('resolveShardNameFromIndex maps 100% of all 80,136 harvested prompt IDs in id-to-shard.json to their exact shard and returns null for unknown IDs', async () => {
   const fs = await import('node:fs');
   const path = await import('node:path');
   const { resolveShardNameFromIndex } = await import('./catalogLoader');
@@ -1216,7 +1216,7 @@ test('resolveShardNameFromIndex maps 100% of all 80,200 harvested prompt IDs in 
       verifiedCount += 1;
     }
   }
-  assert.equal(verifiedCount, 80200);
+  assert.equal(verifiedCount, 80136);
 
   // Spot-check deep prompts & brand-new 80K NB3 prompts
   assert.ok(resolveShardNameFromIndex(index, 'gh-12188'));
@@ -1229,6 +1229,11 @@ test('resolveShardNameFromIndex maps 100% of all 80,200 harvested prompt IDs in 
   assert.equal(resolveShardNameFromIndex(index, 'gh-999999'), null);
   assert.equal(resolveShardNameFromIndex(index, 'gh-000001'), null);
   assert.equal(resolveShardNameFromIndex(index, ''), null);
+
+  // Removed NSFW permalinks must not resolve to a shard
+  assert.equal(resolveShardNameFromIndex(index, 'gh-01020'), null);
+  assert.equal(resolveShardNameFromIndex(index, 'gh-01027'), null);
+  assert.equal(resolveShardNameFromIndex(index, 'gh-54467'), null);
 });
 
 test('subscriptionLogic normalizes topics/cadence, evaluates daily & weekly schedules, selects topic prompts, and escapes email HTML safely', async () => {

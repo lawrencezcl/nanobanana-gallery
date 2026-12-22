@@ -1,0 +1,1250 @@
+{
+  "generatedAt": "2026-12-22T01:59:44.261Z",
+  "scannedHarvested": 80200,
+  "removedCount": 64,
+  "remainingHarvested": 80136,
+  "removed": [
+    {
+      "id": "gh-01020",
+      "shard": "shard-01.json",
+      "titleEn": "NSFW - 隐秘小便",
+      "titleZh": "NSFW - 隐秘小便",
+      "imageUrl": "https://pbs.twimg.com/media/GzKbOPTbcAAZJZ4.jpg",
+      "promptHash": "a8c21dca4bbf4013"
+    },
+    {
+      "id": "gh-01027",
+      "shard": "shard-01.json",
+      "titleEn": "NSFW - 枕头遮挡",
+      "titleZh": "NSFW - 枕头遮挡",
+      "imageUrl": "https://pbs.twimg.com/media/GzLGFVPagAAKBtP.jpg",
+      "promptHash": "3fa2646a48b6bf60"
+    },
+    {
+      "id": "gh-01918",
+      "shard": "shard-02.json",
+      "titleEn": "健身房喝水",
+      "titleZh": "健身房喝水",
+      "imageUrl": "https://cdn.jsdelivr.net/gh/glidea/banana-prompt-quicker@main/images/jianshenfang.jpg",
+      "promptHash": "971d188001b28532"
+    },
+    {
+      "id": "gh-01928",
+      "shard": "shard-02.json",
+      "titleEn": "COSER转真实人像摄影",
+      "titleZh": "COSER转真实人像摄影",
+      "imageUrl": "https://cdn.jsdelivr.net/gh/glidea/banana-prompt-quicker@main/images/coser_realistic_photography.jpg",
+      "promptHash": "c5f92d73532d3473"
+    },
+    {
+      "id": "gh-04546",
+      "shard": "shard-04.json",
+      "titleEn": "Candid Bedroom Mirror Selfie with Bandeau Top",
+      "titleZh": "Candid Bedroom Mirror Selfie with Bandeau Top",
+      "imageUrl": "https://cdn.gptimagehub.com/prompts/oss/ym-mm-12024-69f308c84b.webp",
+      "promptHash": "e3cc2b704624e115"
+    },
+    {
+      "id": "gh-04701",
+      "shard": "shard-05.json",
+      "titleEn": "Deck Action Pose with Thigh Holster",
+      "titleZh": "Deck Action Pose with Thigh Holster",
+      "imageUrl": "https://cdn.gptimagehub.com/prompts/oss/ym-mm-10728-a04d16db69.webp",
+      "promptHash": "f3606c19ee68ad45"
+    },
+    {
+      "id": "gh-05413",
+      "shard": "shard-05.json",
+      "titleEn": "Curvaceous Mature Chinese Model in Swimwear",
+      "titleZh": "Curvaceous Mature Chinese Model in Swimwear",
+      "imageUrl": "https://cdn.gptimagehub.com/prompts/oss/ym-g2-21876-794ffe596f.webp",
+      "promptHash": "dbcb9ecc40a7d6f7"
+    },
+    {
+      "id": "gh-08374",
+      "shard": "shard-08.json",
+      "titleEn": "保持人物面部特征和发型。夏日多巴胺清新风格，竖版拼贴画。模特穿着明亮的泳装或沙滩装，头戴彩…",
+      "titleZh": "夏日多巴胺清新风格",
+      "imageUrl": "https://cdn.jsdelivr.net/gh/songguoxs/gpt4o-image-prompts@master/images/778.jpeg",
+      "promptHash": "acf892b42dd9a3cc"
+    },
+    {
+      "id": "gh-09333",
+      "shard": "shard-09.json",
+      "titleEn": "泳装时尚杂志广告页面，日本成熟模特，S型曲线。变换姿势和风格，九宫格展示，保持人物面部一致性",
+      "titleZh": "泳装杂志九宫格广告页",
+      "imageUrl": "https://cdn.jsdelivr.net/gh/freestylefly/awesome-gpt-image-2@main/data/images/case467.jpg",
+      "promptHash": "22c0062e77eb3eb9"
+    },
+    {
+      "id": "gh-10884",
+      "shard": "shard-11.json",
+      "titleEn": "Editorial Squat Portrait in Navy Swimsuit",
+      "titleZh": "Editorial Squat Portrait in Navy Swimsuit",
+      "imageUrl": "https://cdn.gptimagehub.com/prompts/oss/ym-mm-8178-4a168e4ea4.webp",
+      "promptHash": "d26ff9639b30eb25"
+    },
+    {
+      "id": "gh-15691",
+      "shard": "shard-16.json",
+      "titleEn": "Dreamy Silk Qipao Boudoir Portrait",
+      "titleZh": "Dreamy Silk Qipao Boudoir Portrait",
+      "imageUrl": "https://cdn.gptimagehub.com/prompts/oss/ym-g2-33154-d3d4595c17.webp",
+      "promptHash": "4488fe4a88765815"
+    },
+    {
+      "id": "gh-19699",
+      "shard": "shard-20.json",
+      "titleEn": "Themed Swimwear Fashion Design Board",
+      "titleZh": "Themed Swimwear Fashion Design Board",
+      "imageUrl": "https://cdn.gptimagehub.com/prompts/oss/ym-g2-21084-208ac2f2aa.webp",
+      "promptHash": "1202c725cbc54c7d"
+    },
+    {
+      "id": "gh-22193",
+      "shard": "shard-22.json",
+      "titleEn": "Bohemian Travel Swimsuit Editorial",
+      "titleZh": "Bohemian Travel Swimsuit Editorial",
+      "imageUrl": "https://cms-assets.youmind.com/media/1788423031687_4f07j6_HRLUEGdaMAA8d86.jpg",
+      "promptHash": "e09dda6894e57c8d"
+    },
+    {
+      "id": "gh-29741",
+      "shard": "shard-30.json",
+      "titleEn": "Intimate Low-Key Portrait in Rustic Lodge",
+      "titleZh": "Intimate Low-Key Portrait in Rustic Lodge",
+      "imageUrl": "https://cms-assets.youmind.com/media/1767167025118_yxqn7i_G9Qiw3YXgAAbbJx.jpg",
+      "promptHash": "69e4decdf3508340"
+    },
+    {
+      "id": "gh-32734",
+      "shard": "shard-33.json",
+      "titleEn": "Swimwear Buying Guide Editorial Poster",
+      "titleZh": "Swimwear Buying Guide Editorial Poster",
+      "imageUrl": "https://cdn.gptimagehub.com/prompts/oss/ym-g2-20856-1a871004da.webp",
+      "promptHash": "53eecb8f7873a576"
+    },
+    {
+      "id": "gh-34469",
+      "shard": "shard-34.json",
+      "titleEn": "Rainy Schoolgirl Photo Diary Collage",
+      "titleZh": "Rainy Schoolgirl Photo Diary Collage",
+      "imageUrl": "https://cms-assets.youmind.com/media/1784537342803_gls07u_HNlL9OYa4AAatK5.jpg",
+      "promptHash": "14dc9c8a910dccac"
+    },
+    {
+      "id": "gh-37916",
+      "shard": "shard-38.json",
+      "titleEn": "提示词： 生成一张 16:9 横版 的高信息量「泳装选购图鉴｜下水款」海报。 整体风格为 …",
+      "titleZh": "提示词： 生成一张 16:9 横版 的高信息量「泳装选购图鉴｜下水款」海报。 整体风格为 …",
+      "imageUrl": "https://cms-assets.youmind.com/media/1779008266032_paywkt_HIcAUV3bIAEJ5RC.jpg",
+      "promptHash": "73cfa1e000f41581"
+    },
+    {
+      "id": "gh-39458",
+      "shard": "shard-39.json",
+      "titleEn": "Exaggerated Hourglass Mirror Selfie with Gude…",
+      "titleZh": "Exaggerated Hourglass Mirror Selfie with Gude…",
+      "imageUrl": "https://cms-assets.youmind.com/media/1769581977805_q3hlan_G_qpAUpW8AAQoL-.jpg",
+      "promptHash": "0be948fd41653ec7"
+    },
+    {
+      "id": "gh-42309",
+      "shard": "shard-42.json",
+      "titleEn": "Candid Restaurant Portrait of Woman in 'Thank…",
+      "titleZh": "Candid Restaurant Portrait of Woman in 'Thank…",
+      "imageUrl": "https://cms-assets.youmind.com/media/1773124345124_wthhy2_HC_wuy5aMAEylGB.jpg",
+      "promptHash": "4f8415880f6eb933"
+    },
+    {
+      "id": "gh-44956",
+      "shard": "shard-45.json",
+      "titleEn": "Luxury Yacht Resort Editorial",
+      "titleZh": "Luxury Yacht Resort Editorial",
+      "imageUrl": "https://cms-assets.youmind.com/media/1777274454803_uq4dy5_HG3e9wLaMAAllMI.jpg",
+      "promptHash": "f485d9b90e87b26d"
+    },
+    {
+      "id": "gh-45125",
+      "shard": "shard-45.json",
+      "titleEn": "Illustration Generation: Free the Nipple Theme",
+      "titleZh": "Illustration Generation: Free the Nipple Theme",
+      "imageUrl": "https://cms-assets.youmind.com/media/1769063248691_hhblhd_G_MEaombcAA8vET.jpg",
+      "promptHash": "2fc372671c9cc310"
+    },
+    {
+      "id": "gh-45580",
+      "shard": "shard-45.json",
+      "titleEn": "Boudoir Lifestyle Film Portrait",
+      "titleZh": "Boudoir Lifestyle Film Portrait",
+      "imageUrl": "https://cms-assets.youmind.com/media/1785143496033_6sod23_HNygB5CXAAAf-SL.jpg",
+      "promptHash": "9b48f06235cc8dfe"
+    },
+    {
+      "id": "gh-47220",
+      "shard": "shard-47.json",
+      "titleEn": "iPhone Photo Dump Concert Collage",
+      "titleZh": "iPhone Photo Dump Concert Collage",
+      "imageUrl": "https://cms-assets.youmind.com/media/1774939629600_b7z0rw_HEqS928acAEdnXu.jpg",
+      "promptHash": "be6ad5d9bbae102e"
+    },
+    {
+      "id": "gh-48647",
+      "shard": "shard-49.json",
+      "titleEn": "Candid Mirror Selfie with Visible Thong Waist…",
+      "titleZh": "Candid Mirror Selfie with Visible Thong Waist…",
+      "imageUrl": "https://cms-assets.youmind.com/media/1773383480771_l70i63_HDM8666bQAAenwd.jpg",
+      "promptHash": "ae42806ec8107acb"
+    },
+    {
+      "id": "gh-52749",
+      "shard": "shard-52.json",
+      "titleEn": "宝玉老师夏日多巴胺清新风格提示词",
+      "titleZh": "宝玉老师夏日多巴胺清新风格提示词",
+      "imageUrl": "https://img1.aiart.pics/images/prompts/20251208/jia-yu-lao-shi-summer-dopamine-fresh-style-prompt-1.jpg",
+      "promptHash": "42fbdcf4ad33437e"
+    },
+    {
+      "id": "gh-53325",
+      "shard": "shard-53.json",
+      "titleEn": "Something is cooking in kitchen Nano banana p…",
+      "titleZh": "Something is cooking in kitchen Nano banana p…",
+      "imageUrl": "https://pbs.twimg.com/media/HGxSnl8bMAAMpjy.jpg",
+      "promptHash": "b0610226c0ecd27a"
+    },
+    {
+      "id": "gh-53466",
+      "shard": "shard-53.json",
+      "titleEn": "9宫格裸感3D玩法分享",
+      "titleZh": "9宫格裸感3D玩法分享",
+      "imageUrl": "https://img1.aiart.pics/images/prompts/20251215/9-grid-nudity-3d-gameplay-share-1.jpg",
+      "promptHash": "4dcdb55448434f13"
+    },
+    {
+      "id": "gh-54206",
+      "shard": "shard-54.json",
+      "titleEn": "萌萌宇宙系列私房写真-守护圣女",
+      "titleZh": "萌萌宇宙系列私房写真-守护圣女",
+      "imageUrl": "https://img1.aiart.pics/images/prompts/20251213/cute-universe-series-private-photo-guardian-maiden-1.jpg",
+      "promptHash": "e5f1d59033755e64"
+    },
+    {
+      "id": "gh-54463",
+      "shard": "shard-54.json",
+      "titleEn": "谷歌纳米香蕉：自然户外环境下的艾玛·沃森摄影，隐晦描绘",
+      "titleZh": "谷歌纳米香蕉：自然户外环境下的艾玛·沃森摄影，隐晦描绘",
+      "imageUrl": "https://img1.aiart.pics/images/prompts/20251208/google-nano-banana-photography-of-emma-watson-in-a-natural-outdoor-setting-discreetly-depicting-1.jpg",
+      "promptHash": "ef5d05519ee2b41e"
+    },
+    {
+      "id": "gh-54467",
+      "shard": "shard-54.json",
+      "titleEn": "纳米香蕉NSFW提示工程：坐在白色床上的小枕头",
+      "titleZh": "纳米香蕉NSFW提示工程：坐在白色床上的小枕头",
+      "imageUrl": "https://img1.aiart.pics/images/prompts/20251208/nano-banana-nsfw-prompt-engineering-sitting-on-a-white-bed-with-a-tiny-pillow-1.jpg",
+      "promptHash": "e96fc05e7719ba4a"
+    },
+    {
+      "id": "gh-54469",
+      "shard": "shard-54.json",
+      "titleEn": "白いトリムビキニ：海滩上的年轻日本女性",
+      "titleZh": "白いトリムビキニ：海滩上的年轻日本女性",
+      "imageUrl": "https://img1.aiart.pics/images/prompts/20251208/white-trim-bikini-young-japanese-woman-on-the-beach-1.png",
+      "promptHash": "71b714ebae23cbed"
+    },
+    {
+      "id": "gh-56286",
+      "shard": "shard-56.json",
+      "titleEn": "Sydney Sweeney & Kylie Jenner 3AM Poolside Vi…",
+      "titleZh": "Sydney Sweeney & Kylie Jenner 3AM Poolside Vi…",
+      "imageUrl": "https://pbs.twimg.com/media/HDvVigrbEAAwJBf.jpg",
+      "promptHash": "632f6e97b9d5c881"
+    },
+    {
+      "id": "gh-60980",
+      "shard": "shard-61.json",
+      "titleEn": "Red-Haired Beauty in Midnight Boudoir",
+      "titleZh": "红发佳人夜闺秘影",
+      "imageUrl": "https://huggingface.co/datasets/Goku-OpenLab/nano-banana-pro-prompts-datasets/resolve/main/nano-banana-pro/images/3/NB_18678_0.jpg",
+      "promptHash": "40aa4eef0087bb61"
+    },
+    {
+      "id": "gh-61707",
+      "shard": "shard-61.json",
+      "titleEn": "Morning Light Boudoir Portraits",
+      "titleZh": "晨光美人私房写真",
+      "imageUrl": "https://huggingface.co/datasets/Goku-OpenLab/nano-banana-pro-prompts-datasets/resolve/main/nano-banana-pro/images/4/NB_20775_0.jpg",
+      "promptHash": "7bd02e16cd89bbe1"
+    },
+    {
+      "id": "gh-61840",
+      "shard": "shard-61.json",
+      "titleEn": "Cinematic Ocean Swimsuit Portrait",
+      "titleZh": "碧海泳装写真",
+      "imageUrl": "https://huggingface.co/datasets/Goku-OpenLab/nano-banana-pro-prompts-datasets/resolve/main/nano-banana-pro/images/4/NB_23669_0.jpg",
+      "promptHash": "e7a51c99d529a578"
+    },
+    {
+      "id": "gh-62296",
+      "shard": "shard-62.json",
+      "titleEn": "Seductive Cupid Beauty Portrait",
+      "titleZh": "魅惑丘比特写真",
+      "imageUrl": "https://huggingface.co/datasets/Goku-OpenLab/nano-banana-pro-prompts-datasets/resolve/main/nano-banana-pro/images/4/NB_23246_0.jpg",
+      "promptHash": "53a83df9ed7fe871"
+    },
+    {
+      "id": "gh-62452",
+      "shard": "shard-62.json",
+      "titleEn": "Neon Baddie Bedroom Selfie",
+      "titleZh": "霓虹少女私房自拍",
+      "imageUrl": "https://huggingface.co/datasets/Goku-OpenLab/nano-banana-pro-prompts-datasets/resolve/main/nano-banana-pro/images/4/NB_23109_0.jpg",
+      "promptHash": "e10d7f08ab47735b"
+    },
+    {
+      "id": "gh-62995",
+      "shard": "shard-63.json",
+      "titleEn": "Free the Nipples Illustration Art",
+      "titleZh": "解放 nipples 插画",
+      "imageUrl": "https://huggingface.co/datasets/Goku-OpenLab/nano-banana-pro-prompts-datasets/resolve/main/nano-banana-pro/images/2/NB_13873_0.jpg",
+      "promptHash": "4f85bd911ca2b616"
+    },
+    {
+      "id": "gh-63081",
+      "shard": "shard-63.json",
+      "titleEn": "Japanese Woman Hanging Laundry on Balcony",
+      "titleZh": "阳台晾衣日常",
+      "imageUrl": "https://huggingface.co/datasets/Goku-OpenLab/nano-banana-pro-prompts-datasets/resolve/main/nano-banana-pro/images/3/NB_19648_0.jpeg",
+      "promptHash": "c7533523cfe38456"
+    },
+    {
+      "id": "gh-63161",
+      "shard": "shard-63.json",
+      "titleEn": "Elegant Pink Dress Portrait",
+      "titleZh": "缎光粉裙私房写真",
+      "imageUrl": "https://huggingface.co/datasets/Goku-OpenLab/nano-banana-pro-prompts-datasets/resolve/main/nano-banana-pro/images/5/NB_25372_0.jpg",
+      "promptHash": "a5f059208f204e34"
+    },
+    {
+      "id": "gh-63321",
+      "shard": "shard-63.json",
+      "titleEn": "Body Freedom Art Expression",
+      "titleZh": "自由身体艺术表达",
+      "imageUrl": "https://huggingface.co/datasets/Goku-OpenLab/nano-banana-pro-prompts-datasets/resolve/main/nano-banana-pro/images/3/NB_19469_0.jpg",
+      "promptHash": "ed4b60a3d44d46ef"
+    },
+    {
+      "id": "gh-63404",
+      "shard": "shard-63.json",
+      "titleEn": "Female Anatomy Reference Four Views",
+      "titleZh": "四视图女性人体参考",
+      "imageUrl": "https://huggingface.co/datasets/Goku-OpenLab/nano-banana-pro-prompts-datasets/resolve/main/nano-banana-pro/images/3/NB_16654_0.png",
+      "promptHash": "a640429a32f2d413"
+    },
+    {
+      "id": "gh-63598",
+      "shard": "shard-63.json",
+      "titleEn": "Late Night Bedroom Selfie",
+      "titleZh": "深夜卧室自拍",
+      "imageUrl": "https://huggingface.co/datasets/Goku-OpenLab/nano-banana-pro-prompts-datasets/resolve/main/nano-banana-pro/images/4/NB_22031_0.jpg",
+      "promptHash": "8cb8890a50ca4899"
+    },
+    {
+      "id": "gh-64811",
+      "shard": "shard-64.json",
+      "titleEn": "Redhead Schoolgirl Mirror Temptation",
+      "titleZh": "红发学姐镜中诱惑",
+      "imageUrl": "https://huggingface.co/datasets/Goku-OpenLab/nano-banana-pro-prompts-datasets/resolve/main/nano-banana-pro/images/4/NB_23966_0.jpg",
+      "promptHash": "d19e3da939511544"
+    },
+    {
+      "id": "gh-65253",
+      "shard": "shard-65.json",
+      "titleEn": "Hotel Mirror Selfie Vibe",
+      "titleZh": "酒店镜前自拍辣妹",
+      "imageUrl": "https://huggingface.co/datasets/Goku-OpenLab/nano-banana-pro-prompts-datasets/resolve/main/nano-banana-pro/images/3/NB_17822_0.jpg",
+      "promptHash": "34eb04358e969f8b"
+    },
+    {
+      "id": "gh-66125",
+      "shard": "shard-66.json",
+      "titleEn": "Seductive Red Robe Mirror Selfie",
+      "titleZh": "红袍镜前魅影自拍",
+      "imageUrl": "https://huggingface.co/datasets/Goku-OpenLab/nano-banana-pro-prompts-datasets/resolve/main/nano-banana-pro/images/4/NB_22735_0.jpg",
+      "promptHash": "a59171bba0e21822"
+    },
+    {
+      "id": "gh-66765",
+      "shard": "shard-66.json",
+      "titleEn": "Seductive Ribbed Knit Portrait",
+      "titleZh": "回眸紧身衣美人",
+      "imageUrl": "https://huggingface.co/datasets/Goku-OpenLab/nano-banana-pro-prompts-datasets/resolve/main/nano-banana-pro/images/3/NB_16600_0.jpg",
+      "promptHash": "aa1639aad806891d"
+    },
+    {
+      "id": "gh-66886",
+      "shard": "shard-67.json",
+      "titleEn": "Platinum Beauty Seductive Back View",
+      "titleZh": "铂发美人背影诱惑",
+      "imageUrl": "https://huggingface.co/datasets/Goku-OpenLab/nano-banana-pro-prompts-datasets/resolve/main/nano-banana-pro/images/3/NB_19214_0.jpg",
+      "promptHash": "10ba3dcad3771de4"
+    },
+    {
+      "id": "gh-68087",
+      "shard": "shard-68.json",
+      "titleEn": "Intimate Lovers Under Ancient Arch",
+      "titleZh": "拱门下的亲密恋人",
+      "imageUrl": "https://huggingface.co/datasets/Goku-OpenLab/nano-banana-pro-prompts-datasets/resolve/main/nano-banana-pro/images/4/NB_20921_0.jpg",
+      "promptHash": "5f7996091414770f"
+    },
+    {
+      "id": "gh-68261",
+      "shard": "shard-68.json",
+      "titleEn": "Silver Hair Mirror Selfie Style",
+      "titleZh": "银发辣妹镜前自拍",
+      "imageUrl": "https://huggingface.co/datasets/Goku-OpenLab/nano-banana-pro-prompts-datasets/resolve/main/nano-banana-pro/images/4/NB_20784_0.jpg",
+      "promptHash": "fed66c28e1727887"
+    },
+    {
+      "id": "gh-68496",
+      "shard": "shard-68.json",
+      "titleEn": "Poolside Bikini Girl Cinematic Shot",
+      "titleZh": "泳池比基尼少女",
+      "imageUrl": "https://huggingface.co/datasets/Goku-OpenLab/nano-banana-pro-prompts-datasets/resolve/main/nano-banana-pro/images/4/NB_23573_0.jpg",
+      "promptHash": "2c20558f969f3c2f"
+    },
+    {
+      "id": "gh-68542",
+      "shard": "shard-68.json",
+      "titleEn": "Velvet Glow Boudoir Selfie",
+      "titleZh": "丝绒暖光私房自拍",
+      "imageUrl": "https://huggingface.co/datasets/Goku-OpenLab/nano-banana-pro-prompts-datasets/resolve/main/nano-banana-pro/images/3/NB_17816_0.jpg",
+      "promptHash": "9bc39dabe8dfd3c7"
+    },
+    {
+      "id": "gh-71280",
+      "shard": "shard-71.json",
+      "titleEn": "Hourglass Beachwear Editorial",
+      "titleZh": "沙漏曲线泳装大片",
+      "imageUrl": "https://huggingface.co/datasets/Goku-OpenLab/gpt-image-2-prompts-datasets/resolve/main/gpt-image-2/images/2/GI2_13108_0.jpg",
+      "promptHash": "bb1ff4fe18507054"
+    },
+    {
+      "id": "gh-72577",
+      "shard": "shard-72.json",
+      "titleEn": "Swimwear Fashion Quad Grid Editorial",
+      "titleZh": "泳装时尚四宫格大片",
+      "imageUrl": "https://huggingface.co/datasets/Goku-OpenLab/gpt-image-2-prompts-datasets/resolve/main/gpt-image-2/images/2/GI2_14590_0.jpg",
+      "promptHash": "3f7917924df3802e"
+    },
+    {
+      "id": "gh-73991",
+      "shard": "shard-73.json",
+      "titleEn": "Vintage Bedroom Seductive Portrait",
+      "titleZh": "复古卧室性感少女",
+      "imageUrl": "https://huggingface.co/datasets/Goku-OpenLab/nano-banana-pro-prompts-datasets/resolve/main/nano-banana-pro/images/4/NB_20535_0.jpg",
+      "promptHash": "09a4b4cfbfd30e66"
+    },
+    {
+      "id": "gh-74036",
+      "shard": "shard-74.json",
+      "titleEn": "Female Four View Reference Sheet",
+      "titleZh": "女性四视图参考",
+      "imageUrl": "https://huggingface.co/datasets/Goku-OpenLab/nano-banana-pro-prompts-datasets/resolve/main/nano-banana-pro/images/4/NB_20346_0.jpg",
+      "promptHash": "2f95109fe92cb549"
+    },
+    {
+      "id": "gh-75881",
+      "shard": "shard-75.json",
+      "titleEn": "Subway Upskirt Photography Crime",
+      "titleZh": "地铁偷拍引众怒",
+      "imageUrl": "https://huggingface.co/datasets/Goku-OpenLab/gpt-image-2-prompts-datasets/resolve/main/gpt-image-2/images/0/GI2_02532_0.jpg",
+      "promptHash": "fad32d65d4783731"
+    },
+    {
+      "id": "gh-75965",
+      "shard": "shard-75.json",
+      "titleEn": "Lingerie Catalog Photo Collection",
+      "titleZh": "内衣目录写真集",
+      "imageUrl": "https://huggingface.co/datasets/Goku-OpenLab/gpt-image-2-prompts-datasets/resolve/main/gpt-image-2/images/0/GI2_02259_0.jpg",
+      "promptHash": "1275c2f6d8f64cd8"
+    },
+    {
+      "id": "gh-77144",
+      "shard": "shard-77.json",
+      "titleEn": "Pink Bikini Starfish Sunset",
+      "titleZh": "粉色比基尼与海星",
+      "imageUrl": "https://huggingface.co/datasets/Goku-OpenLab/gpt-image-2-prompts-datasets/resolve/main/gpt-image-2/images/2/GI2_10165_0.jpg",
+      "promptHash": "90c716c2c1ac3609"
+    },
+    {
+      "id": "gh-77332",
+      "shard": "shard-77.json",
+      "titleEn": "Luxury Swimwear Art Vision",
+      "titleZh": "奢华泳装艺术视界",
+      "imageUrl": "https://huggingface.co/datasets/Goku-OpenLab/gpt-image-2-prompts-datasets/resolve/main/gpt-image-2/images/3/GI2_18934_0.png",
+      "promptHash": "6fef8785fa1b18c3"
+    },
+    {
+      "id": "gh-79152",
+      "shard": "shard-79.json",
+      "titleEn": "Seductive Kang Min by Candlelight",
+      "titleZh": "妖妇康敏烛光魅惑",
+      "imageUrl": "https://huggingface.co/datasets/Goku-OpenLab/gpt-image-2-prompts-datasets/resolve/main/gpt-image-2/images/2/GI2_14634_0.jpeg",
+      "promptHash": "b4f730f3baa820b1"
+    },
+    {
+      "id": "gh-79897",
+      "shard": "shard-79.json",
+      "titleEn": "Vintage Boudoir Fashion Editorial",
+      "titleZh": "复古闺房时尚大片",
+      "imageUrl": "https://huggingface.co/datasets/Goku-OpenLab/nano-banana-pro-prompts-datasets/resolve/main/nano-banana-pro/images/4/NB_23956_0.jpg",
+      "promptHash": "12ee2326dbdbadf5"
+    },
+    {
+      "id": "gh-80030",
+      "shard": "shard-80.json",
+      "titleEn": "Swimwear Guide Water Ready",
+      "titleZh": "泳装选购图鉴下水款",
+      "imageUrl": "https://huggingface.co/datasets/Goku-OpenLab/gpt-image-2-prompts-datasets/resolve/main/gpt-image-2/images/0/GI2_01215_0.jpg",
+      "promptHash": "573fb2f642634e8e"
+    },
+    {
+      "id": "gh-80098",
+      "shard": "shard-80.json",
+      "titleEn": "Intimate Silk Portrait Glow",
+      "titleZh": "清冷柔光私房写真",
+      "imageUrl": "https://huggingface.co/datasets/Goku-OpenLab/gpt-image-2-prompts-datasets/resolve/main/gpt-image-2/images/2/GI2_14234_0.jpg",
+      "promptHash": "4b6bdd255dd4488d"
+    }
+  ],
+  "borderlineCount": 3051,
+  "borderlineSample": [
+    {
+      "id": "gh-70333",
+      "titleEn": "酒红压纹上的金色双 C 徽章",
+      "titleZh": "酒红压纹上的金色双 C 徽章",
+      "reason": "intimate:intimate",
+      "matches": [
+        "intimate:intimate"
+      ]
+    },
+    {
+      "id": "gh-60204",
+      "titleEn": "Colorizing a school-uniform manga spread",
+      "titleZh": "给校服少女漫画跨页上色",
+      "reason": "schoolgirl:校服少女",
+      "matches": [
+        "schoolgirl:校服少女"
+      ]
+    },
+    {
+      "id": "gh-60262",
+      "titleEn": "A candlelit steakhouse date",
+      "titleZh": "牛排馆里的烛光约会",
+      "reason": "intimate:Intimate",
+      "matches": [
+        "intimate:Intimate"
+      ]
+    },
+    {
+      "id": "gh-50318",
+      "titleEn": "Sunlit Scandinavian knitwear portrait",
+      "titleZh": "Sunlit Scandinavian knitwear portrait",
+      "reason": "intimate:intimate",
+      "matches": [
+        "intimate:intimate"
+      ]
+    },
+    {
+      "id": "gh-50413",
+      "titleEn": "Spring School Romance Manga Page",
+      "titleZh": "Spring School Romance Manga Page",
+      "reason": "schoolgirl:schoolgirl",
+      "matches": [
+        "schoolgirl:schoolgirl"
+      ]
+    },
+    {
+      "id": "gh-50454",
+      "titleEn": "Cozy Beer Toast with Oden",
+      "titleZh": "Cozy Beer Toast with Oden",
+      "reason": "intimate:intimate",
+      "matches": [
+        "intimate:intimate"
+      ]
+    },
+    {
+      "id": "gh-50452",
+      "titleEn": "Anime Park Date Illustration",
+      "titleZh": "Anime Park Date Illustration",
+      "reason": "intimate:intimate",
+      "matches": [
+        "intimate:intimate"
+      ]
+    },
+    {
+      "id": "gh-50266",
+      "titleEn": "欧式图书室里的烛光晚宴（模型对照）",
+      "titleZh": "欧式图书室里的烛光晚宴（模型对照）",
+      "reason": "intimate:intimate",
+      "matches": [
+        "intimate:intimate"
+      ]
+    },
+    {
+      "id": "gh-00126",
+      "titleEn": "Unretouched Window-Light Editorial Portrait",
+      "titleZh": "自然窗光无磨皮人物肖像（拒绝塑料感）",
+      "reason": "intimate:Intimate",
+      "matches": [
+        "intimate:Intimate"
+      ]
+    },
+    {
+      "id": "gh-00161",
+      "titleEn": "Film portrait by a tram window",
+      "titleZh": "Film portrait by a tram window",
+      "reason": "intimate:intimate",
+      "matches": [
+        "intimate:intimate"
+      ]
+    },
+    {
+      "id": "gh-00178",
+      "titleEn": "Create ornate gothic lace lettering",
+      "titleZh": "哥特蕾丝黑体字图案",
+      "reason": "see-through:see-through",
+      "matches": [
+        "see-through:see-through"
+      ]
+    },
+    {
+      "id": "gh-00181",
+      "titleEn": "Relight a Tokyo jazz bar with four generated …",
+      "titleZh": "Relight a Tokyo jazz bar with four generated …",
+      "reason": "intimate:intimate",
+      "matches": [
+        "intimate:intimate"
+      ]
+    },
+    {
+      "id": "gh-00447",
+      "titleEn": "90s Mediterranean Summer Film Aesthetic",
+      "titleZh": "90s Mediterranean Summer Film Aesthetic",
+      "reason": "intimate:intimate",
+      "matches": [
+        "intimate:intimate"
+      ]
+    },
+    {
+      "id": "gh-00477",
+      "titleEn": "Luxury Hand Cream Bottle with Cherries Produc…",
+      "titleZh": "Luxury Hand Cream Bottle with Cherries Produc…",
+      "reason": "sensual-fashion:sensual",
+      "matches": [
+        "sensual-fashion:sensual"
+      ]
+    },
+    {
+      "id": "gh-00478",
+      "titleEn": "Intimate Close-Ups of Sadie Sink and Natalia …",
+      "titleZh": "Intimate Close-Ups of Sadie Sink and Natalia …",
+      "reason": "intimate:Intimate",
+      "matches": [
+        "intimate:Intimate"
+      ]
+    },
+    {
+      "id": "gh-00484",
+      "titleEn": "Young Girl in Cream Hoodie with Winged Eyelin…",
+      "titleZh": "Young Girl in Cream Hoodie with Winged Eyelin…",
+      "reason": "intimate:intimate",
+      "matches": [
+        "intimate:intimate"
+      ]
+    },
+    {
+      "id": "gh-00505",
+      "titleEn": "Futuristic Editorial Poster with Split Lighti…",
+      "titleZh": "Futuristic Editorial Poster with Split Lighti…",
+      "reason": "cleavage:deep v",
+      "matches": [
+        "cleavage:deep v"
+      ]
+    },
+    {
+      "id": "gh-00608",
+      "titleEn": "Black-and-White High Fashion Jewelry Editorial",
+      "titleZh": "Black-and-White High Fashion Jewelry Editorial",
+      "reason": "intimate:Intimate",
+      "matches": [
+        "intimate:Intimate"
+      ]
+    },
+    {
+      "id": "gh-00625",
+      "titleEn": "Golden Hour Cinematic Portrait of a Red-Haire…",
+      "titleZh": "Golden Hour Cinematic Portrait of a Red-Haire…",
+      "reason": "intimate:intimate",
+      "matches": [
+        "intimate:intimate"
+      ]
+    },
+    {
+      "id": "gh-00647",
+      "titleEn": "Nocturnal Fashion Portrait in Black Wool Coat",
+      "titleZh": "Nocturnal Fashion Portrait in Black Wool Coat",
+      "reason": "intimate:Intimate",
+      "matches": [
+        "intimate:Intimate"
+      ]
+    },
+    {
+      "id": "gh-00738",
+      "titleEn": "Playful High Kick with Sparkling Eyes",
+      "titleZh": "Playful High Kick with Sparkling Eyes",
+      "reason": "schoolgirl:schoolgirl",
+      "matches": [
+        "schoolgirl:schoolgirl"
+      ]
+    },
+    {
+      "id": "gh-00769",
+      "titleEn": "Golden Hour Portrait Collage",
+      "titleZh": "Golden Hour Portrait Collage",
+      "reason": "intimate:intimate",
+      "matches": [
+        "intimate:intimate"
+      ]
+    },
+    {
+      "id": "gh-00837",
+      "titleEn": "Trio Mirror Selfie with Victoria Justice and …",
+      "titleZh": "Trio Mirror Selfie with Victoria Justice and …",
+      "reason": "cleavage:Deep V",
+      "matches": [
+        "cleavage:Deep V"
+      ]
+    },
+    {
+      "id": "gh-00948",
+      "titleEn": "Eclipse Embrace on the Shore",
+      "titleZh": "Eclipse Embrace on the Shore",
+      "reason": "intimate:intimate",
+      "matches": [
+        "intimate:intimate"
+      ]
+    },
+    {
+      "id": "gh-00976",
+      "titleEn": "Serene Fashion Editorial with Coffee and Phone",
+      "titleZh": "Serene Fashion Editorial with Coffee and Phone",
+      "reason": "cleavage:deep V",
+      "matches": [
+        "cleavage:deep V"
+      ]
+    },
+    {
+      "id": "gh-00983",
+      "titleEn": "Minimalist Marker-Pen New York City Travel Po…",
+      "titleZh": "Minimalist Marker-Pen New York City Travel Po…",
+      "reason": "intimate:intimate",
+      "matches": [
+        "intimate:intimate"
+      ]
+    },
+    {
+      "id": "gh-01013",
+      "titleEn": "特朗普壁画",
+      "titleZh": "特朗普壁画",
+      "reason": "suggestive:suggestive",
+      "matches": [
+        "suggestive:suggestive"
+      ]
+    },
+    {
+      "id": "gh-01018",
+      "titleEn": "Medieval Cairo Alley Street Scene",
+      "titleZh": "Medieval Cairo Alley Street Scene",
+      "reason": "intimate:intimate",
+      "matches": [
+        "intimate:intimate"
+      ]
+    },
+    {
+      "id": "gh-01164",
+      "titleEn": "Cyberpunk Game Trailer Script",
+      "titleZh": "视频模板 - 游戏/科幻",
+      "reason": "shirtless:shirtless",
+      "matches": [
+        "shirtless:shirtless"
+      ]
+    },
+    {
+      "id": "gh-01167",
+      "titleEn": "Crimson Horizon Sci-Fi Cinematic Sequence",
+      "titleZh": "视频模板 - 电影叙事",
+      "reason": "intimate:intimate",
+      "matches": [
+        "intimate:intimate"
+      ]
+    },
+    {
+      "id": "gh-01229",
+      "titleEn": "Social Media Post - Travel Snapshot Collage P…",
+      "titleZh": "图像模板 - 社交媒体海报",
+      "reason": "intimate:intimate",
+      "matches": [
+        "intimate:intimate"
+      ]
+    },
+    {
+      "id": "gh-01232",
+      "titleEn": "Silky Tonkotsu Ramen Anime Storyboard Sheet",
+      "titleZh": "Silky Tonkotsu Ramen Anime Storyboard Sheet",
+      "reason": "food-porn:food-porn",
+      "matches": [
+        "food-porn:food-porn"
+      ]
+    },
+    {
+      "id": "gh-01302",
+      "titleEn": "Python 时尚人像摄影",
+      "titleZh": "Python 时尚人像摄影",
+      "reason": "sensual-fashion:性感",
+      "matches": [
+        "sensual-fashion:性感"
+      ]
+    },
+    {
+      "id": "gh-01308",
+      "titleEn": "Profile / Avatar - Glamorous Woman in Black P…",
+      "titleZh": "图像模板 - 头像肖像",
+      "reason": "sensual-fashion:sensual",
+      "matches": [
+        "sensual-fashion:sensual"
+      ]
+    },
+    {
+      "id": "gh-01325",
+      "titleEn": "Profile / Avatar - Casual Fashion Grid Photos…",
+      "titleZh": "图像模板 - 头像肖像",
+      "reason": "sensual-fashion:sensual",
+      "matches": [
+        "sensual-fashion:sensual"
+      ]
+    },
+    {
+      "id": "gh-01356",
+      "titleEn": "Game Screenshot - Anime Fighting Game: Captai…",
+      "titleZh": "图像模板 - 游戏截图/UI",
+      "reason": "shirtless:shirtless",
+      "matches": [
+        "shirtless:shirtless"
+      ]
+    },
+    {
+      "id": "gh-01446",
+      "titleEn": "Ancient Chinese POV Night Portrait with Firef…",
+      "titleZh": "Ancient Chinese POV Night Portrait with Firef…",
+      "reason": "intimate:intimate",
+      "matches": [
+        "intimate:intimate"
+      ]
+    },
+    {
+      "id": "gh-01514",
+      "titleEn": "温馨卧室里的少女自拍",
+      "titleZh": "Logo设计",
+      "reason": "intimate:intimate",
+      "matches": [
+        "intimate:intimate"
+      ]
+    },
+    {
+      "id": "gh-01752",
+      "titleEn": "富士风草莓校服少女人像",
+      "titleZh": "富士风草莓校服少女人像",
+      "reason": "schoolgirl:校服少女",
+      "matches": [
+        "schoolgirl:校服少女"
+      ]
+    },
+    {
+      "id": "gh-01760",
+      "titleEn": "Photorealistic Bedroom Selfie Portrait",
+      "titleZh": "Photorealistic Bedroom Selfie Portrait",
+      "reason": "intimate:intimate",
+      "matches": [
+        "intimate:intimate"
+      ]
+    },
+    {
+      "id": "gh-01823",
+      "titleEn": "韩系极简氛围感少女写真",
+      "titleZh": "UI与界面",
+      "reason": "sensual-fashion:性感",
+      "matches": [
+        "sensual-fashion:性感"
+      ]
+    },
+    {
+      "id": "gh-01845",
+      "titleEn": "1990s East Asian Retro Film Portrait of Matur…",
+      "titleZh": "1990s East Asian Retro Film Portrait of Matur…",
+      "reason": "suggestive:挑逗",
+      "matches": [
+        "suggestive:挑逗"
+      ]
+    },
+    {
+      "id": "gh-01855",
+      "titleEn": "KitKat Luxury Commercial Storyboard: The Art …",
+      "titleZh": "KitKat Luxury Commercial Storyboard: The Art …",
+      "reason": "sensual-fashion:sensual",
+      "matches": [
+        "sensual-fashion:sensual"
+      ]
+    },
+    {
+      "id": "gh-01882",
+      "titleEn": "Vintage Hand-Drawn Travel Storybook Illustrat…",
+      "titleZh": "Vintage Hand-Drawn Travel Storybook Illustrat…",
+      "reason": "intimate:intimate",
+      "matches": [
+        "intimate:intimate"
+      ]
+    },
+    {
+      "id": "gh-01978",
+      "titleEn": "Studio Couples in Navy and Black Formal Attire",
+      "titleZh": "Studio Couples in Navy and Black Formal Attire",
+      "reason": "intimate:intimate",
+      "matches": [
+        "intimate:intimate"
+      ]
+    },
+    {
+      "id": "gh-02005",
+      "titleEn": "插画艺术风格创作",
+      "titleZh": "UI与界面",
+      "reason": "intimate:intimate",
+      "matches": [
+        "intimate:intimate"
+      ]
+    },
+    {
+      "id": "gh-02036",
+      "titleEn": "35mm 闪光灯编辑肖像",
+      "titleZh": "35mm 闪光灯编辑肖像",
+      "reason": "sensual-fashion:性感",
+      "matches": [
+        "sensual-fashion:性感",
+        "suggestive:挑逗"
+      ]
+    },
+    {
+      "id": "gh-02136",
+      "titleEn": "日本温泉旅馆人像",
+      "titleZh": "日本温泉旅馆人像",
+      "reason": "cleavage:乳沟",
+      "matches": [
+        "cleavage:乳沟"
+      ]
+    },
+    {
+      "id": "gh-02140",
+      "titleEn": "便利店霓虹人像",
+      "titleZh": "便利店霓虹人像",
+      "reason": "sensual-fashion:性感",
+      "matches": [
+        "sensual-fashion:性感",
+        "suggestive:挑逗",
+        "cleavage:乳沟"
+      ]
+    },
+    {
+      "id": "gh-02154",
+      "titleEn": "Intimate Moments: A Study in Analog Love",
+      "titleZh": "Intimate Moments: A Study in Analog Love",
+      "reason": "intimate:Intimate",
+      "matches": [
+        "intimate:Intimate"
+      ]
+    },
+    {
+      "id": "gh-02170",
+      "titleEn": "主题海报版式设计",
+      "titleZh": "UI与界面",
+      "reason": "shirtless:shirtless",
+      "matches": [
+        "shirtless:shirtless"
+      ]
+    },
+    {
+      "id": "gh-02171",
+      "titleEn": "Awakening Beauty: A Soft Morning Portrait",
+      "titleZh": "Awakening Beauty: A Soft Morning Portrait",
+      "reason": "intimate:intimate",
+      "matches": [
+        "intimate:intimate"
+      ]
+    },
+    {
+      "id": "gh-02289",
+      "titleEn": "Portrait By GPT-Image-2",
+      "titleZh": "Portrait By GPT-Image-2",
+      "reason": "intimate:intimate",
+      "matches": [
+        "intimate:intimate"
+      ]
+    },
+    {
+      "id": "gh-02326",
+      "titleEn": "Chat GPT Image 2 works very well",
+      "titleZh": "Chat GPT Image 2 works very well",
+      "reason": "intimate:intimate",
+      "matches": [
+        "intimate:intimate"
+      ]
+    },
+    {
+      "id": "gh-02333",
+      "titleEn": "金瓶梅古代开放世界游戏截图",
+      "titleZh": "金瓶梅古代开放世界游戏截图",
+      "reason": "sensual-fashion:性感",
+      "matches": [
+        "sensual-fashion:性感"
+      ]
+    },
+    {
+      "id": "gh-02368",
+      "titleEn": "Radiant Elegance in a Wildflower Meadow",
+      "titleZh": "Radiant Elegance in a Wildflower Meadow",
+      "reason": "cleavage:deep V",
+      "matches": [
+        "cleavage:deep V",
+        "intimate:intimate"
+      ]
+    },
+    {
+      "id": "gh-02450",
+      "titleEn": "Cute & Cozy Knitted Doll",
+      "titleZh": "可爱毛线编织娃娃",
+      "reason": "intimate:intimate",
+      "matches": [
+        "intimate:intimate"
+      ]
+    },
+    {
+      "id": "gh-02461",
+      "titleEn": "Create a hyper-realistic winter scene in a ve…",
+      "titleZh": "Create a hyper-realistic winter scene in …",
+      "reason": "intimate:intimate",
+      "matches": [
+        "intimate:intimate"
+      ]
+    },
+    {
+      "id": "gh-02479",
+      "titleEn": "A refined fashion editorial image with a 3:4 …",
+      "titleZh": "A refined fashion editorial image with a …",
+      "reason": "sensual-fashion:sensual",
+      "matches": [
+        "sensual-fashion:sensual",
+        "cleavage:deep V"
+      ]
+    },
+    {
+      "id": "gh-02530",
+      "titleEn": "{ \"meta\": { \"aspect_ratio\": \"9:16\", \"quality\"…",
+      "titleZh": "{ \"meta\": { \"aspect_ratio\": \"9:16\", \"qual…",
+      "reason": "intimate:intimate",
+      "matches": [
+        "intimate:intimate"
+      ]
+    },
+    {
+      "id": "gh-02563",
+      "titleEn": "{ \"prompt\": \"Cinematic full-body studio portr…",
+      "titleZh": "{ \"prompt\": \"Cinematic full-body studio p…",
+      "reason": "cleavage:deep v",
+      "matches": [
+        "cleavage:deep v"
+      ]
+    },
+    {
+      "id": "gh-02693",
+      "titleEn": "{ \"image_generation\": { \"face\": { \"preserve_o…",
+      "titleZh": "{ \"image_generation\": { \"face\": { \"preser…",
+      "reason": "intimate:intimate",
+      "matches": [
+        "intimate:intimate"
+      ]
+    },
+    {
+      "id": "gh-02787",
+      "titleEn": "A hyper-realistic 8k medium shot, captured wi…",
+      "titleZh": "A hyper-realistic 8k medium shot, capture…",
+      "reason": "intimate:intimate",
+      "matches": [
+        "intimate:intimate"
+      ]
+    },
+    {
+      "id": "gh-02862",
+      "titleEn": "[ { \"id\": \"subject\", \"type\": \"person\", \"descr…",
+      "titleZh": "[ { \"id\": \"subject\", \"type\": \"person\", \"d…",
+      "reason": "cleavage:deep v",
+      "matches": [
+        "cleavage:deep v"
+      ]
+    },
+    {
+      "id": "gh-02938",
+      "titleEn": "A stylized, retro-futuristic music poster in …",
+      "titleZh": "A stylized, retro-futuristic music poster…",
+      "reason": "cleavage:deep v",
+      "matches": [
+        "cleavage:deep v"
+      ]
+    },
+    {
+      "id": "gh-03068",
+      "titleEn": "{ \"composition\": { \"orientation\": \"vertical\",…",
+      "titleZh": "{ \"composition\": { \"orientation\": \"vertic…",
+      "reason": "cleavage:deep v",
+      "matches": [
+        "cleavage:deep v"
+      ]
+    },
+    {
+      "id": "gh-03085",
+      "titleEn": "An architectural floor plan of a [LOCATION] s…",
+      "titleZh": "An architectural floor plan of a [LOCATIO…",
+      "reason": "intimate:intimate",
+      "matches": [
+        "intimate:intimate"
+      ]
+    },
+    {
+      "id": "gh-03093",
+      "titleEn": "Shirtless male subject, hyper-realistic skin …",
+      "titleZh": "Shirtless male subject, hyper-realistic s…",
+      "reason": "shirtless:Shirtless",
+      "matches": [
+        "shirtless:Shirtless"
+      ]
+    },
+    {
+      "id": "gh-03147",
+      "titleEn": "A cinematic, moody photograph of a young woma…",
+      "titleZh": "A cinematic, moody photograph of a young …",
+      "reason": "intimate:intimate",
+      "matches": [
+        "intimate:intimate"
+      ]
+    },
+    {
+      "id": "gh-03247",
+      "titleEn": "A cinematic candid medium shot portrait of a …",
+      "titleZh": "A cinematic candid medium shot portrait o…",
+      "reason": "intimate:intimate",
+      "matches": [
+        "intimate:intimate"
+      ]
+    },
+    {
+      "id": "gh-03305",
+      "titleEn": "{ \"style\": \"cinematic realism, high-end edito…",
+      "titleZh": "{ \"style\": \"cinematic realism, high-end e…",
+      "reason": "intimate:intimate",
+      "matches": [
+        "intimate:intimate"
+      ]
+    },
+    {
+      "id": "gh-03322",
+      "titleEn": "{ \"prompt\": \"Use the uploaded reference image…",
+      "titleZh": "{ \"prompt\": \"Use the uploaded reference i…",
+      "reason": "intimate:intimate",
+      "matches": [
+        "intimate:intimate"
+      ]
+    },
+    {
+      "id": "gh-03381",
+      "titleEn": "Luxury fashion editorial portrait of a woman …",
+      "titleZh": "Luxury fashion editorial portrait of a wo…",
+      "reason": "intimate:intimate",
+      "matches": [
+        "intimate:intimate"
+      ]
+    },
+    {
+      "id": "gh-03435",
+      "titleEn": "Concept & Mood Intimate lifestyle–fashion edi…",
+      "titleZh": "Concept & Mood Intimate lifestyle–fashion…",
+      "reason": "intimate:Intimate",
+      "matches": [
+        "intimate:Intimate"
+      ]
+    },
+    {
+      "id": "gh-03448",
+      "titleEn": "{ \"description\": \"A colossal woman standing i…",
+      "titleZh": "{ \"description\": \"A colossal woman standi…",
+      "reason": "cleavage:deep V",
+      "matches": [
+        "cleavage:deep V"
+      ]
+    },
+    {
+      "id": "gh-03497",
+      "titleEn": "Using the uploaded image as the only referenc…",
+      "titleZh": "Using the uploaded image as the only refe…",
+      "reason": "intimate:intimate",
+      "matches": [
+        "intimate:intimate"
+      ]
+    },
+    {
+      "id": "gh-03505",
+      "titleEn": "editorial portrait, Korean female idol, subtl…",
+      "titleZh": "editorial portrait, Korean female idol, s…",
+      "reason": "sensual-fashion:sensual",
+      "matches": [
+        "sensual-fashion:sensual",
+        "intimate:intimate"
+      ]
+    },
+    {
+      "id": "gh-03516",
+      "titleEn": "A master watchmaker's documentation board for…",
+      "titleZh": "A master watchmaker's documentation board…",
+      "reason": "intimate:intimate",
+      "matches": [
+        "intimate:intimate"
+      ]
+    },
+    {
+      "id": "gh-03521",
+      "titleEn": "A rugged, matte-black chronograph watch with …",
+      "titleZh": "A rugged, matte-black chronograph watch w…",
+      "reason": "intimate:intimate",
+      "matches": [
+        "intimate:intimate"
+      ]
+    },
+    {
+      "id": "gh-03561",
+      "titleEn": "A bold fashion editorial poster featuring a y…",
+      "titleZh": "A bold fashion editorial poster featuring…",
+      "reason": "intimate:intimate",
+      "matches": [
+        "intimate:intimate"
+      ]
+    }
+  ],
+  "note": "Removed records were purged from the live 80,200-item catalog. Borderline items remain published pending visual review."
+}

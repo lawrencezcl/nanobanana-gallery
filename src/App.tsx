@@ -678,7 +678,7 @@ export default function App() {
 
   const totalPublishedDisplay = useMemo(() => {
     if (allShardsLoaded) return publishedCases.length;
-    if (!manifest) return Math.max(publishedCases.length, 80224);
+    if (!manifest) return Math.max(publishedCases.length, 80160);
     let sum = 0;
     for (const val of categoryCounts.values()) sum += val;
     return Math.max(publishedCases.length, sum);
@@ -710,7 +710,7 @@ export default function App() {
     return base;
   }, [cases, effectiveFilters, savedOnly, savedIds, route]);
 
-  // Display full catalog count (80,224) before remaining shards hydrate when unfiltered
+  // Display full catalog count (80,160) before remaining shards hydrate when unfiltered
   const displayTotalMatching = useMemo(() => {
     if (allShardsLoaded || savedOnly) return filteredCases.length;
     const hasContentTypeFilter =
