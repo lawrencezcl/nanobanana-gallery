@@ -1,9 +1,9 @@
 import { useState } from 'react';
-import { Check, ArrowRight, ShieldCheck, Sparkles, Database, Layers } from 'lucide-react';
+import { Check, ArrowRight, ShieldCheck, Sparkles, Database, Layers, Download } from 'lucide-react';
 import type { Language } from '../types/case';
 import type { BillingInterval, MemberPlan } from '../lib/growthLogic';
 import type { MemberUser } from '../lib/growthApi';
-import { startBillingCheckout } from '../lib/growthApi';
+import { downloadPromptPack, startBillingCheckout } from '../lib/growthApi';
 import { track } from '../lib/track';
 
 interface PricingViewProps {
@@ -13,7 +13,6 @@ interface PricingViewProps {
   memberToken: string | null;
   onNavigateLogin: () => void;
   onNavigateAccount: () => void;
-  onPlanUpdated: (user: MemberUser) => void;
 }
 
 export function PricingView({
@@ -23,15 +22,15 @@ export function PricingView({
   memberToken,
   onNavigateLogin,
   onNavigateAccount,
-  onPlanUpdated,
 }: PricingViewProps) {
   const isZh = lang === 'zh';
-  const [interval, setInterval] = useState<BillingInterval>('annual');
-  const [loadingPlan, setLoadingPlan] = useState<'pro' | 'studio' | null>(null);
+  const [interval, setInterval] = useState<BillingInterval>('yearly');
+  const [loadingPlan, setLoadingPlan] = useState<'pro' | 'studio' | 'prompt_pack' | null>(null);
   const [statusNotice, setStatusNotice] = useState<string | null>(null);
+  const hasPromptPack = Boolean(memberUser?.promptPackPurchasedAt);
 
-  const handleSelectPaidPlan = async (plan: 'pro' | 'studio') => {
-    track('pricing_cta', { plan, interval });
+  const startCheckout = async (plan: 'pro' | 'studio' | 'prompt_pack') => {
+    track('pricing_cta', { plan, interval: plan === 'prompt_pack' ? 'one_time' : interval });
     if (!memberUser) {
       onNavigateLogin();
       return;
@@ -39,13 +38,16 @@ export function PricingView({
 
     setLoadingPlan(plan);
     setStatusNotice(null);
-    const res = await startBillingCheckout({ plan, interval }, memberToken);
+    const res = await startBillingCheckout(
+      { plan, interval: plan === 'prompt_pack' ? 'one_time' : interval },
+      memberToken,
+    );
     setLoadingPlan(null);
 
     if (!res.ok) {
       setStatusNotice(
         res.error ||
-          (isZh ? '发起订阅失败，请稍后重试。' : 'Could not initiate checkout. Please try again.'),
+          (isZh ? '发起结账失败，请稍后重试。' : 'Could not initiate checkout. Please try again.'),
       );
       return;
     }
@@ -55,14 +57,25 @@ export function PricingView({
       return;
     }
 
-    if (res.activatedPreview && res.user) {
-      onPlanUpdated(res.user);
-      setStatusNotice(
-        isZh
-          ? `已为您开启 ${plan.toUpperCase()} 7 天体验权限！现在可以在会员中心体验云端收藏与批量 CSV/JSON 导出。`
-          : `${plan.toUpperCase()} 7-day trial activated! Open your Account page to use cloud bookmarks and batch CSV/JSON export.`,
-      );
+    setStatusNotice(
+      isZh ? '结账链接不可用，请稍后重试。' : 'Checkout URL unavailable. Please try again.',
+    );
+  };
+
+  const handlePackDownload = async (format: 'json' | 'csv') => {
+    const res = await downloadPromptPack(format, memberToken);
+    if (!res.ok || !res.blob || !res.filename) {
+      setStatusNotice(res.error || (isZh ? '提示词包下载失败。' : 'Prompt pack download failed.'));
+      return;
     }
+    const blobUrl = URL.createObjectURL(res.blob);
+    const anchor = document.createElement('a');
+    anchor.href = blobUrl;
+    anchor.download = res.filename;
+    document.body.appendChild(anchor);
+    anchor.click();
+    anchor.remove();
+    URL.revokeObjectURL(blobUrl);
   };
 
   const currentPlan: MemberPlan = memberUser?.plan || 'free';
@@ -106,14 +119,14 @@ export function PricingView({
             '无限跨设备云端收藏夹与自定义合集',
             '一键批量导出 CSV（UTF-8 BOM）/ JSON（单次 1,000 条）',
             '按模型/画幅/高赞权重的高级筛选组合预设',
-            '每月 500 次只读 JSON API 检索额度',
+            '每月 1,000 次只读 JSON API 检索额度',
           ]
         : [
             'Everything in Free',
             'Unlimited cross-device cloud bookmarks & collections',
             'Batch export to CSV (UTF-8 BOM) & JSON (1,000 rows/run)',
             'Saved multi-facet filter presets across models & ratios',
-            '500/month read-only JSON API quota',
+            '1,000/month read-only JSON API quota',
           ],
     },
     {
@@ -144,7 +157,6 @@ export function PricingView({
 
   return (
     <div className="max-w-6xl mx-auto py-4 sm:py-8 space-y-12">
-      {/* Editorial Hero Header */}
       <section className="space-y-4 max-w-3xl">
         <p className="text-xs font-mono tracking-wider text-zinc-500 dark:text-zinc-400 uppercase">
           {isZh ? '会员方案 · 透明定价 · 随时取消' : 'MEMBERSHIP · TRANSPARENT PRICING · CANCEL ANYTIME'}
@@ -156,11 +168,10 @@ export function PricingView({
         </h1>
         <p className="text-sm sm:text-base text-zinc-600 dark:text-zinc-400 leading-relaxed">
           {isZh
-            ? `浏览、搜索与一键复制全站 ${totalPublished.toLocaleString()} 条 Nano Banana 提示词永久免费。升级 Pro 或 Studio 解锁跨设备云端收藏夹、批量 CSV/JSON 导出与 API 接入。`
-            : `Every single one of our ${totalPublished.toLocaleString()} Nano Banana prompts stays free to browse and copy. Pro and Studio unlock cross-device cloud collections, batch CSV/JSON exports, and JSON API access.`}
+            ? `浏览、搜索与一键复制全站 ${totalPublished.toLocaleString()} 条 Nano Banana 提示词永久免费。升级 Pro 或 Studio 解锁跨设备云端收藏夹、批量 CSV/JSON 导出与 API 接入。结账由 Creem 作为 Merchant of Record 安全处理。`
+            : `Every single one of our ${totalPublished.toLocaleString()} Nano Banana prompts stays free to browse and copy. Pro and Studio unlock cross-device cloud collections, batch CSV/JSON exports, and JSON API access. Checkout is processed securely by Creem as Merchant of Record.`}
         </p>
 
-        {/* Billing Cycle Toggle (Strictly inside Pricing page, never in Top Bar) */}
         <div className="pt-2 inline-flex items-center p-1 rounded-xl bg-zinc-100 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800">
           <button
             type="button"
@@ -176,15 +187,15 @@ export function PricingView({
           </button>
           <button
             type="button"
-            onClick={() => setInterval('annual')}
-            aria-pressed={interval === 'annual'}
+            onClick={() => setInterval('yearly')}
+            aria-pressed={interval === 'yearly' || interval === 'annual'}
             className={`min-h-[38px] px-4 rounded-lg text-xs font-semibold transition-colors cursor-pointer inline-flex items-center gap-1.5 ${
-              interval === 'annual'
+              interval === 'yearly' || interval === 'annual'
                 ? 'bg-zinc-950 dark:bg-[#F5C400] text-white dark:text-zinc-950 shadow-xs'
                 : 'text-zinc-600 dark:text-zinc-400 hover:text-zinc-950 dark:hover:text-zinc-200'
             }`}
           >
-            <span>{isZh ? '按年订阅' : 'Annual'}</span>
+            <span>{isZh ? '按年订阅' : 'Yearly'}</span>
             <span className="font-mono text-[10px] opacity-80">
               {isZh ? '省 25%' : 'SAVE 25%'}
             </span>
@@ -208,11 +219,10 @@ export function PricingView({
         </div>
       )}
 
-      {/* 3-Column Pricing Grid */}
       <section className="grid grid-cols-1 lg:grid-cols-3 gap-6 items-stretch">
         {tiers.map((tier) => {
           const displayPrice =
-            interval === 'annual' ? tier.priceAnnualMonthly : tier.priceMonthly;
+            interval === 'yearly' || interval === 'annual' ? tier.priceAnnualMonthly : tier.priceMonthly;
           const isCurrent = memberUser && currentPlan === tier.id;
 
           return (
@@ -231,7 +241,7 @@ export function PricingView({
                     <h2 className="font-display text-xl font-bold">{tier.name}</h2>
                     {tier.highlight && (
                       <span className="text-[11px] font-mono font-semibold text-[#F5C400]">
-                        {isZh ? '最受欢迎 · 7 天免费试用' : 'MOST POPULAR · 7-DAY TRIAL'}
+                        {isZh ? '最受欢迎' : 'MOST POPULAR'}
                       </span>
                     )}
                   </div>
@@ -262,7 +272,7 @@ export function PricingView({
                         : '/ month'}
                   </span>
                 </div>
-                {tier.id !== 'free' && interval === 'annual' && (
+                {tier.id !== 'free' && (interval === 'yearly' || interval === 'annual') && (
                   <p
                     className={`text-[11px] font-mono -mt-3 ${
                       tier.highlight ? 'text-zinc-400' : 'text-zinc-500 dark:text-zinc-400'
@@ -314,7 +324,7 @@ export function PricingView({
                   <button
                     type="button"
                     disabled={loadingPlan === tier.id}
-                    onClick={() => handleSelectPaidPlan(tier.id)}
+                    onClick={() => startCheckout(tier.id)}
                     className={`btn-tactile w-full min-h-[44px] px-4 rounded-xl text-xs sm:text-sm font-semibold inline-flex items-center justify-center gap-2 cursor-pointer disabled:opacity-60 ${
                       tier.highlight
                         ? 'bg-[#F5C400] hover:bg-[#E5B800] text-zinc-950'
@@ -325,18 +335,18 @@ export function PricingView({
                       {loadingPlan === tier.id
                         ? isZh
                           ? '正在准备结账...'
-                          : 'Starting trial...'
+                          : 'Starting checkout...'
                         : isCurrent
                           ? isZh
                             ? '当前已是此方案'
                             : 'Active Plan'
                           : memberUser
                             ? isZh
-                              ? `开启 ${tier.name} 7 天试用`
-                              : `Start 7-Day ${tier.name} Trial`
+                              ? `通过 Creem 订阅 ${tier.name}`
+                              : `Subscribe to ${tier.name} with Creem`
                             : isZh
-                              ? `登录后开启 ${tier.name} 试用`
-                              : `Sign in for ${tier.name} Trial`}
+                              ? `登录后订阅 ${tier.name}`
+                              : `Sign in to subscribe to ${tier.name}`}
                     </span>
                     <ArrowRight className="w-4 h-4" aria-hidden="true" />
                   </button>
@@ -347,7 +357,69 @@ export function PricingView({
         })}
       </section>
 
-      {/* Value Highlights Strip */}
+      <section
+        data-testid="pricing-tier-prompt-pack"
+        className="rounded-2xl p-6 sm:p-8 bg-[var(--surface-card)] border border-[var(--border-hairline)] shadow-[var(--shadow-card)] flex flex-col lg:flex-row lg:items-center justify-between gap-6"
+      >
+        <div className="space-y-3 max-w-2xl">
+          <p className="text-xs font-mono tracking-wider text-zinc-500 dark:text-zinc-400 uppercase">
+            {isZh ? '一次性数字商品' : 'ONE-TIME DIGITAL GOOD'}
+          </p>
+          <h2 className="font-display text-2xl font-bold text-zinc-950 dark:text-zinc-50">
+            {isZh ? '精选提示词包 · $15' : 'Curated Prompt Pack · $15'}
+          </h2>
+          <p className="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed">
+            {isZh
+              ? 'Top 500 商业棚拍、科幻与电影感提示词。购买后立即解锁 JSON / CSV 下载，适合工作室提案、分镜与批量出图工作流。'
+              : 'Top 500 Commercial Studio, Sci-Fi & Cinematic Prompts. Instant JSON/CSV download unlock for studio pitches, storyboards, and batch generation workflows.'}
+          </p>
+        </div>
+        <div className="flex flex-col sm:flex-row gap-2.5 shrink-0">
+          {hasPromptPack ? (
+            <>
+              <button
+                type="button"
+                onClick={() => handlePackDownload('json')}
+                className="btn-tactile min-h-[44px] px-4 rounded-xl bg-[#F5C400] hover:bg-[#E5B800] text-zinc-950 text-xs sm:text-sm font-semibold inline-flex items-center justify-center gap-2 cursor-pointer"
+              >
+                <Download className="w-4 h-4" aria-hidden="true" />
+                {isZh ? '下载 JSON' : 'Download JSON'}
+              </button>
+              <button
+                type="button"
+                onClick={() => handlePackDownload('csv')}
+                className="min-h-[44px] px-4 rounded-xl border border-zinc-300 dark:border-zinc-700 text-xs sm:text-sm font-semibold inline-flex items-center justify-center gap-2 cursor-pointer"
+              >
+                <Download className="w-4 h-4" aria-hidden="true" />
+                {isZh ? '下载 CSV' : 'Download CSV'}
+              </button>
+            </>
+          ) : (
+            <button
+              type="button"
+              disabled={loadingPlan === 'prompt_pack'}
+              onClick={() => startCheckout('prompt_pack')}
+              className="btn-tactile min-h-[44px] px-5 rounded-xl bg-zinc-950 dark:bg-zinc-100 text-white dark:text-zinc-950 text-xs sm:text-sm font-semibold inline-flex items-center justify-center gap-2 cursor-pointer disabled:opacity-60"
+            >
+              <span>
+                {loadingPlan === 'prompt_pack'
+                  ? isZh
+                    ? '正在准备结账...'
+                    : 'Starting checkout...'
+                  : memberUser
+                    ? isZh
+                      ? '通过 Creem 购买提示词包'
+                      : 'Buy Prompt Pack with Creem'
+                    : isZh
+                      ? '登录后购买提示词包'
+                      : 'Sign in to buy the Prompt Pack'}
+              </span>
+              <ArrowRight className="w-4 h-4" aria-hidden="true" />
+            </button>
+          )}
+        </div>
+      </section>
+
       <section className="grid grid-cols-1 md:grid-cols-3 gap-5 pt-4">
         {[
           {
@@ -366,10 +438,10 @@ export function PricingView({
           },
           {
             icon: ShieldCheck,
-            title: isZh ? '透明计费与随时取消' : 'Transparent Billing, Cancel Anytime',
+            title: isZh ? 'Creem 安全结账，随时取消' : 'Secure Creem checkout, cancel anytime',
             desc: isZh
-              ? '通过 Stripe 安全托管订阅与发票；取消后当期权益完整保留，数据支持一键导出与彻底删除。'
-              : 'Managed securely via Stripe with instant self-serve cancellation, data export, and full GDPR deletion controls.',
+              ? 'Creem 作为 Merchant of Record 处理订阅、发票与税务；取消后当期权益完整保留，数据支持导出与删除。'
+              : 'Creem acts as Merchant of Record for subscriptions, invoices, and tax. Cancel anytime; paid access continues through the current period.',
           },
         ].map((item) => (
           <div
@@ -385,7 +457,6 @@ export function PricingView({
         ))}
       </section>
 
-      {/* Pricing FAQ */}
       <section className="p-6 sm:p-8 rounded-2xl bg-[var(--surface-card)] border border-[var(--border-hairline)] space-y-4">
         <div className="flex items-center gap-2">
           <Sparkles className="w-4 h-4 text-[#EAB308]" aria-hidden="true" />

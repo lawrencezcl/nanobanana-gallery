@@ -126,28 +126,19 @@ function resolveEdgeBrand(hostname: string): EdgeBrand {
   const known = KNOWN_EDGE_BRANDS[clean];
   if (known) {
     return {
-      siteUrl: `https://${known.domain}`,
-      siteName: known.siteName,
-      shortName: known.shortName,
-      domain: known.domain,
-      isAlternateDomain: known.domain !== 'bananagallery.art',
-    };
-  }
-  if (clean === 'localhost' || clean === '127.0.0.1' || clean.endsWith('.pages.dev') || clean.endsWith('.run.app')) {
-    return {
       siteUrl: PRIMARY_SITE_URL,
       siteName: PRIMARY_SITE_NAME,
       shortName: 'BananaArt',
       domain: 'bananagallery.art',
-      isAlternateDomain: false,
+      isAlternateDomain: known.domain !== 'bananagallery.art',
     };
   }
   return {
-    siteUrl: `https://${clean}`,
-    siteName: clean,
-    shortName: clean.slice(0, 12),
-    domain: clean,
-    isAlternateDomain: true,
+    siteUrl: PRIMARY_SITE_URL,
+    siteName: PRIMARY_SITE_NAME,
+    shortName: 'BananaArt',
+    domain: 'bananagallery.art',
+    isAlternateDomain: false,
   };
 }
 
@@ -491,7 +482,7 @@ function renderPromptLinksListHtml(items: EdgeCategoryLinkItem[], isEn: boolean,
 }
 
 function renderSsrShell(innerHtml: string, isEn: boolean, siteName: string): string {
-  return `${renderSsrNav(isEn, siteName)}<main style="max-width:1200px;margin:0 auto;padding:24px;font-family:system-ui,sans-serif;line-height:1.65;color:#18181b;">${innerHtml}</main><footer style="max-width:1200px;margin:24px auto;padding:16px 24px;border-top:1px solid #e4e4e7;font-size:13px;color:#71717a;"><a href="/rss.xml">RSS Feed</a> · <a href="/sitemap.xml">XML Sitemap</a> · <a href="/llms.txt">llms.txt</a> · <a href="/pricing">${isEn ? 'Pricing' : '定价'}</a> · <a href="/about">${isEn ? 'About & Provenance' : '关于与合规'}</a></footer>`;
+  return `${renderSsrNav(isEn, siteName)}<main style="max-width:1200px;margin:0 auto;padding:24px;font-family:system-ui,sans-serif;line-height:1.65;color:#18181b;">${innerHtml}</main><footer style="max-width:1200px;margin:24px auto;padding:16px 24px;border-top:1px solid #e4e4e7;font-size:13px;color:#71717a;"><a href="/rss.xml">RSS Feed</a> · <a href="/sitemap.xml">XML Sitemap</a> · <a href="/llms.txt">llms.txt</a> · <a href="/pricing">${isEn ? 'Pricing' : '定价'}</a> · <a href="/about">${isEn ? 'About & Provenance' : '关于与合规'}</a> · <a href="/terms">${isEn ? 'Terms' : '服务条款'}</a> · <a href="/privacy">${isEn ? 'Privacy' : '隐私政策'}</a> · <a href="/aup">${isEn ? 'Acceptable Use' : '可接受使用政策'}</a></footer>`;
 }
 
 function buildBaseJsonLd(brand: EdgeBrand, totalCountLabel: string): Record<string, unknown> {
@@ -708,17 +699,7 @@ export async function onRequest(context: PagesMiddlewareContext): Promise<Respon
       return new Response(res.body, { status: res.status, statusText: res.statusText, headers });
     }
 
-    // Rewrite robots.txt, sitemaps, rss.xml, and llms.txt to match active custom domain
-    if (brand.isAlternateDomain && isRewritableFeedPath(url.pathname) && res.ok) {
-      const text = await res.text();
-      const rewritten = text
-        .replace(/https:\/\/bananagallery\.art/gi, SITE_URL)
-        .replace(/BananaGallery\.art/g, SITE_NAME)
-        .replace(/bananagallery\.art/gi, brand.domain);
-      headers.delete('content-length');
-      headers.set('Vary', 'Host');
-      return new Response(rewritten, { status: res.status, statusText: res.statusText, headers });
-    }
+    // Canonical feeds always stay on https://bananagallery.art even if a mirror host is requested.
 
     return new Response(res.body, { status: res.status, statusText: res.statusText, headers });
   }
@@ -805,6 +786,9 @@ export async function onRequest(context: PagesMiddlewareContext): Promise<Respon
       const ssrBodyHtml = renderSsrShell(
         `<nav aria-label="Breadcrumb"><a href="/">${escapeHtml(SITE_NAME)}</a> / <a href="/categories">${isEn ? 'Categories' : '分类目录'}</a> / <a href="/category/${escapeHtml(rec.c)}">${escapeHtml(catName)}</a> / <span>${escapeHtml(titleCore)}</span></nav>
         <h1>${escapeHtml(titleCore)}</h1>
+        <figure>
+          <img src="${escapeHtml(ogImage)}" alt="${escapeHtml(titleCore)}" loading="eager" />
+        </figure>
         <p>${isEn ? `Curated Nano Banana AI image generation prompt template on ${escapeHtml(SITE_NAME)} with structured parameters, model provenance, and one-click copy.` : `收录于 ${escapeHtml(SITE_NAME)} 的 Nano Banana 文生图提示词模板，提供完整原文、模型参数与结构拆解。`}</p>
         <section>
           <h2>${isEn ? 'Full Prompt Text' : '完整原始提示词 Prompt'}</h2>
@@ -864,10 +848,9 @@ export async function onRequest(context: PagesMiddlewareContext): Promise<Respon
               '@type': 'ImageObject',
               '@id': `${promptUrl}#image`,
               name: titleCore,
-              headline: titleCore,
-              description: rec.d,
+              description: rec.d || titleCore,
               contentUrl: ogImage,
-              url: promptUrl,
+              url: ogImage,
               datePublished: rec.dt,
               inLanguage: isEn ? 'en' : 'zh-CN',
               keywords: `${rec.m}, ${catName}, Nano Banana prompt`,
@@ -1095,8 +1078,9 @@ export async function onRequest(context: PagesMiddlewareContext): Promise<Respon
         <p>${isEn ? `Browse and copy all ${totalCountLabel} Nano Banana prompts free forever. Upgrade to Pro or Studio for cloud bookmark collections, batch CSV/JSON export, and API access.` : `免费浏览与复制全站 ${totalCountLabel} 条 Nano Banana 提示词；升级 Pro 或 Studio 解锁跨设备云端收藏夹、CSV/JSON 批量导出与 API 调用。`}</p>
         <section>
           <h2>Free — $0</h2><p>Full browsing across ${totalCountLabel} prompts, bilingual search, prompt anatomy, local bookmarks (up to 50), weekly newsletter.</p>
-          <h2>Pro — $8/month ($72/year)</h2><p>Unlimited cloud bookmarks & custom folders, batch CSV/JSON export with UTF-8 BOM, advanced multi-facet filter presets, priority 7-day free trial.</p>
+          <h2>Pro — $8/month ($72/year)</h2><p>Unlimited cloud bookmarks & custom folders, batch CSV/JSON export with UTF-8 BOM, advanced multi-facet filter presets, and 1,000/month read-only JSON API quota. Checkout via Creem.</p>
           <h2>Studio — $24/month ($216/year)</h2><p>Everything in Pro plus 5 team seats, 10,000/month Read-Only JSON API requests, and commercial curation workflow exports.</p>
+          <h2>Curated Prompt Pack — $15 one-time</h2><p>Top 500 Commercial Studio, Sci-Fi & Cinematic Prompts with instant JSON/CSV download unlock.</p>
         </section>`,
         isEn,
         SITE_NAME,
@@ -1162,6 +1146,59 @@ export async function onRequest(context: PagesMiddlewareContext): Promise<Respon
         '@context': 'https://schema.org',
         '@type': 'CollectionPage',
         name: isEn ? `12 Prompt Categories — ${SITE_NAME}` : `12 大类提示词目录 — ${SITE_NAME}`,
+        url: urlStr,
+        isPartOf: { '@id': `${SITE_URL}/#website` },
+      },
+    };
+  } else if (pathname === '/terms' || pathname === '/privacy' || pathname === '/aup') {
+    const legalMeta = {
+      '/terms': {
+        titleEn: `Terms of Service — ${SITE_NAME}`,
+        titleZh: `服务条款 — ${SITE_NAME}`,
+        descEn: `Terms of Service for ${SITE_NAME}: service description, digital goods and subscriptions, refund policy, intellectual property, and contact at support@bananagallery.art.`,
+        descZh: `${SITE_NAME} 服务条款：服务说明、数字商品与订阅、退款政策、知识产权，以及联系邮箱 support@bananagallery.art。`,
+        h1En: 'Terms of Service',
+        h1Zh: '服务条款',
+      },
+      '/privacy': {
+        titleEn: `Privacy Policy — ${SITE_NAME}`,
+        titleZh: `隐私政策 — ${SITE_NAME}`,
+        descEn: `Privacy Policy for ${SITE_NAME}: Magic Link authentication, Cloudflare D1 storage, Creem as Merchant of Record, cookies and analytics, and data deletion at support@bananagallery.art.`,
+        descZh: `${SITE_NAME} 隐私政策：Magic Link 登录、Cloudflare D1 存储、Creem 作为 Merchant of Record 处理支付、Cookie 与分析，以及通过 support@bananagallery.art 删除数据。`,
+        h1En: 'Privacy Policy',
+        h1Zh: '隐私政策',
+      },
+      '/aup': {
+        titleEn: `Acceptable Use Policy — ${SITE_NAME}`,
+        titleZh: `可接受使用政策 — ${SITE_NAME}`,
+        descEn: `Acceptable Use Policy for ${SITE_NAME}: zero-tolerance prohibition on NSFW, sexually explicit, suggestive adult, illegal, and copyright-infringing content. Takedown contact: support@bananagallery.art.`,
+        descZh: `${SITE_NAME} 可接受使用政策：零容忍禁止 NSFW、性明示、暗示性成人、违法与侵权内容。下架联系邮箱：support@bananagallery.art。`,
+        h1En: 'Acceptable Use Policy',
+        h1Zh: '可接受使用政策',
+      },
+    }[pathname]!;
+    const urlStr = `${SITE_URL}${pathname}`;
+    seo = {
+      langAttr: isEn ? 'en' : 'zh-CN',
+      title: isEn ? legalMeta.titleEn : legalMeta.titleZh,
+      description: isEn ? legalMeta.descEn : legalMeta.descZh,
+      canonical: urlStr,
+      robots: isPreviewHost ? 'noindex, nofollow' : 'index, follow, max-image-preview:large',
+      ogType: 'website',
+      ogImage: `${SITE_URL}/og-cover.jpg`,
+      ogLocale: isEn ? 'en_US' : 'zh_CN',
+      ogLocaleAlt: isEn ? 'zh_CN' : 'en_US',
+      ssrBodyHtml: renderSsrShell(
+        `<h1>${isEn ? legalMeta.h1En : legalMeta.h1Zh}</h1>
+        <p>${escapeHtml(isEn ? legalMeta.descEn : legalMeta.descZh)}</p>
+        <p><a href="mailto:support@bananagallery.art">support@bananagallery.art</a></p>`,
+        isEn,
+        SITE_NAME,
+      ),
+      jsonLd: {
+        '@context': 'https://schema.org',
+        '@type': 'WebPage',
+        name: isEn ? legalMeta.titleEn : legalMeta.titleZh,
         url: urlStr,
         isPartOf: { '@id': `${SITE_URL}/#website` },
       },
@@ -1268,7 +1305,7 @@ export async function onRequest(context: PagesMiddlewareContext): Promise<Respon
   const effectiveCanonical = !isPrivateAuthPath && isEn ? `${baseCanonical}${sep}lang=en` : baseCanonical;
   const baseJsonLd = buildBaseJsonLd(brand, totalCountLabel);
   const dynamicKeywords = `${SITE_NAME}, ${brand.domain}, Nano Banana, Nano Banana 3, Nano Banana Pro, Nano Banana prompts, AI image prompts, Nano Banana 提示词, 文生图灵感库, Gemini image generation, prompt gallery, prompt anatomy`;
-  const dynamicNoscript = `<main style="max-width:960px;margin:40px auto;padding:0 20px;font-family:sans-serif;line-height:1.6;"><h1>${escapeHtml(SITE_NAME)} — ${totalCountLabel} Nano Banana Image Prompts</h1><p>Curated bilingual gallery of Nano Banana 3, Pro, and 2.1 text-to-image prompts across 12 creative categories.</p>${renderCategoryListHtml(isEn, linksIndex)}<p><a href="/rss.xml">RSS Feed</a> · <a href="/sitemap.xml">XML Sitemap</a> · <a href="/about">About &amp; Provenance</a></p></main>`;
+  const dynamicNoscript = `<main style="max-width:960px;margin:40px auto;padding:0 20px;font-family:sans-serif;line-height:1.6;"><p><strong>${escapeHtml(SITE_NAME)} — ${totalCountLabel} Nano Banana Image Prompts</strong></p><p>Curated bilingual gallery of Nano Banana 3, Pro, and 2.1 text-to-image prompts across 12 creative categories.</p>${renderCategoryListHtml(isEn, linksIndex)}<p><a href="/rss.xml">RSS Feed</a> · <a href="/sitemap.xml">XML Sitemap</a> · <a href="/about">About &amp; Provenance</a> · <a href="/terms">Terms</a> · <a href="/privacy">Privacy</a> · <a href="/aup">Acceptable Use</a></p></main>`;
 
   return new HTMLRewriter()
     .on('html', {

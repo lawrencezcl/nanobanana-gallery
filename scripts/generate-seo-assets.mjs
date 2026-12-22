@@ -225,6 +225,9 @@ function main() {
     })),
     { loc: `${SITE_URL}/pricing`, priority: '0.8', changefreq: 'weekly', hreflang: true },
     { loc: `${SITE_URL}/about`, priority: '0.6', changefreq: 'weekly', hreflang: true },
+    { loc: `${SITE_URL}/terms`, priority: '0.5', changefreq: 'monthly', hreflang: true },
+    { loc: `${SITE_URL}/privacy`, priority: '0.5', changefreq: 'monthly', hreflang: true },
+    { loc: `${SITE_URL}/aup`, priority: '0.5', changefreq: 'monthly', hreflang: true },
   ];
 
   const sitemapCoreXml = `<?xml version="1.0" encoding="UTF-8"?>
@@ -466,6 +469,9 @@ ${contentTypeLine}
 - [12 Prompt Categories](${SITE_URL}/categories): Complete taxonomy directory covering all 12 creative disciplines.
 - [Pricing & Pro Membership](${SITE_URL}/pricing): Free core prompt discovery plus Pro & Studio cloud bookmark sync, batch CSV/JSON export, and API access.
 - [About, Provenance & Compliance](${SITE_URL}/about): Open-source attribution across ${repoCount} repositories, C2PA provenance definitions, license transparency, and auditable 24-hour takedown center.
+- [Terms of Service](${SITE_URL}/terms): Service description, digital goods and subscriptions, refunds, and intellectual property.
+- [Privacy Policy](${SITE_URL}/privacy): Magic Link authentication, D1 storage, Creem Merchant of Record processing, and data deletion.
+- [Acceptable Use Policy](${SITE_URL}/aup): Zero-tolerance rules for NSFW, sexually explicit, illegal, and infringing content.
 
 ## 12 Curated Categories
 ${categoryLines}

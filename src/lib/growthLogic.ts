@@ -2,7 +2,7 @@ import type { PromptCase } from '../types/case';
 import { getCurrentSiteBrand, resolveSiteBrand } from './siteBrand';
 
 export type MemberPlan = 'free' | 'pro' | 'studio';
-export type BillingInterval = 'monthly' | 'annual';
+export type BillingInterval = 'monthly' | 'yearly' | 'annual';
 
 export const DISPOSABLE_EMAIL_DOMAINS = new Set<string>([
   'mailinator.com',
@@ -67,7 +67,7 @@ export const PLAN_ENTITLEMENTS: Record<MemberPlan, PlanEntitlements> = {
     maxBookmarks: null,
     canBatchExport: true,
     maxExportRows: 1000,
-    apiMonthlyQuota: 500,
+    apiMonthlyQuota: 1000,
     seats: 1,
     monthlyUsd: 8,
     annualUsd: 72,

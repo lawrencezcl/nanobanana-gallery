@@ -154,4 +154,31 @@
     <changefreq>weekly</changefreq>
     <priority>0.6</priority>
   </url>
+  <url>
+    <loc>https://bananagallery.art/terms</loc>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://bananagallery.art/terms" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://bananagallery.art/terms?lang=en" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://bananagallery.art/terms" />
+    <lastmod>2026-12-22</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.5</priority>
+  </url>
+  <url>
+    <loc>https://bananagallery.art/privacy</loc>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://bananagallery.art/privacy" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://bananagallery.art/privacy?lang=en" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://bananagallery.art/privacy" />
+    <lastmod>2026-12-22</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.5</priority>
+  </url>
+  <url>
+    <loc>https://bananagallery.art/aup</loc>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://bananagallery.art/aup" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://bananagallery.art/aup?lang=en" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://bananagallery.art/aup" />
+    <lastmod>2026-12-22</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.5</priority>
+  </url>
 </urlset>

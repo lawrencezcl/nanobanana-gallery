@@ -46,6 +46,7 @@ import { CaseDetailModal } from './components/CaseDetailModal';
 import { ProvenanceDiagram } from './components/ProvenanceDiagram';
 import { CategoryDirectoryView } from './components/CategoryDirectoryView';
 import { AboutComplianceView } from './components/AboutComplianceView';
+import { LegalDocumentView } from './components/LegalDocumentView';
 import { PricingView } from './components/PricingView';
 import { LoginView } from './components/LoginView';
 import { AccountView } from './components/AccountView';
@@ -218,6 +219,15 @@ function parseBrowserLocation(): ParsedBrowserLocation {
   }
   if (path.startsWith('/about')) {
     return { route: 'about', selectedCategorySlug: null, activeCaseId: null, langParam, queryParam, magicLinkToken: null, reportId: params.get('report') || null };
+  }
+  if (path.startsWith('/terms')) {
+    return { route: 'terms', selectedCategorySlug: null, activeCaseId: null, langParam, queryParam, magicLinkToken: null, reportId: null };
+  }
+  if (path.startsWith('/privacy')) {
+    return { route: 'privacy', selectedCategorySlug: null, activeCaseId: null, langParam, queryParam, magicLinkToken: null, reportId: null };
+  }
+  if (path.startsWith('/aup')) {
+    return { route: 'aup', selectedCategorySlug: null, activeCaseId: null, langParam, queryParam, magicLinkToken: null, reportId: null };
   }
   if (path.startsWith('/category/')) {
     const slug = path.replace('/category/', '').split(/[/?#]/)[0];
@@ -821,6 +831,9 @@ export default function App() {
       currentPath.startsWith('/account') ||
       currentPath.startsWith('/prompt/') ||
       currentPath.startsWith('/about') ||
+      currentPath.startsWith('/terms') ||
+      currentPath.startsWith('/privacy') ||
+      currentPath.startsWith('/aup') ||
       currentPath.startsWith('/category/') ||
       currentPath.startsWith('/categories');
     if (!isKnownHtmlPath) {
@@ -1624,7 +1637,6 @@ export default function App() {
             memberToken={memberToken}
             onNavigateLogin={() => handleNavigate('login')}
             onNavigateAccount={() => handleNavigate('account')}
-            onPlanUpdated={(updated) => setMemberUser(updated)}
           />
         )}
 
@@ -1667,6 +1679,10 @@ export default function App() {
             prefillSourceUrl={reportPrefill?.sourceUrl ?? null}
             onSubmitTakedown={handleSubmitTakedown}
           />
+        )}
+
+        {(route === 'terms' || route === 'privacy' || route === 'aup') && (
+          <LegalDocumentView lang={lang} doc={route} />
         )}
       </main>
 
@@ -1749,6 +1765,36 @@ export default function App() {
                 >
                   {t.nav.about}
                 </a>
+                <a
+                  href="/terms"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    handleNavigate('terms');
+                  }}
+                  className="hover:text-zinc-950 dark:hover:text-white underline underline-offset-4 cursor-pointer"
+                >
+                  {lang === 'zh' ? '服务条款' : 'Terms'}
+                </a>
+                <a
+                  href="/privacy"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    handleNavigate('privacy');
+                  }}
+                  className="hover:text-zinc-950 dark:hover:text-white underline underline-offset-4 cursor-pointer"
+                >
+                  {lang === 'zh' ? '隐私政策' : 'Privacy'}
+                </a>
+                <a
+                  href="/aup"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    handleNavigate('aup');
+                  }}
+                  className="hover:text-zinc-950 dark:hover:text-white underline underline-offset-4 cursor-pointer"
+                >
+                  {lang === 'zh' ? '可接受使用政策' : 'Acceptable Use'}
+                </a>
                 <PWAInstallButton lang={lang} variant="footer" />
               </div>
             </div>
@@ -1783,7 +1829,11 @@ export default function App() {
             </nav>
           </div>
 
-          <div className="pt-5 border-t border-zinc-100 dark:border-zinc-800/80 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2 text-xs text-zinc-400 dark:text-zinc-500">
+          <div className="pt-5 border-t border-zinc-100 dark:border-zinc-800/80 space-y-3 text-xs text-zinc-400 dark:text-zinc-500">
+            <p className="leading-relaxed max-w-4xl">
+              BananaGallery (bananagallery.art) is an independent AI prompt curation and showcase platform. It is not affiliated with, endorsed by, or sponsored by Google, Nano Banana, or any underlying AI model provider.
+            </p>
+            <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2">
             <p>{t.footer.disclaimer}</p>
             <div className="flex items-center gap-4">
               <a
@@ -1807,6 +1857,7 @@ export default function App() {
                 English
               </a>
               <span>© {new Date().getFullYear()} {getCurrentSiteBrand().brandName}</span>
+            </div>
             </div>
           </div>
         </div>

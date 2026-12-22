@@ -1,6 +1,6 @@
 /**
  * Shared Cloudflare Pages Functions utilities for Growth, Newsletter DOI,
- * Passwordless Magic-Link Auth, Cloud Bookmarks, Batch Export & Stripe Billing.
+ * Passwordless Magic-Link Auth, Cloud Bookmarks, Batch Export & Creem.io Billing.
  *
  * Leading underscore ensures Cloudflare Pages does not route this file as an endpoint.
  */
@@ -33,12 +33,14 @@ export interface GrowthEnv {
   BREVO_API_KEY?: string;
   SMTP_RELAY_URL?: string;
   SMTP_RELAY_TOKEN?: string;
-  STRIPE_SECRET_KEY?: string;
-  STRIPE_WEBHOOK_SECRET?: string;
-  STRIPE_PRICE_PRO_MONTHLY?: string;
-  STRIPE_PRICE_PRO_ANNUAL?: string;
-  STRIPE_PRICE_STUDIO_MONTHLY?: string;
-  STRIPE_PRICE_STUDIO_ANNUAL?: string;
+  CREEM_API_KEY?: string;
+  CREEM_WEBHOOK_SECRET?: string;
+  CREEM_API_BASE_URL?: string;
+  CREEM_PRODUCT_PRO_MONTHLY?: string;
+  CREEM_PRODUCT_PRO_YEARLY?: string;
+  CREEM_PRODUCT_STUDIO_MONTHLY?: string;
+  CREEM_PRODUCT_STUDIO_YEARLY?: string;
+  CREEM_PRODUCT_PROMPT_PACK?: string;
   APP_URL?: string;
 }
 
@@ -48,6 +50,8 @@ export interface GrowthContext {
 }
 
 export type MemberPlan = 'free' | 'pro' | 'studio';
+export type CreemCheckoutPlan = 'pro' | 'studio' | 'prompt_pack';
+export type CreemBillingInterval = 'monthly' | 'yearly' | 'one_time';
 export type SubscriptionStatus =
   | 'free'
   | 'trialing'
@@ -63,6 +67,7 @@ export interface StoredUser {
   plan: MemberPlan;
   subscriptionStatus?: SubscriptionStatus;
   planExpiresAt: string | null;
+  promptPackPurchasedAt: string | null;
   bookmarks: string[];
   createdAt: string;
 }
@@ -335,16 +340,62 @@ export function resolveRequestBrand(request: Request): RequestBrand {
   return { brandName: host, domain: host, origin: `https://${host}` };
 }
 
+export const CANONICAL_SITE_ORIGIN = 'https://bananagallery.art';
+
+export function getCreemApiBaseUrl(env: GrowthEnv): string {
+  const raw = (env.CREEM_API_BASE_URL || 'https://api.creem.io').trim().replace(/\/+$/, '');
+  return raw || 'https://api.creem.io';
+}
+
+export function normalizeCreemInterval(raw: unknown, plan: CreemCheckoutPlan): CreemBillingInterval {
+  if (plan === 'prompt_pack') return 'one_time';
+  if (raw === 'monthly') return 'monthly';
+  return 'yearly';
+}
+
+export function resolveCreemProductId(
+  env: GrowthEnv,
+  plan: CreemCheckoutPlan,
+  interval: CreemBillingInterval,
+): string | undefined {
+  if (plan === 'prompt_pack') return env.CREEM_PRODUCT_PROMPT_PACK?.trim() || undefined;
+  if (plan === 'studio') {
+    return interval === 'monthly'
+      ? env.CREEM_PRODUCT_STUDIO_MONTHLY?.trim() || undefined
+      : env.CREEM_PRODUCT_STUDIO_YEARLY?.trim() || undefined;
+  }
+  return interval === 'monthly'
+    ? env.CREEM_PRODUCT_PRO_MONTHLY?.trim() || undefined
+    : env.CREEM_PRODUCT_PRO_YEARLY?.trim() || undefined;
+}
+
+export function mapCreemProductIdToPlan(
+  env: GrowthEnv,
+  productId: string | null | undefined,
+): { plan: CreemCheckoutPlan; interval: CreemBillingInterval } | null {
+  const id = (productId || '').trim();
+  if (!id) return null;
+  if (id === env.CREEM_PRODUCT_PROMPT_PACK?.trim()) return { plan: 'prompt_pack', interval: 'one_time' };
+  if (id === env.CREEM_PRODUCT_PRO_MONTHLY?.trim()) return { plan: 'pro', interval: 'monthly' };
+  if (id === env.CREEM_PRODUCT_PRO_YEARLY?.trim()) return { plan: 'pro', interval: 'yearly' };
+  if (id === env.CREEM_PRODUCT_STUDIO_MONTHLY?.trim()) return { plan: 'studio', interval: 'monthly' };
+  if (id === env.CREEM_PRODUCT_STUDIO_YEARLY?.trim()) return { plan: 'studio', interval: 'yearly' };
+  return null;
+}
+
 export function getOriginUrl(request: Request, env: GrowthEnv): string {
   const u = new URL(request.url);
   const host = u.hostname.toLowerCase();
-  if (host && host !== 'localhost' && host !== '127.0.0.1') {
+  if (host === 'localhost' || host === '127.0.0.1') {
     return `${u.protocol}//${u.host}`.replace(/\/+$/, '');
   }
   if (env.APP_URL && /^https?:\/\//.test(env.APP_URL)) {
-    return env.APP_URL.replace(/\/+$/, '');
+    const appHost = new URL(env.APP_URL).hostname.toLowerCase();
+    if (appHost === 'localhost' || appHost === '127.0.0.1') {
+      return env.APP_URL.replace(/\/+$/, '');
+    }
   }
-  return `${u.protocol}//${u.host}`.replace(/\/+$/, '');
+  return CANONICAL_SITE_ORIGIN;
 }
 
 function toBase64Url(bytes: Uint8Array): string {
@@ -454,17 +505,27 @@ export async function getOrCreateUser(email: string, env: GrowthEnv): Promise<St
   const normalized = email.trim().toLowerCase();
   if (env.DB) {
     try {
-      const existing = await env.DB.prepare(
-        'SELECT id, email, plan, plan_expires_at, created_at FROM users WHERE email = ?',
-      )
-        .bind(normalized)
-        .first<{
-          id: string;
-          email: string;
-          plan: MemberPlan;
-          plan_expires_at: string | null;
-          created_at: string;
-        }>();
+      let existing: {
+        id: string;
+        email: string;
+        plan: MemberPlan;
+        plan_expires_at: string | null;
+        prompt_pack_purchased_at?: string | null;
+        created_at: string;
+      } | null = null;
+      try {
+        existing = await env.DB.prepare(
+          'SELECT id, email, plan, plan_expires_at, prompt_pack_purchased_at, created_at FROM users WHERE email = ?',
+        )
+          .bind(normalized)
+          .first();
+      } catch {
+        existing = await env.DB.prepare(
+          'SELECT id, email, plan, plan_expires_at, created_at FROM users WHERE email = ?',
+        )
+          .bind(normalized)
+          .first();
+      }
       if (existing) {
         const bmRes = await env.DB.prepare('SELECT prompt_id FROM bookmarks WHERE user_id = ?')
           .bind(existing.id)
@@ -474,6 +535,7 @@ export async function getOrCreateUser(email: string, env: GrowthEnv): Promise<St
           email: existing.email,
           plan: existing.plan || 'free',
           planExpiresAt: existing.plan_expires_at,
+          promptPackPurchasedAt: existing.prompt_pack_purchased_at ?? null,
           bookmarks: (bmRes.results || []).map((r) => r.prompt_id),
           createdAt: existing.created_at,
         };
@@ -485,7 +547,15 @@ export async function getOrCreateUser(email: string, env: GrowthEnv): Promise<St
       )
         .bind(id, normalized, 'free', createdAt)
         .run();
-      return { id, email: normalized, plan: 'free', planExpiresAt: null, bookmarks: [], createdAt };
+      return {
+        id,
+        email: normalized,
+        plan: 'free',
+        planExpiresAt: null,
+        promptPackPurchasedAt: null,
+        bookmarks: [],
+        createdAt,
+      };
     } catch {
       // Fall back to isolate memory store if tables are not migrated yet
     }
@@ -498,6 +568,7 @@ export async function getOrCreateUser(email: string, env: GrowthEnv): Promise<St
     email: normalized,
     plan: 'free',
     planExpiresAt: null,
+    promptPackPurchasedAt: null,
     bookmarks: [],
     createdAt: new Date().toISOString(),
   };
@@ -554,6 +625,50 @@ export async function updateUserPlan(
     try {
       await env.DB.prepare('UPDATE users SET plan = ?, plan_expires_at = ? WHERE id = ?')
         .bind(plan, expiresAt, user.id)
+        .run();
+    } catch {
+      // Fall back silently
+    }
+  }
+  memUsers.set(user.email, user);
+  return user;
+}
+
+export function userHasPromptPack(user: StoredUser): boolean {
+  return Boolean(user.promptPackPurchasedAt);
+}
+
+export async function grantPromptPack(
+  email: string,
+  env: GrowthEnv,
+  purchasedAt = new Date().toISOString(),
+): Promise<StoredUser> {
+  const user = await getOrCreateUser(email, env);
+  if (!user.promptPackPurchasedAt) {
+    user.promptPackPurchasedAt = purchasedAt;
+  }
+  if (env.DB) {
+    try {
+      await env.DB.prepare(
+        'UPDATE users SET prompt_pack_purchased_at = COALESCE(prompt_pack_purchased_at, ?) WHERE id = ?',
+      )
+        .bind(user.promptPackPurchasedAt, user.id)
+        .run();
+    } catch {
+      // Column may not be migrated yet; isolate memory still records the grant.
+    }
+  }
+  memUsers.set(user.email, user);
+  return user;
+}
+
+export async function revokePromptPack(email: string, env: GrowthEnv): Promise<StoredUser> {
+  const user = await getOrCreateUser(email, env);
+  user.promptPackPurchasedAt = null;
+  if (env.DB) {
+    try {
+      await env.DB.prepare('UPDATE users SET prompt_pack_purchased_at = NULL WHERE id = ?')
+        .bind(user.id)
         .run();
     } catch {
       // Fall back silently

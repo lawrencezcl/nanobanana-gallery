@@ -290,6 +290,7 @@ async function startServer() {
     email: string;
     plan: 'free' | 'pro' | 'studio';
     planExpiresAt: string | null;
+    promptPackPurchasedAt: string | null;
     bookmarks: string[];
     createdAt: string;
   }
@@ -356,6 +357,7 @@ async function startServer() {
       email: clean,
       plan: 'free',
       planExpiresAt: null,
+      promptPackPurchasedAt: null,
       bookmarks: [],
       createdAt: new Date().toISOString(),
     };
@@ -653,17 +655,58 @@ async function startServer() {
     res.json({ ok: true, bookmarks: user.bookmarks });
   });
 
-  app.post('/api/billing/checkout', (req, res) => {
+  app.post('/api/billing/checkout', async (req, res) => {
     const payload = verifyGrowthToken<{ kind?: string; email?: string }>(extractMemberToken(req));
     if (!payload || payload.kind !== 'member_session' || !payload.email) {
       res.status(401).json({ error: 'Please sign in first.' });
       return;
     }
-    const plan = req.body?.plan === 'studio' ? 'studio' : 'pro';
+    const plan =
+      req.body?.plan === 'studio' ? 'studio' : req.body?.plan === 'prompt_pack' ? 'prompt_pack' : 'pro';
+    const interval =
+      plan === 'prompt_pack' ? 'one_time' : req.body?.interval === 'monthly' ? 'monthly' : 'yearly';
+    const apiKey = process.env.CREEM_API_KEY?.trim();
+    const productId =
+      plan === 'prompt_pack'
+        ? process.env.CREEM_PRODUCT_PROMPT_PACK
+        : plan === 'studio'
+          ? interval === 'monthly'
+            ? process.env.CREEM_PRODUCT_STUDIO_MONTHLY
+            : process.env.CREEM_PRODUCT_STUDIO_YEARLY
+          : interval === 'monthly'
+            ? process.env.CREEM_PRODUCT_PRO_MONTHLY
+            : process.env.CREEM_PRODUCT_PRO_YEARLY;
+    if (!apiKey || !productId) {
+      res.status(503).json({ error: 'Billing is temporarily unavailable' });
+      return;
+    }
     const user = getOrCreateMember(payload.email);
-    user.plan = plan;
-    user.planExpiresAt = new Date(Date.now() + 7 * 24 * 3600 * 1000).toISOString();
-    res.json({ ok: true, activatedPreview: true, user });
+    const apiBase = (process.env.CREEM_API_BASE_URL || 'https://api.creem.io').replace(/\/+$/, '');
+    const origin = process.env.APP_URL?.replace(/\/+$/, '') || 'https://bananagallery.art';
+    try {
+      const creemRes = await fetch(`${apiBase}/v1/checkouts`, {
+        method: 'POST',
+        headers: {
+          'x-api-key': apiKey,
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          product_id: productId,
+          request_id: `req_${crypto.randomUUID().replace(/-/g, '').slice(0, 16)}`,
+          success_url: plan === 'prompt_pack' ? `${origin}/account?pack=1` : `${origin}/account?upgraded=1`,
+          customer: { email: user.email },
+          metadata: { user_id: user.id, email: user.email, plan, interval },
+        }),
+      });
+      const creemData = (await creemRes.json().catch(() => ({}))) as { checkout_url?: string };
+      if (!creemRes.ok || !creemData.checkout_url) {
+        res.status(502).json({ error: 'Creem checkout creation failed.' });
+        return;
+      }
+      res.json({ ok: true, checkoutUrl: creemData.checkout_url });
+    } catch {
+      res.status(502).json({ error: 'Creem checkout creation failed.' });
+    }
   });
 
   app.post('/api/export', (req, res) => {

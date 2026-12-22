@@ -7,6 +7,7 @@ export interface MemberUser {
   email: string;
   plan: MemberPlan;
   planExpiresAt: string | null;
+  promptPackPurchasedAt?: string | null;
   bookmarks: string[];
   createdAt: string;
 }
@@ -160,13 +161,11 @@ export async function syncMemberBookmarks(
 }
 
 export async function startBillingCheckout(
-  payload: { plan: 'pro' | 'studio'; interval: BillingInterval },
+  payload: { plan: 'pro' | 'studio' | 'prompt_pack'; interval: BillingInterval | 'one_time' },
   bearerToken?: string | null,
 ): Promise<{
   ok: boolean;
   checkoutUrl?: string;
-  activatedPreview?: boolean;
-  user?: MemberUser;
   error?: string;
 }> {
   try {
@@ -180,14 +179,47 @@ export async function startBillingCheckout(
     });
     const data = (await res.json().catch(() => ({}))) as {
       checkoutUrl?: string;
-      activatedPreview?: boolean;
-      user?: MemberUser;
       error?: string;
     };
     if (!res.ok) return { ok: false, error: data.error || 'Checkout failed.' };
-    return { ok: true, ...data };
+    return { ok: true, checkoutUrl: data.checkoutUrl };
   } catch {
     return { ok: false, error: 'Network error starting checkout.' };
+  }
+}
+
+export async function downloadPromptPack(
+  format: 'json' | 'csv',
+  bearerToken?: string | null,
+): Promise<{ ok: boolean; blob?: Blob; filename?: string; error?: string; upgradeRequired?: boolean }> {
+  try {
+    const headers: Record<string, string> = {};
+    if (bearerToken) headers.Authorization = `Bearer ${bearerToken}`;
+    const res = await fetch(`/api/billing/prompt-pack?format=${format}`, {
+      method: 'GET',
+      credentials: 'include',
+      headers,
+    });
+    if (res.status === 402 || res.status === 403) {
+      const errData = (await res.json().catch(() => ({}))) as { error?: string };
+      return {
+        ok: false,
+        upgradeRequired: true,
+        error: errData.error || 'Curated Prompt Pack purchase required.',
+      };
+    }
+    if (!res.ok) {
+      const errData = (await res.json().catch(() => ({}))) as { error?: string };
+      return { ok: false, error: errData.error || 'Prompt pack download failed.' };
+    }
+    const blob = await res.blob();
+    return {
+      ok: true,
+      blob,
+      filename: `bananagallery-curated-prompt-pack.${format}`,
+    };
+  } catch {
+    return { ok: false, error: 'Network error downloading prompt pack.' };
   }
 }
 
