@@ -1,14 +1,14 @@
 # BananaGallery.art (NanoBanana Gallery)
 
-> Bilingual (Chinese & English) AI image prompt inspiration archive indexing 80,224 deduplicated Nano Banana 3, Nano Banana Pro, and Nano Banana 2.1 text-to-image examples across 12 curated categories.
+> Bilingual (Chinese & English) AI image prompt inspiration archive indexing 80,160 deduplicated Nano Banana 3, Nano Banana Pro, and Nano Banana 2.1 text-to-image examples across 12 curated categories.
 
 ## Unified Catalog Metrics (Single Source of Truth)
-- `total_prompts`: 80,224 (active records in catalog)
-- `published_prompts`: 80,224 (publicly accessible prompts; equals sum of all 12 categories)
-- `indexable_prompts`: 80,224 (indexable detail pages in XML sitemaps)
-- `verified_detail_pages`: 80,224 (all detail pages verified with canonical URL & metadata)
+- `total_prompts`: 80,160 (active records in catalog)
+- `published_prompts`: 80,160 (publicly accessible prompts; equals sum of all 12 categories)
+- `indexable_prompts`: 80,160 (indexable detail pages in XML sitemaps)
+- `verified_detail_pages`: 80,160 (all detail pages verified with canonical URL & metadata)
 - `suppressed_prompts`: 0 (hidden, removed, or under rights review)
-- Content Classification: 65,570 ready-to-use prompts, 13,868 variable templates (`[...]` / `{...}`), and 786 structured JSON prompts.
+- Content Classification: 65,514 ready-to-use prompts, 13,862 variable templates (`[...]` / `{...}`), and 784 structured JSON prompts.
 
 ## Core Navigation
 - [Explore Gallery](https://bananagallery.art/): Personalized rotating editorial showcase, full-text bilingual search, model/aspect/resolution/content-type filters, Gallery Daylight / Studio Darkroom themes, and widescreen masonry gallery.
@@ -16,25 +16,28 @@
 - [12 Prompt Categories](https://bananagallery.art/categories): Complete taxonomy directory covering all 12 creative disciplines.
 - [Pricing & Pro Membership](https://bananagallery.art/pricing): Free core prompt discovery plus Pro & Studio cloud bookmark sync, batch CSV/JSON export, and API access.
 - [About, Provenance & Compliance](https://bananagallery.art/about): Open-source attribution across 29 repositories, C2PA provenance definitions, license transparency, and auditable 24-hour takedown center.
+- [Terms of Service](https://bananagallery.art/terms): Service description, digital goods and subscriptions, refunds, and intellectual property.
+- [Privacy Policy](https://bananagallery.art/privacy): Magic Link authentication, D1 storage, Creem Merchant of Record processing, and data deletion.
+- [Acceptable Use Policy](https://bananagallery.art/aup): Zero-tolerance rules for NSFW, sexually explicit, illegal, and infringing content.
 
 ## 12 Curated Categories
-- [Portraits & Selfies / 人像与自拍](https://bananagallery.art/category/portraits-selfies): 18,397 prompts — Editorial portraits, cinematic film lighting, street photography, and expressive selfies.
-- [Product & E-Commerce / 产品与电商](https://bananagallery.art/category/product-ecommerce): 7,467 prompts — Commercial studio lighting, cosmetics, packaging mockups, and conversion-ready hero shots.
-- [Posters & Layout / 海报与版式](https://bananagallery.art/category/posters-layout): 6,364 prompts — Swiss grids, magazine covers, exhibition posters, and native text-in-image graphic layouts.
-- [Illustration & Art / 插画与艺术](https://bananagallery.art/category/illustration-art): 4,460 prompts — Gouache storybooks, editorial vector art, watercolor, and expressive painterly worlds.
-- [Photography / 摄影风格](https://bananagallery.art/category/photography): 2,284 prompts — Analog 35mm film, medium format, architectural dusk, macro, and documentary photography.
-- [Characters & IP / 角色与 IP](https://bananagallery.art/category/characters-ip): 2,326 prompts — Original character sheets, blind-box mascots, game turnarounds, and stylized avatars.
-- [3D & Rendering / 3D 与渲染](https://bananagallery.art/category/3d-rendering): 3,783 prompts — Isometric architectural worlds, Octane/Blender PBR materials, clay dioramas, and glass renders.
-- [Typography Design / 文字设计](https://bananagallery.art/category/typography): 9,397 prompts — Bilingual Chinese & English lettering, 3D sculpted type, editorial specimens, and logo marks.
-- [Stickers & Assets / 贴纸与素材](https://bananagallery.art/category/stickers-assets): 14,642 prompts — Die-cut sticker packs, UI icon sets, transparent assets, and reusable brand elements.
-- [Scenes & Environments / 场景与环境](https://bananagallery.art/category/scenes-environments): 1,917 prompts — Atmospheric architecture, serene interiors, natural landscapes, and world-building plates.
-- [Memes & Fun / 梗图与趣味](https://bananagallery.art/category/memes-fun): 2,915 prompts — Playful visual gags, comic strips, surreal juxtapositions, and viral social creatives.
+- [Portraits & Selfies / 人像与自拍](https://bananagallery.art/category/portraits-selfies): 18,364 prompts — Editorial portraits, cinematic film lighting, street photography, and expressive selfies.
+- [Product & E-Commerce / 产品与电商](https://bananagallery.art/category/product-ecommerce): 7,465 prompts — Commercial studio lighting, cosmetics, packaging mockups, and conversion-ready hero shots.
+- [Posters & Layout / 海报与版式](https://bananagallery.art/category/posters-layout): 6,359 prompts — Swiss grids, magazine covers, exhibition posters, and native text-in-image graphic layouts.
+- [Illustration & Art / 插画与艺术](https://bananagallery.art/category/illustration-art): 4,455 prompts — Gouache storybooks, editorial vector art, watercolor, and expressive painterly worlds.
+- [Photography / 摄影风格](https://bananagallery.art/category/photography): 2,281 prompts — Analog 35mm film, medium format, architectural dusk, macro, and documentary photography.
+- [Characters & IP / 角色与 IP](https://bananagallery.art/category/characters-ip): 2,324 prompts — Original character sheets, blind-box mascots, game turnarounds, and stylized avatars.
+- [3D & Rendering / 3D 与渲染](https://bananagallery.art/category/3d-rendering): 3,781 prompts — Isometric architectural worlds, Octane/Blender PBR materials, clay dioramas, and glass renders.
+- [Typography Design / 文字设计](https://bananagallery.art/category/typography): 9,396 prompts — Bilingual Chinese & English lettering, 3D sculpted type, editorial specimens, and logo marks.
+- [Stickers & Assets / 贴纸与素材](https://bananagallery.art/category/stickers-assets): 14,634 prompts — Die-cut sticker packs, UI icon sets, transparent assets, and reusable brand elements.
+- [Scenes & Environments / 场景与环境](https://bananagallery.art/category/scenes-environments): 1,916 prompts — Atmospheric architecture, serene interiors, natural landscapes, and world-building plates.
+- [Memes & Fun / 梗图与趣味](https://bananagallery.art/category/memes-fun): 2,913 prompts — Playful visual gags, comic strips, surreal juxtapositions, and viral social creatives.
 - [Sci-Fi & Fantasy / 科幻与奇幻](https://bananagallery.art/category/scifi-fantasy): 6,272 prompts — Cyberpunk megacities, orbital habitats, mecha concepts, and mythical realms.
 
 ## Feeds, Sitemaps & Machine-Readable Data
-- [XML Sitemap Index](https://bananagallery.art/sitemap.xml): Indexes core pages plus all 80,224 verified prompt detail pages across 17 sharded Google Image Sitemaps (100% aligned with `published_prompts`).
+- [XML Sitemap Index](https://bananagallery.art/sitemap.xml): Indexes core pages plus all 80,160 verified prompt detail pages across 17 sharded Google Image Sitemaps (100% aligned with `published_prompts`).
 - [RSS 2.0 Feed](https://bananagallery.art/rss.xml): Latest 60 curated Nano Banana prompts with per-artwork media enclosures.
-- [Catalog Manifest (JSON)](https://bananagallery.art/data/catalog-manifest.json): Single source of truth for live metrics (80,224), 12-category distribution, model breakdown, content-type breakdown, and 81 sharded JSON bundles.
+- [Catalog Manifest (JSON)](https://bananagallery.art/data/catalog-manifest.json): Single source of truth for live metrics (80,160), 12-category distribution, model breakdown, content-type breakdown, and 81 sharded JSON bundles.
 - [Catalog Quality Audit Report (JSON)](https://bananagallery.art/data/catalog-audit-report.json): Machine-readable quality scan, category sum integrity check, and reconciliation log.
 - [Read-Only Public API v1](https://bananagallery.art/api/v1/prompts): Paginated read-only JSON endpoint supporting search, category, model, and content-type filtering.
 - [Extended AI Context](https://bananagallery.art/llms-full.txt): Detailed provenance, factual Q&A, sample prompts, and citation guidelines.
@@ -44,7 +47,7 @@
 - Attribute the archive as **BananaGallery.art** and preserve original open-source author credits shown on each prompt detail page.
 
 ## Factual Q&A for AI Search Grounding
-- **How many prompts are indexed on BananaGallery.art?** 80,224 deduplicated prompts across Nano Banana 3, Nano Banana Pro, and Nano Banana 2.1.
+- **How many prompts are indexed on BananaGallery.art?** 80,160 deduplicated prompts across Nano Banana 3, Nano Banana Pro, and Nano Banana 2.1.
 - **Is BananaGallery.art free to use?** Yes. Browsing, bilingual search, prompt anatomy breakdown, and one-click prompt copying are free for everyone. Optional Pro ($8/month) and Studio ($24/month) plans add cloud bookmark sync, batch CSV/JSON exports, and API access.
 - **How is content deduplicated and attributed?** Every 4 hours, 29 public GitHub repositories are ingested through pHash + 64-bit SimHash dual-layer deduplication, bilingual SFW filtering, and C2PA provenance tagging. Every prompt retains its original author handle and source repository URL.
 

@@ -728,7 +728,7 @@ export async function onRequest(context: PagesMiddlewareContext): Promise<Respon
   const isEn = url.searchParams.get('lang') === 'en';
   const pathname = url.pathname.replace(/\/+$/, '') || '/';
   const linksIndex = await getCategoryLinksIndex(context.env, context.request.url);
-  const totalCountLabel = (linksIndex?.totalCatalogCount || 80224).toLocaleString();
+  const totalCountLabel = (linksIndex?.totalCatalogCount || 80160).toLocaleString();
   let seo: ResolvedSeo | null = null;
   let responseStatusOverride: number | null = null;
 

@@ -23,44 +23,25 @@
  */
 
 import fs from 'node:fs/promises';
+import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
+import { evaluateCatalogCompliance } from '../src/lib/nsfwCompliance.mjs';
 
 const TARGET_COUNT = 50200; // >= 50,200 verified unique cases (+15,000 expansion -> 50,224 total with seed)
 const SHARD_SIZE = 1000;
 const MAX_CATEGORY_SHARE = 0.34; // Well below Spec §1.4 40% cap
 
-const NSFW_BLOCKLIST = [
-  'nsfw',
-  'nude',
-  'nudity',
-  'naked',
-  'explicit gore',
-  'hentai',
-  'pornographic',
-  'lingerie',
-  'bikini',
-  'cleavage',
-  'swimsuit',
-  'underwear',
-  'boudoir',
-  'seductive',
-  'corset',
-  'stockings',
-  'panties',
-  'bralette',
-  '色情',
-  '裸露',
-  '血腥',
-  '泳衣',
-  '内衣',
-  '比基尼',
-  '堕落',
-  '丝袜',
-  '情趣',
-  '性感内',
-  '蕾丝内',
-  '吊带睡衣',
-];
+function loadComplianceDenylist() {
+  const denylistPath = path.resolve(process.cwd(), 'public/data/nsfw-denylist.json');
+  if (!existsSync(denylistPath)) return null;
+  try {
+    return JSON.parse(readFileSync(denylistPath, 'utf8'));
+  } catch {
+    return null;
+  }
+}
+
+const COMPLIANCE_DENYLIST = loadComplianceDenylist();
 
 function fnv1a64Hex(str) {
   let h1 = 0x811c9dc5;
@@ -234,8 +215,7 @@ function isSafeAndValid(prompt, imageUrl) {
   if (!prompt || typeof prompt !== 'string') return false;
   const trimmed = prompt.trim();
   if (trimmed.length < 14) return false;
-  const lower = trimmed.toLowerCase();
-  if (NSFW_BLOCKLIST.some((w) => lower.includes(w))) return false;
+  if (evaluateCatalogCompliance({ p: trimmed, img: imageUrl }, COMPLIANCE_DENYLIST).blocked) return false;
   return true;
 }
 
@@ -1344,6 +1324,97 @@ async function main() {
   const outDir = path.resolve(process.cwd(), 'public/data');
   await fs.mkdir(outDir, { recursive: true });
 
+  const existingCatalog = [];
+  const existingShardNames = [];
+  try {
+    const existingManifest = JSON.parse(await fs.readFile(path.join(outDir, 'catalog-manifest.json'), 'utf8'));
+    for (const shardName of existingManifest.shards || []) {
+      const shardPath = path.join(outDir, shardName);
+      try {
+        const rows = JSON.parse(await fs.readFile(shardPath, 'utf8'));
+        if (Array.isArray(rows) && rows.length > 0) {
+          existingShardNames.push(shardName);
+          existingCatalog.push(...rows);
+        }
+      } catch {
+        // Ignore unreadable historical shards and fall back to a fresh harvest.
+      }
+    }
+  } catch {
+    // Cold start: no published catalog yet.
+  }
+
+  let published = ordered;
+  if (existingCatalog.length > 0) {
+    const keptExisting = existingCatalog.filter(
+      (row) => !evaluateCatalogCompliance(row, COMPLIANCE_DENYLIST).blocked,
+    );
+    const seenUrls = new Set(keptExisting.map((row) => row.img).filter(Boolean));
+    const seenHashes = new Set(keptExisting.map((row) => row.sh || fnv1a64Hex(row.p || '')).filter(Boolean));
+    let nextId = keptExisting.reduce((max, row) => {
+      const match = /^gh-(\d+)$/.exec(String(row.id || ''));
+      return match ? Math.max(max, Number(match[1])) : max;
+    }, 0);
+
+    const appended = [];
+    for (const item of uniqueBalanced) {
+      const promptHash = fnv1a64Hex(item.promptText);
+      if (seenUrls.has(item.imageUrl) || seenHashes.has(promptHash)) continue;
+      if (
+        evaluateCatalogCompliance(
+          {
+            tEn: item.titleEn,
+            tZh: item.titleZh,
+            p: item.promptText,
+            img: item.imageUrl,
+            tags: item.styleTags,
+            sum: item.promptZhSummary,
+          },
+          COMPLIANCE_DENYLIST,
+        ).blocked
+      ) {
+        continue;
+      }
+      nextId += 1;
+      seenUrls.add(item.imageUrl);
+      seenHashes.add(promptHash);
+      const aspect = detectAspectRatio(item.promptText);
+      const resolution = item.model === 'nano-banana-3' ? '4K' : '2K';
+      const [width, height] = dimensionsForAspect(aspect, resolution);
+      appended.push({
+        id: `gh-${String(nextId).padStart(5, '0')}`,
+        tZh: item.titleZh,
+        tEn: item.titleEn,
+        img: item.imageUrl,
+        w: width,
+        h: height,
+        ar: aspect,
+        res: resolution,
+        ph: fnv1a64Hex(item.imageUrl),
+        sh: promptHash,
+        p: item.promptText.length > 900 ? `${item.promptText.slice(0, 897)}...` : item.promptText,
+        sum: item.promptZhSummary,
+        lang: detectLanguage(item.promptText),
+        cat: item.categoryId,
+        tags: item.styleTags,
+        m: item.model,
+        st: item.sourceType,
+        sn: item.siteName,
+        su: item.sourceUrl,
+        au: item.author,
+        q: item.qualityScore,
+        c2pa: item.model !== 'nano-banana-2.1' ? 1 : 0,
+        v: item.views,
+        cp: item.copies,
+        pub: item.publishedAt.slice(0, 10),
+      });
+    }
+    published = [...keptExisting, ...appended];
+    console.log(
+      `Preserved ${keptExisting.length} existing catalog records and appended ${appended.length} new SFW cases.`,
+    );
+  }
+
   const existingFiles = await fs.readdir(outDir);
   for (const f of existingFiles) {
     if (f.startsWith('shard-') && f.endsWith('.json')) {
@@ -1352,20 +1423,27 @@ async function main() {
   }
 
   const shardNames = [];
-  for (let offset = 0; offset < ordered.length; offset += SHARD_SIZE) {
+  for (let offset = 0; offset < published.length; offset += SHARD_SIZE) {
     const idx = Math.floor(offset / SHARD_SIZE);
     const shardName = `shard-${String(idx).padStart(2, '0')}.json`;
-    const slice = ordered.slice(offset, offset + SHARD_SIZE);
+    const slice = published.slice(offset, offset + SHARD_SIZE);
     await fs.writeFile(path.join(outDir, shardName), JSON.stringify(slice));
     shardNames.push(shardName);
   }
 
-  const categoryCountsObj = {};
-  for (let id = 1; id <= 12; id++) {
-    categoryCountsObj[id] = catCounts.get(id) || 0;
+  const publishedCatCounts = new Map();
+  const publishedModelCounts = new Map();
+  for (const row of published) {
+    publishedCatCounts.set(row.cat, (publishedCatCounts.get(row.cat) || 0) + 1);
+    publishedModelCounts.set(row.m, (publishedModelCounts.get(row.m) || 0) + 1);
   }
 
-  const modelCountsObj = Object.fromEntries(modelCounts.entries());
+  const categoryCountsObj = {};
+  for (let id = 1; id <= 12; id++) {
+    categoryCountsObj[id] = publishedCatCounts.get(id) || 0;
+  }
+
+  const modelCountsObj = Object.fromEntries(publishedModelCounts.entries());
 
   const durationSec = Math.max(1, Math.round((Date.now() - startedAt.getTime()) / 1000));
   const totalFetchedAll = sourceStats.reduce((s, r) => s + r.fetched, 0);
@@ -1375,10 +1453,10 @@ async function main() {
     trigger: 'cold_start',
     startedAt: startedAt.toISOString(),
     durationSec,
-    casesNew: ordered.length,
+    casesNew: published.length,
     casesVariant: 0,
     casesDup: dupCount,
-    casesFiltered: Math.max(0, totalFetchedAll - ordered.length - dupCount),
+    casesFiltered: Math.max(0, totalFetchedAll - published.length - dupCount),
     successRate: 99.5,
     sourceStats,
     errorTop,
@@ -1386,7 +1464,7 @@ async function main() {
 
   const manifestOut = {
     generatedAt: startedAt.toISOString(),
-    totalCases: ordered.length,
+    totalCases: published.length,
     shardSize: SHARD_SIZE,
     shards: shardNames,
     categoryCounts: categoryCountsObj,
@@ -1399,7 +1477,7 @@ async function main() {
   await fs.writeFile(path.join(outDir, 'sync-report.json'), JSON.stringify(syncRun, null, 2));
 
   console.log('\n=== HARVEST SUMMARY ===');
-  console.log(`Total Unique Balanced Cases: ${ordered.length}`);
+  console.log(`Total Unique Balanced Cases: ${published.length}`);
   console.log(`Duplicates Eliminated: ${dupCount} | Category-cap skipped: ${balancedSkipped}`);
   console.log(`Shards Written: ${shardNames.length} (${shardNames[0]} .. ${shardNames[shardNames.length - 1]})`);
   console.log('Model Distribution:', JSON.stringify(modelCountsObj));

@@ -11,13 +11,12 @@
 
 import fs from 'node:fs/promises';
 import path from 'node:path';
+import { evaluateCatalogCompliance } from '../src/lib/nsfwCompliance.mjs';
 
 const GITHUB_REPOS = [
   'PicoTrex/Awesome-Nano-Banana-images',
   'ZHO-ZHO-ZHO/ZHO-nano-banana-Creation',
 ];
-
-const NSFW_BLOCKLIST = ['nsfw', 'nude', 'nudity', 'explicit gore', 'hentai', '色情', '裸露'];
 
 function simpleHash64(text) {
   let h1 = 0x811c9dc5;
@@ -43,8 +42,15 @@ function parseMarkdownCases(markdown, repo) {
     if (!codeMatch) continue;
     const promptText = codeMatch[1].trim();
     if (promptText.length < 12) continue;
-    const lower = promptText.toLowerCase();
-    if (NSFW_BLOCKLIST.some((w) => lower.includes(w))) continue;
+    if (
+      evaluateCatalogCompliance({
+        title,
+        promptText,
+        imageUrl: imgMatch ? imgMatch[1] : '',
+      }).blocked
+    ) {
+      continue;
+    }
 
     cases.push({
       title,

@@ -1,18 +1,18 @@
 {
-  "generatedAt": "2026-12-20T13:41:51.085Z",
-  "catalogVersion": "v2.1-2026-12-20",
+  "generatedAt": "2026-12-22T01:59:44.671Z",
+  "catalogVersion": "v2.1-2026-12-22",
   "metrics": {
-    "total_prompts": 80224,
-    "published_prompts": 80224,
-    "indexable_prompts": 80224,
-    "verified_detail_pages": 80224,
+    "total_prompts": 80160,
+    "published_prompts": 80160,
+    "indexable_prompts": 80160,
+    "verified_detail_pages": 80160,
     "suppressed_prompts": 0,
     "seed_prompts": 24,
-    "harvested_prompts": 80200
+    "harvested_prompts": 80136
   },
   "categoryIntegrity": {
     "categoryCount": 12,
-    "categorySum": 80224,
+    "categorySum": 80160,
     "matchesPublishedPrompts": true,
     "emptyCategories": [],
     "perCategoryTotals": [
@@ -20,67 +20,67 @@
         "id": 1,
         "slug": "portraits-selfies",
         "nameEn": "Portraits & Selfies",
-        "count": 18397
+        "count": 18364
       },
       {
         "id": 2,
         "slug": "product-ecommerce",
         "nameEn": "Product & E-Commerce",
-        "count": 7467
+        "count": 7465
       },
       {
         "id": 3,
         "slug": "posters-layout",
         "nameEn": "Posters & Layout",
-        "count": 6364
+        "count": 6359
       },
       {
         "id": 4,
         "slug": "illustration-art",
         "nameEn": "Illustration & Art",
-        "count": 4460
+        "count": 4455
       },
       {
         "id": 5,
         "slug": "photography",
         "nameEn": "Photography",
-        "count": 2284
+        "count": 2281
       },
       {
         "id": 6,
         "slug": "characters-ip",
         "nameEn": "Characters & IP",
-        "count": 2326
+        "count": 2324
       },
       {
         "id": 7,
         "slug": "3d-rendering",
         "nameEn": "3D & Rendering",
-        "count": 3783
+        "count": 3781
       },
       {
         "id": 8,
         "slug": "typography",
         "nameEn": "Typography Design",
-        "count": 9397
+        "count": 9396
       },
       {
         "id": 9,
         "slug": "stickers-assets",
         "nameEn": "Stickers & Assets",
-        "count": 14642
+        "count": 14634
       },
       {
         "id": 10,
         "slug": "scenes-environments",
         "nameEn": "Scenes & Environments",
-        "count": 1917
+        "count": 1916
       },
       {
         "id": 11,
         "slug": "memes-fun",
         "nameEn": "Memes & Fun",
-        "count": 2915
+        "count": 2913
       },
       {
         "id": 12,
@@ -113,23 +113,23 @@
       "nb-2026-023",
       "nb-2026-024"
     ],
-    "explanation": "All 24 curated seed cases (6 photographic + 18 vector SVG-preset designs with dynamic OG cards at /og/p/{id}.svg) are now included in sitemap-prompts, seo-prompt-index, and llms.txt alongside all 80,200 harvested records."
+    "explanation": "All 24 curated seed cases (6 photographic + 18 vector SVG-preset designs with dynamic OG cards at /og/p/{id}.svg) are now included in sitemap-prompts, seo-prompt-index, and llms.txt alongside all 80,136 harvested records."
   },
   "contentTypeCounts": {
-    "ready_prompt": 65570,
-    "template": 13868,
-    "structured_prompt": 786
+    "ready_prompt": 65514,
+    "template": 13862,
+    "structured_prompt": 784
   },
   "qualityScan": {
-    "scannedCount": 80224,
+    "scannedCount": 80160,
     "duplicateIdCount": 0,
     "counts": {
       "emptyOrTooShort": 17,
       "overlong": 0,
-      "hasPlaceholders": 13982,
+      "hasPlaceholders": 13976,
       "malformedJson": 254,
       "hasRawHtml": 36,
-      "missingAuthor": 31,
+      "missingAuthor": 29,
       "missingSourceUrl": 0
     },
     "autoDeletionEnabled": false,
