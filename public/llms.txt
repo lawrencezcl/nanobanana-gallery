@@ -16,6 +16,9 @@
 - [12 Prompt Categories](https://bananagallery.art/categories): Complete taxonomy directory covering all 12 creative disciplines.
 - [Pricing & Pro Membership](https://bananagallery.art/pricing): Free core prompt discovery plus Pro & Studio cloud bookmark sync, batch CSV/JSON export, and API access.
 - [About, Provenance & Compliance](https://bananagallery.art/about): Open-source attribution across 29 repositories, C2PA provenance definitions, license transparency, and auditable 24-hour takedown center.
+- [Terms of Service](https://bananagallery.art/terms): Service description, digital goods and subscriptions, refunds, and intellectual property.
+- [Privacy Policy](https://bananagallery.art/privacy): Magic Link authentication, D1 storage, Creem Merchant of Record processing, and data deletion.
+- [Acceptable Use Policy](https://bananagallery.art/aup): Zero-tolerance rules for NSFW, sexually explicit, illegal, and infringing content.
 
 ## 12 Curated Categories
 - [Portraits & Selfies / 人像与自拍](https://bananagallery.art/category/portraits-selfies): 18,397 prompts — Editorial portraits, cinematic film lighting, street photography, and expressive selfies.

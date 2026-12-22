@@ -1,14 +1,22 @@
 import {
   extractBearerOrCookieToken,
   generateRequestId,
+  getCreemApiBaseUrl,
   getOrCreateUser,
   getOriginUrl,
   jsonResponse,
-  updateUserPlan,
+  normalizeCreemInterval,
+  resolveCreemProductId,
   verifyCsrfOrigin,
   verifyToken,
+  type CreemCheckoutPlan,
   type GrowthContext,
 } from '../_growthShared';
+
+function parseCheckoutPlan(raw: unknown): CreemCheckoutPlan | null {
+  if (raw === 'pro' || raw === 'studio' || raw === 'prompt_pack') return raw;
+  return null;
+}
 
 export async function onRequestPost(context: GrowthContext): Promise<Response> {
   const requestId = generateRequestId();
@@ -29,61 +37,58 @@ export async function onRequestPost(context: GrowthContext): Promise<Response> {
     return jsonResponse({ error: 'Invalid JSON body.', requestId }, 400);
   }
 
-  const plan = body.plan === 'studio' ? 'studio' : 'pro';
-  const interval = body.interval === 'monthly' ? 'monthly' : 'annual';
-  const user = await getOrCreateUser(payload.email, context.env);
-  const origin = getOriginUrl(context.request, context.env);
-
-  // If Stripe credentials & price IDs are configured, create a real Stripe Checkout Session
-  const priceMap: Record<string, string | undefined> = {
-    pro_monthly: context.env.STRIPE_PRICE_PRO_MONTHLY,
-    pro_annual: context.env.STRIPE_PRICE_PRO_ANNUAL,
-    studio_monthly: context.env.STRIPE_PRICE_STUDIO_MONTHLY,
-    studio_annual: context.env.STRIPE_PRICE_STUDIO_ANNUAL,
-  };
-  const priceId = priceMap[`${plan}_${interval}`];
-
-  if (context.env.STRIPE_SECRET_KEY && priceId) {
-    const form = new URLSearchParams({
-      mode: 'subscription',
-      'line_items[0][price]': priceId,
-      'line_items[0][quantity]': '1',
-      customer_email: user.email,
-      'subscription_data[trial_period_days]': '7',
-      'metadata[user_email]': user.email,
-      'metadata[plan]': plan,
-      success_url: `${origin}/account?upgraded=1`,
-      cancel_url: `${origin}/pricing`,
-    });
-
-    const stripeRes = await fetch('https://api.stripe.com/v1/checkout/sessions', {
-      method: 'POST',
-      headers: {
-        Authorization: `Bearer ${context.env.STRIPE_SECRET_KEY}`,
-        'Content-Type': 'application/x-www-form-urlencoded',
-      },
-      body: form.toString(),
-    });
-
-    const stripeData = (await stripeRes.json().catch(() => ({}))) as {
-      url?: string;
-      error?: { message?: string };
-    };
-    if (!stripeRes.ok || !stripeData.url) {
-      return jsonResponse(
-        { error: stripeData.error?.message || 'Stripe Checkout creation failed.' },
-        502,
-      );
-    }
-    return jsonResponse({ ok: true, checkoutUrl: stripeData.url });
+  const plan = parseCheckoutPlan(body.plan);
+  if (!plan) {
+    return jsonResponse({ error: 'Unsupported billing plan.', requestId }, 400);
   }
 
-  // When Stripe secrets aren't bound yet, activate a 7-day trial cleanly so users can experience Pro export & sync
-  const trialEnd = new Date(Date.now() + 7 * 24 * 3600 * 1000).toISOString();
-  const updated = await updateUserPlan(user.email, plan, trialEnd, context.env);
-  return jsonResponse({
-    ok: true,
-    activatedPreview: true,
-    user: updated,
+  const interval = normalizeCreemInterval(body.interval, plan);
+  const apiKey = context.env.CREEM_API_KEY?.trim();
+  const productId = resolveCreemProductId(context.env, plan, interval);
+  if (!apiKey || !productId) {
+    return jsonResponse({ error: 'Billing is temporarily unavailable', requestId }, 503);
+  }
+
+  const user = await getOrCreateUser(payload.email, context.env);
+  const origin = getOriginUrl(context.request, context.env);
+  const successUrl =
+    plan === 'prompt_pack' ? `${origin}/account?pack=1` : `${origin}/account?upgraded=1`;
+
+  const checkoutBody: Record<string, unknown> = {
+    product_id: productId,
+    request_id: requestId,
+    success_url: successUrl,
+    metadata: {
+      user_id: user.id,
+      email: user.email,
+      plan,
+      interval,
+    },
+  };
+  if (user.email) {
+    checkoutBody.customer = { email: user.email };
+  }
+
+  const creemRes = await fetch(`${getCreemApiBaseUrl(context.env)}/v1/checkouts`, {
+    method: 'POST',
+    headers: {
+      'x-api-key': apiKey,
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify(checkoutBody),
   });
+
+  const creemData = (await creemRes.json().catch(() => ({}))) as {
+    checkout_url?: string;
+    error?: string;
+    message?: string;
+  };
+  if (!creemRes.ok || !creemData.checkout_url) {
+    return jsonResponse(
+      { error: creemData.message || creemData.error || 'Creem checkout creation failed.', requestId },
+      502,
+    );
+  }
+
+  return jsonResponse({ ok: true, checkoutUrl: creemData.checkout_url });
 }

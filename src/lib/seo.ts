@@ -40,6 +40,9 @@ export function buildRoutePath(
   if (promptId) return `/prompt/${encodeURIComponent(promptId)}`;
   if (route === 'pavilion') return '/3d';
   if (route === 'about') return '/about';
+  if (route === 'terms') return '/terms';
+  if (route === 'privacy') return '/privacy';
+  if (route === 'aup') return '/aup';
   if (route === 'categories') {
     return categorySlug ? `/category/${categorySlug}` : '/categories';
   }
@@ -48,7 +51,15 @@ export function buildRoutePath(
 
 function normalizeOrigin(origin: string): string {
   if (!origin) return DEFAULT_SITE_URL;
-  return origin.replace(/\/+$/, '');
+  try {
+    const host = new URL(origin).hostname.toLowerCase();
+    if (host === 'localhost' || host === '127.0.0.1') {
+      return origin.replace(/\/+$/, '');
+    }
+  } catch {
+    // Fall through to the exclusive canonical origin.
+  }
+  return DEFAULT_SITE_URL;
 }
 
 function buildHreflangs(baseUrl: string): {
@@ -215,6 +226,40 @@ export function buildSeoMetadata(ctx: SeoContext): SeoMetadata {
       canonicalUrl,
       robots: 'index, follow, max-image-preview:large',
       ogImage: `${origin}/images/case_3d_pavilion_1796776314233.jpg`,
+      ogType: 'website',
+      locale: isZh ? 'zh_CN' : 'en_US',
+      alternateLocale: isZh ? 'en_US' : 'zh_CN',
+      ...hreflangs,
+    };
+  }
+
+  if (ctx.route === 'terms' || ctx.route === 'privacy' || ctx.route === 'aup') {
+    const legal = {
+      terms: {
+        titleZh: `服务条款 — ${siteName}`,
+        titleEn: `Terms of Service — ${siteName}`,
+        descZh: `${siteName} 服务条款：服务说明、数字商品与订阅、退款政策、知识产权与联系方式。`,
+        descEn: `Terms of Service for ${siteName}: service description, digital goods and subscriptions, refunds, intellectual property, and contact.`,
+      },
+      privacy: {
+        titleZh: `隐私政策 — ${siteName}`,
+        titleEn: `Privacy Policy — ${siteName}`,
+        descZh: `${siteName} 隐私政策：Magic Link 登录、D1 存储、Creem 支付处理、Cookie 与数据删除。`,
+        descEn: `Privacy Policy for ${siteName}: Magic Link authentication, D1 storage, Creem payment processing, cookies, and data deletion.`,
+      },
+      aup: {
+        titleZh: `可接受使用政策 — ${siteName}`,
+        titleEn: `Acceptable Use Policy — ${siteName}`,
+        descZh: `${siteName} 可接受使用政策：禁止 NSFW、性明示、违法内容与版权侵权，并提供下架联系方式。`,
+        descEn: `Acceptable Use Policy for ${siteName}: zero-tolerance rules for NSFW, sexually explicit, illegal, and infringing content, plus takedown contact.`,
+      },
+    }[ctx.route];
+    return {
+      title: isZh ? legal.titleZh : legal.titleEn,
+      description: isZh ? legal.descZh : legal.descEn,
+      canonicalUrl,
+      robots: 'index, follow, max-image-preview:large',
+      ogImage: defaultOgImage,
       ogType: 'website',
       locale: isZh ? 'zh_CN' : 'en_US',
       alternateLocale: isZh ? 'en_US' : 'zh_CN',
@@ -427,6 +472,29 @@ export function buildRouteJsonLd(ctx: SeoContext): Record<string, unknown> | nul
     };
   }
 
+  if (ctx.route === 'terms' || ctx.route === 'privacy' || ctx.route === 'aup') {
+    const path = `/${ctx.route}`;
+    return {
+      '@context': 'https://schema.org',
+      '@type': 'WebPage',
+      name:
+        ctx.route === 'terms'
+          ? isZh
+            ? `服务条款 — ${siteName}`
+            : `Terms of Service — ${siteName}`
+          : ctx.route === 'privacy'
+            ? isZh
+              ? `隐私政策 — ${siteName}`
+              : `Privacy Policy — ${siteName}`
+            : isZh
+              ? `可接受使用政策 — ${siteName}`
+              : `Acceptable Use Policy — ${siteName}`,
+      url: `${origin}${path}`,
+      inLanguage: isZh ? 'zh-CN' : 'en',
+      isPartOf: { '@id': `${origin}/#website` },
+    };
+  }
+
   if (ctx.route === 'about') {
     return {
       '@context': 'https://schema.org',
@@ -499,7 +567,7 @@ function upsertLink(rel: string, href: string, hreflang?: string): void {
 export function applySeoToDocument(ctx: SeoContext): void {
   if (typeof document === 'undefined') return;
   const meta = buildSeoMetadata(ctx);
-  const siteName = resolveSiteBrand(ctx.origin).brandName;
+  const siteName = resolveSiteBrand(normalizeOrigin(ctx.origin)).brandName;
 
   document.documentElement.lang = ctx.lang === 'zh' ? 'zh-CN' : 'en';
   document.title = meta.title;

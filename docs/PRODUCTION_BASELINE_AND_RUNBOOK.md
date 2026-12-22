@@ -36,8 +36,9 @@
 | `/api/auth/keys` | `GET/POST/DELETE` | Member session + CSRF Origin check | Manage SHA-256 hashed Studio/Pro API keys (raw key shown once) |
 | `/api/bookmarks` | `GET/POST` | Member session + CSRF Origin check | Cloud bookmark sync (reconciles additions & deletions atomically) |
 | `/api/export` | `POST` | Member session + CSRF Origin check + server entitlement check | UTF-8 CSV or versioned JSON (`schemaVersion: "1.0"`) prompt export |
-| `/api/billing/checkout` | `POST` | Member session + CSRF Origin check | Creates Stripe Checkout Session (or preview trial when unbound) |
-| `/api/billing/webhook` | `POST` | Stripe HMAC-SHA256 signature + `billing_events` idempotency table | Handles checkout, subscription update, payment failure, cancellation, refund |
+| `/api/billing/checkout` | `POST` | Member session + CSRF Origin check | Creates a Creem.io Live checkout for Pro, Studio, or the one-time Prompt Pack |
+| `/api/billing/webhook` | `POST` | Creem `creem-signature` HMAC-SHA256 + `billing_events` idempotency table | Handles checkout, subscription activation, cancellation, expiry, and refunds |
+| `/api/billing/prompt-pack` | `GET` | Member session + prompt-pack entitlement | Downloads the Top 500 curated prompt pack as JSON or CSV |
 | `/api/admin/*` | `POST` | Isolated admin auth (HMAC-SHA256) | Internal operations endpoints |
 
 ## 3. Environment Variables & Secrets (Names Only)
@@ -47,7 +48,7 @@ Configure in Cloudflare Pages → Settings → Environment Variables (never comm
 - **Core / Signing**: `AUTH_SECRET`, `SITE_ORIGIN`, `ADMIN_PASSWORD_HASH` (or admin secret)
 - **Cloudflare D1 Binding**: `DB` (optional graceful fallback to in-memory store when unbound)
 - **Email Delivery**: `RESEND_API_KEY`, `RESEND_FROM`
-- **Stripe Billing**: `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`, `STRIPE_PRICE_PRO_MONTHLY`, `STRIPE_PRICE_PRO_ANNUAL`, `STRIPE_PRICE_STUDIO_MONTHLY`, `STRIPE_PRICE_STUDIO_ANNUAL`
+- **Creem.io Live Billing**: `CREEM_API_KEY`, `CREEM_WEBHOOK_SECRET`, `CREEM_API_BASE_URL` (optional, default `https://api.creem.io`), `CREEM_PRODUCT_PRO_MONTHLY`, `CREEM_PRODUCT_PRO_YEARLY`, `CREEM_PRODUCT_STUDIO_MONTHLY`, `CREEM_PRODUCT_STUDIO_YEARLY`, `CREEM_PRODUCT_PROMPT_PACK`
 
 ## 4. D1 Database Tables & Backup Procedure
 
