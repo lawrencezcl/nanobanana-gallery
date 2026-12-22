@@ -12,6 +12,7 @@ import {
 import type { Language, PromptCase } from '../types/case';
 import { getPlanEntitlements } from '../lib/growthLogic';
 import {
+  downloadPromptPack,
   requestBatchExport,
   syncMemberBookmarks,
   type MemberUser,
@@ -45,6 +46,8 @@ export function AccountView({
   const entitlements = getPlanEntitlements(memberUser.plan);
   const [syncing, setSyncing] = useState(false);
   const [exporting, setExporting] = useState<'csv' | 'json' | null>(null);
+  const [packDownloading, setPackDownloading] = useState<'csv' | 'json' | null>(null);
+  const hasPromptPack = Boolean(memberUser.promptPackPurchasedAt);
   const [feedback, setFeedback] = useState<{ type: 'ok' | 'err'; text: string } | null>(null);
 
   const savedCases = allCases.filter((c) => savedIds.has(c.id));
@@ -154,7 +157,7 @@ export function AccountView({
               onClick={onNavigatePricing}
               className="btn-tactile min-h-[42px] px-4 rounded-xl bg-[#F5C400] hover:bg-[#E5B800] text-zinc-950 text-xs font-semibold cursor-pointer"
             >
-              {isZh ? '升级 Pro（7 天试用）' : 'Upgrade to Pro'}
+              {isZh ? '升级 Pro' : 'Upgrade to Pro'}
             </button>
           )}
           <button
@@ -225,6 +228,88 @@ export function AccountView({
               {!entitlements.canBatchExport && <Lock className="w-3.5 h-3.5" aria-hidden="true" />}
               <span>{exporting === 'json' ? '...' : 'Export JSON'}</span>
             </button>
+          </div>
+        </div>
+      </section>
+
+      <section className="p-6 rounded-2xl bg-[var(--surface-card)] border border-[var(--border-hairline)] space-y-4">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div className="space-y-1">
+            <h2 className="font-display text-base font-bold text-zinc-950 dark:text-zinc-50 flex items-center gap-2">
+              <Download className="w-4 h-4 text-[#EAB308]" aria-hidden="true" />
+              <span>{isZh ? '精选提示词包' : 'Curated Prompt Pack'}</span>
+            </h2>
+            <p className="text-xs text-zinc-500 dark:text-zinc-400">
+              {hasPromptPack
+                ? isZh
+                  ? '已解锁 Top 500 商业棚拍、科幻与电影感提示词，可立即下载 JSON 或 CSV。'
+                  : 'Unlocked: Top 500 Commercial Studio, Sci-Fi & Cinematic Prompts. Download JSON or CSV instantly.'
+                : isZh
+                  ? '一次性 $15 购买后即可下载精选提示词包。'
+                  : 'Purchase the $15 one-time pack to unlock the curated download.'}
+            </p>
+          </div>
+          <div className="flex items-center gap-2 shrink-0">
+            {hasPromptPack ? (
+              <>
+                <button
+                  type="button"
+                  disabled={packDownloading !== null}
+                  onClick={async () => {
+                    setPackDownloading('json');
+                    const res = await downloadPromptPack('json', memberToken);
+                    setPackDownloading(null);
+                    if (!res.ok || !res.blob || !res.filename) {
+                      setFeedback({ type: 'err', text: res.error || (isZh ? '下载失败' : 'Download failed.') });
+                      return;
+                    }
+                    const blobUrl = URL.createObjectURL(res.blob);
+                    const anchor = document.createElement('a');
+                    anchor.href = blobUrl;
+                    anchor.download = res.filename;
+                    document.body.appendChild(anchor);
+                    anchor.click();
+                    anchor.remove();
+                    URL.revokeObjectURL(blobUrl);
+                  }}
+                  className="min-h-[40px] px-4 rounded-xl bg-zinc-950 dark:bg-zinc-100 text-white dark:text-zinc-950 text-xs font-semibold cursor-pointer disabled:opacity-60"
+                >
+                  {packDownloading === 'json' ? '...' : 'Pack JSON'}
+                </button>
+                <button
+                  type="button"
+                  disabled={packDownloading !== null}
+                  onClick={async () => {
+                    setPackDownloading('csv');
+                    const res = await downloadPromptPack('csv', memberToken);
+                    setPackDownloading(null);
+                    if (!res.ok || !res.blob || !res.filename) {
+                      setFeedback({ type: 'err', text: res.error || (isZh ? '下载失败' : 'Download failed.') });
+                      return;
+                    }
+                    const blobUrl = URL.createObjectURL(res.blob);
+                    const anchor = document.createElement('a');
+                    anchor.href = blobUrl;
+                    anchor.download = res.filename;
+                    document.body.appendChild(anchor);
+                    anchor.click();
+                    anchor.remove();
+                    URL.revokeObjectURL(blobUrl);
+                  }}
+                  className="min-h-[40px] px-4 rounded-xl border border-zinc-300 dark:border-zinc-700 text-xs font-semibold cursor-pointer disabled:opacity-60"
+                >
+                  {packDownloading === 'csv' ? '...' : 'Pack CSV'}
+                </button>
+              </>
+            ) : (
+              <button
+                type="button"
+                onClick={onNavigatePricing}
+                className="min-h-[40px] px-4 rounded-xl bg-[#F5C400] text-zinc-950 text-xs font-semibold cursor-pointer"
+              >
+                {isZh ? '前往购买' : 'View pack'}
+              </button>
+            )}
           </div>
         </div>
       </section>

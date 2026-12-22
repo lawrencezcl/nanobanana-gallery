@@ -936,9 +936,11 @@ test('filterAndSortCases filters accurately by contentType (ready_prompt, templa
   );
 });
 
-test('resolveServerEntitlements, isSafePublicHttpsUrl, and mapStripeEventToPlanUpdate enforce server-side billing & SSRF rules', async () => {
-  const { resolveServerEntitlements, isSafePublicHttpsUrl, mapStripeEventToPlanUpdate } =
-    await import('./entitlements');
+test('resolveServerEntitlements, isSafePublicHttpsUrl, and Creem entitlement mapping enforce server-side billing & SSRF rules', async () => {
+  const { resolveServerEntitlements, isSafePublicHttpsUrl } = await import('./entitlements');
+  const { mapCreemEventToEntitlement, verifyCreemWebhookSignature, hmacSha256Hex } = await import(
+    './creemBilling'
+  );
 
   const nowMs = Date.parse('2026-06-01T00:00:00Z');
   const activePro = resolveServerEntitlements({
@@ -978,9 +980,8 @@ test('resolveServerEntitlements, isSafePublicHttpsUrl, and mapStripeEventToPlanU
   assert.equal(isSafePublicHttpsUrl('https://192.168.1.5/router'), false);
   assert.equal(isSafePublicHttpsUrl('javascript:alert(1)'), false);
 
-  // Stripe lifecycle webhook mapping
-  const completed = mapStripeEventToPlanUpdate({
-    type: 'checkout.session.completed',
+  const completed = mapCreemEventToEntitlement({
+    eventType: 'checkout.completed',
     plan: 'studio',
     nowMs,
   });
@@ -988,29 +989,83 @@ test('resolveServerEntitlements, isSafePublicHttpsUrl, and mapStripeEventToPlanU
   assert.equal(completed.plan, 'studio');
   assert.equal(completed.status, 'active');
 
-  const failed = mapStripeEventToPlanUpdate({
-    type: 'invoice.payment_failed',
+  const pack = mapCreemEventToEntitlement({
+    eventType: 'checkout.completed',
+    plan: 'prompt_pack',
+    nowMs,
+  });
+  assert.equal(pack.grantPromptPack, true);
+  assert.equal(pack.kind, 'prompt_pack');
+
+  const paid = mapCreemEventToEntitlement({
+    eventType: 'subscription.paid',
+    plan: 'pro',
+    periodEndIso: '2026-07-01T00:00:00Z',
+    nowMs,
+  });
+  assert.equal(paid.plan, 'pro');
+  assert.equal(paid.status, 'active');
+
+  const canceled = mapCreemEventToEntitlement({
+    eventType: 'subscription.canceled',
+    plan: 'pro',
+    periodEndIso: '2026-07-01T00:00:00Z',
+    nowMs,
+  });
+  assert.equal(canceled.status, 'canceled');
+  assert.equal(canceled.plan, 'pro');
+
+  const expired = mapCreemEventToEntitlement({
+    eventType: 'subscription.expired',
+    nowMs,
+  });
+  assert.equal(expired.plan, 'free');
+  assert.equal(expired.status, 'expired');
+
+  const refunded = mapCreemEventToEntitlement({
+    eventType: 'refund.created',
     plan: 'pro',
     nowMs,
   });
-  assert.equal(failed.shouldUpdate, true);
-  assert.equal(failed.status, 'past_due');
-
-  const canceled = mapStripeEventToPlanUpdate({
-    type: 'customer.subscription.deleted',
-    nowMs,
-  });
-  assert.equal(canceled.shouldUpdate, true);
-  assert.equal(canceled.plan, 'free');
-  assert.equal(canceled.status, 'canceled');
-
-  const refunded = mapStripeEventToPlanUpdate({
-    type: 'charge.refunded',
-    nowMs,
-  });
-  assert.equal(refunded.shouldUpdate, true);
   assert.equal(refunded.plan, 'free');
   assert.equal(refunded.status, 'canceled');
+
+  const rawBody = '{"id":"evt_test","eventType":"checkout.completed"}';
+  const secret = 'whsec_test_creem';
+  const signature = await hmacSha256Hex(secret, rawBody);
+  assert.equal(await verifyCreemWebhookSignature(rawBody, signature, secret), true);
+  assert.equal(await verifyCreemWebhookSignature(rawBody, 'deadbeef', secret), false);
+  assert.equal(await verifyCreemWebhookSignature(rawBody, null, secret), false);
+});
+
+test('SEO canonical URLs lock to https://bananagallery.art and legal routes resolve', async () => {
+  const { buildRoutePath, buildSeoMetadata } = await import('./seo');
+  assert.equal(buildRoutePath('terms', null), '/terms');
+  assert.equal(buildRoutePath('privacy', null), '/privacy');
+  assert.equal(buildRoutePath('aup', null), '/aup');
+
+  const termsMeta = buildSeoMetadata({
+    origin: 'https://bananagallery.site',
+    route: 'terms',
+    lang: 'en',
+    totalPublished: 80224,
+    category: null,
+    activeCase: null,
+  });
+  assert.equal(termsMeta.canonicalUrl, 'https://bananagallery.art/terms?lang=en');
+  assert.ok(termsMeta.title.includes('Terms of Service'));
+  assert.ok(termsMeta.description.includes('refund'));
+
+  const privacyMeta = buildSeoMetadata({
+    origin: 'https://nanobananagallery.com',
+    route: 'privacy',
+    lang: 'zh',
+    totalPublished: 80224,
+    category: null,
+    activeCase: null,
+  });
+  assert.equal(privacyMeta.canonicalUrl, 'https://bananagallery.art/privacy');
+  assert.ok(privacyMeta.description.includes('Creem'));
 });
 
 test('catalog-manifest.json and catalog-audit-report.json reconcile exact 80,224 single-source counts and NB3 expansion', async () => {
@@ -1035,7 +1090,7 @@ test('catalog-manifest.json and catalog-audit-report.json reconcile exact 80,224
   assert.ok(audit.contentTypeCounts.structured_prompt > 0);
 });
 
-test('resolveSiteBrand, buildSeoMetadata, buildRouteJsonLd, and growthLogic adapt dynamically across all bound custom domains without leaking bananagallery.art', async () => {
+test('resolveSiteBrand still recognizes mirror hosts, while SEO canonicals lock exclusively to https://bananagallery.art', async () => {
   const { resolveSiteBrand } = await import('./siteBrand');
   const { buildSeoMetadata, buildRouteJsonLd } = await import('./seo');
   const { buildSocialShareUrls, formatPromptsAsCsv } = await import('./growthLogic');
@@ -1078,11 +1133,11 @@ test('resolveSiteBrand, buildSeoMetadata, buildRouteJsonLd, and growthLogic adap
     origin: 'https://promptvault.io',
   });
 
-  // Dynamic SEO & JSON-LD on alternate domain must never leak bananagallery.art
-  for (const [origin, expectedBrand] of [
-    ['https://bananagallery.site', 'BananaGallery.site'],
-    ['https://bananagallery.cn', 'BananaGallery.cn'],
-    ['https://nanobananagallery.com', 'NanoBananaGallery.com'],
+  // Canonical SEO, OG, and JSON-LD URLs lock to the exclusive primary domain.
+  for (const origin of [
+    'https://bananagallery.site',
+    'https://bananagallery.cn',
+    'https://nanobananagallery.com',
   ] as const) {
     const seoHome = buildSeoMetadata({
       origin,
@@ -1092,10 +1147,9 @@ test('resolveSiteBrand, buildSeoMetadata, buildRouteJsonLd, and growthLogic adap
       category: null,
       activeCase: null,
     });
-    assert.ok(seoHome.title.includes(expectedBrand));
-    assert.equal(seoHome.canonicalUrl, `${origin}/`);
-    assert.ok(!seoHome.title.includes('bananagallery.art'));
-    assert.ok(!seoHome.title.includes('BananaGallery.art'));
+    assert.ok(seoHome.title.includes('BananaGallery.art'));
+    assert.equal(seoHome.canonicalUrl, 'https://bananagallery.art/');
+    assert.equal(seoHome.hreflangZh, 'https://bananagallery.art/');
 
     const seoAbout = buildSeoMetadata({
       origin,
@@ -1105,8 +1159,8 @@ test('resolveSiteBrand, buildSeoMetadata, buildRouteJsonLd, and growthLogic adap
       category: null,
       activeCase: null,
     });
-    assert.ok(seoAbout.description.includes(expectedBrand));
-    assert.ok(!seoAbout.description.includes('BananaGallery.art'));
+    assert.ok(seoAbout.description.includes('BananaGallery.art'));
+    assert.equal(seoAbout.canonicalUrl, 'https://bananagallery.art/about?lang=en');
 
     const ld = buildRouteJsonLd({
       origin,
@@ -1117,17 +1171,20 @@ test('resolveSiteBrand, buildSeoMetadata, buildRouteJsonLd, and growthLogic adap
       activeCase: null,
     });
     const ldJson = JSON.stringify(ld);
-    assert.ok(ldJson.includes(expectedBrand));
-    assert.ok(!ldJson.toLowerCase().includes('bananagallery.art'));
+    assert.ok(ldJson.includes('BananaGallery.art'));
+    assert.ok(ldJson.includes('https://bananagallery.art/'));
+    assert.ok(!ldJson.includes('bananagallery.site'));
+    assert.ok(!ldJson.includes('bananagallery.cn'));
+    assert.ok(!ldJson.includes('nanobananagallery.com'));
 
-    const share = buildSocialShareUrls('nb-2026-001', 'Test Prompt', undefined, origin);
-    assert.equal(share.permalink, `${origin}/prompt/nb-2026-001`);
-    assert.ok(decodeURIComponent(share.xUrl).includes(expectedBrand));
-    assert.ok(!decodeURIComponent(share.xUrl).includes('BananaGallery.art'));
+    const share = buildSocialShareUrls('nb-2026-001', 'Test Prompt', undefined, 'https://bananagallery.art');
+    assert.equal(share.permalink, 'https://bananagallery.art/prompt/nb-2026-001');
 
-    const csv = formatPromptsAsCsv([mockCase({ id: 'nb-2026-001', imageUrl: undefined })], origin);
-    assert.ok(csv.includes(`${origin}/prompt/nb-2026-001`));
-    assert.ok(!csv.includes('bananagallery.art'));
+    const csv = formatPromptsAsCsv(
+      [mockCase({ id: 'nb-2026-001', imageUrl: undefined })],
+      'https://bananagallery.art',
+    );
+    assert.ok(csv.includes('https://bananagallery.art/prompt/nb-2026-001'));
   }
 });
 

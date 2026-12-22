@@ -13,7 +13,10 @@ export type AppRoute =
   | 'login'
   | 'account'
   | 'admin'
-  | 'about';
+  | 'about'
+  | 'terms'
+  | 'privacy'
+  | 'aup';
 
 interface HeaderProps {
   lang: Language;
