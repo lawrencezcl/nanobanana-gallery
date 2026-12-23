@@ -39,6 +39,7 @@ export function buildRoutePath(
   if (route === 'account') return '/account';
   if (promptId) return `/prompt/${encodeURIComponent(promptId)}`;
   if (route === 'pavilion') return '/3d';
+  if (route === 'videos') return '/videos';
   if (route === 'about') return '/about';
   if (route === 'terms') return '/terms';
   if (route === 'privacy') return '/privacy';
@@ -207,6 +208,22 @@ export function buildSeoMetadata(ctx: SeoContext): SeoMetadata {
         : `Browse ${countLabel} curated Nano Banana prompts across 12 disciplines including portraits, e-commerce, posters, 3D renders, and typography.`,
       canonicalUrl,
       robots: 'index, follow, max-image-preview:large, max-snippet:-1',
+      ogImage: defaultOgImage,
+      ogType: 'website',
+      locale: isZh ? 'zh_CN' : 'en_US',
+      alternateLocale: isZh ? 'en_US' : 'zh_CN',
+      ...hreflangs,
+    };
+  }
+
+  if (ctx.route === 'videos') {
+    return {
+      title: isZh ? `视频画廊与视频提示词 — ${siteName}` : `Video Gallery & Video Prompts — ${siteName}`,
+      description: isZh
+        ? `浏览 ${siteName} 自制视频与公开 AI 视频提示词记录。自制条目可复制完整生成提示词；外部记录保留来源署名，仅在提供 video_url 时内嵌播放。`
+        : `Browse ${siteName} owner videos and public AI-video prompt records. Copy each owner prompt, and open external records with source attribution. Players appear only when a video URL is present.`,
+      canonicalUrl,
+      robots: 'index, follow, max-image-preview:large, max-video-preview:-1',
       ogImage: defaultOgImage,
       ogType: 'website',
       locale: isZh ? 'zh_CN' : 'en_US',
@@ -458,6 +475,17 @@ export function buildRouteJsonLd(ctx: SeoContext): Record<string, unknown> | nul
           ],
         },
       ],
+    };
+  }
+
+  if (ctx.route === 'videos') {
+    return {
+      '@context': 'https://schema.org',
+      '@type': 'CollectionPage',
+      name: isZh ? `视频画廊 — ${siteName}` : `Video Gallery — ${siteName}`,
+      url: `${origin}/videos`,
+      inLanguage: isZh ? 'zh-CN' : 'en',
+      isPartOf: { '@id': `${origin}/#website` },
     };
   }
 

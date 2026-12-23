@@ -61,6 +61,8 @@ export default defineConfig(() => {
             '**/assets/aistudio/**',
             '**/assets/three-engine-*.js',
             '**/assets/Pavilion3DView-*.js',
+            '**/assets/VideoGalleryView-*.js',
+            '**/videos/**',
             '**/og-cover.jpg',
           ],
           navigateFallback: '/index.html',
@@ -72,6 +74,7 @@ export default defineConfig(() => {
             /^\/robots\.txt$/,
             /^\/rss\.xml$/,
             /^\/llms.*\.txt$/,
+            /^\/videos\//,
           ],
           runtimeCaching: [
             {

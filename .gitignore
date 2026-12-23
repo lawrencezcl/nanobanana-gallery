@@ -10,3 +10,5 @@ coverage/
 .aistudio/
 public/assets/aistudio/
 .playwright-cli
+public/videos/own/*.mp4
+dist/videos/own/*.mp4

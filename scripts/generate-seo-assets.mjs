@@ -216,6 +216,7 @@ function main() {
   const coreUrls = [
     { loc: `${SITE_URL}/`, priority: '1.0', changefreq: 'daily', hreflang: true },
     { loc: `${SITE_URL}/3d`, priority: '0.9', changefreq: 'weekly', hreflang: true },
+    { loc: `${SITE_URL}/videos`, priority: '0.9', changefreq: 'daily', hreflang: true },
     { loc: `${SITE_URL}/categories`, priority: '0.9', changefreq: 'daily', hreflang: true },
     ...CATEGORIES.map((cat) => ({
       loc: `${SITE_URL}/category/${cat.slug}`,

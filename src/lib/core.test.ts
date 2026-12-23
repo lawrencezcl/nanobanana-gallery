@@ -600,6 +600,51 @@ test('computeSculptureLayerOffsets expands all 10 sculpture parts monotonically 
   assert.ok(exploded.crownY > exploded.coreHaloY);
 });
 
+test('buildSeoMetadata & buildRoutePath support the /videos gallery route', async () => {
+  const { buildRoutePath, buildSeoMetadata } = await import('./seo');
+  assert.equal(buildRoutePath('videos', null), '/videos');
+  const meta = buildSeoMetadata({
+    origin: 'https://bananagallery.art',
+    route: 'videos',
+    lang: 'en',
+    totalPublished: 35224,
+    category: null,
+    activeCase: null,
+  });
+  assert.equal(meta.canonicalUrl, 'https://bananagallery.art/videos?lang=en');
+  assert.equal(meta.hreflangZh, 'https://bananagallery.art/videos');
+  assert.ok(meta.title.includes('Video Gallery'));
+  assert.ok(meta.robots.includes('index, follow'));
+});
+
+test('video catalog helpers keep owner files on /videos/own and reject minor-coded or blocked records', async () => {
+  const {
+    ownVideoSrc,
+    isVideoRecordPublishable,
+    sanitizeExternalVideoUrl,
+    paginateItems,
+    pageCount,
+  } = await import('./videoCatalog');
+  assert.equal(ownVideoSrc('v02.mp4'), '/videos/own/v02.mp4');
+  assert.equal(ownVideoSrc('g09_雪夜窗边_特写.mp4'), `/videos/own/${encodeURIComponent('g09_雪夜窗边_特写.mp4')}`);
+  assert.equal(sanitizeExternalVideoUrl(null), null);
+  assert.equal(sanitizeExternalVideoUrl('https://video.example/a.mp4'), 'https://video.example/a.mp4');
+  assert.equal(sanitizeExternalVideoUrl('javascript:alert(1)'), null);
+  assert.equal(isVideoRecordPublishable({ id: 'ok', title: 'Adult portrait', prompt: 'A 27-year-old woman walking in a garden' }), true);
+  assert.equal(isVideoRecordPublishable({ id: 'minor', title: 'Schoolgirl commute', prompt: 'Anime schoolgirl morning commute' }), false);
+  assert.equal(isVideoRecordPublishable({ id: 'child', title: 'Family dinner', prompt: 'A six-year-old girl sits at the table' }), false);
+  assert.equal(isVideoRecordPublishable({ id: 'age-zh', title: 'Pastoral short', prompt: '8 岁女孩小满在树下捡到一朵云' }), false);
+  assert.equal(isVideoRecordPublishable({ id: 'school', title: 'High school hallway', prompt: 'A young student walks through a high-school hallway' }), false);
+  assert.equal(isVideoRecordPublishable({ id: 'undress', title: 'Pajama change', prompt: '巨手把睡衣整件脱掉，露出抹胸背心' }), false);
+  assert.equal(isVideoRecordPublishable({ id: 'baby', title: 'Clinic day', prompt: "Father panics during baby's vaccination" }), false);
+  assert.equal(isVideoRecordPublishable({ id: 'dragon', title: 'Pet dragon', prompt: 'Her pet baby dragon cooks a roast' }), true);
+  assert.equal(isVideoRecordPublishable({ id: 'school-uniform', title: 'Restroom fight', prompt: 'Four young men wearing coordinated school uniforms' }), false);
+  assert.equal(isVideoRecordPublishable({ id: 'school-girl', title: 'Bicycle ride', prompt: 'A cute elementary school girl rides past a shop while an off-screen adult interviews her' }), false);
+  assert.equal(isVideoRecordPublishable({ id: 'nsfw', title: 'Blocked', prompt: 'explicit nude scene' }), false);
+  assert.deepEqual(paginateItems(['a', 'b', 'c', 'd'], 2, 2), ['c', 'd']);
+  assert.equal(pageCount(58, 12), 5);
+});
+
 test('buildSeoMetadata & buildRoutePath support the /3d architectural pavilion route', async () => {
   const { buildRoutePath, buildSeoMetadata } = await import('./seo');
   assert.equal(buildRoutePath('pavilion', null), '/3d');

@@ -76,6 +76,10 @@ const Pavilion3DView = lazy(() =>
   import('./components/Pavilion3DView').then((m) => ({ default: m.Pavilion3DView })),
 );
 
+const VideoGalleryView = lazy(() =>
+  import('./components/VideoGalleryView').then((m) => ({ default: m.VideoGalleryView })),
+);
+
 class PavilionErrorBoundary extends Component<
   { lang: Language; onExit: () => void; children: ReactNode },
   { hasError: boolean }
@@ -203,6 +207,9 @@ function parseBrowserLocation(): ParsedBrowserLocation {
   }
   if (path.startsWith('/3d')) {
     return { route: 'pavilion', selectedCategorySlug: null, activeCaseId: null, langParam, queryParam, magicLinkToken: null, reportId: null };
+  }
+  if (path.startsWith('/videos')) {
+    return { route: 'videos', selectedCategorySlug: null, activeCaseId: null, langParam, queryParam, magicLinkToken: null, reportId: null };
   }
   if (path.startsWith('/pricing')) {
     return { route: 'pricing', selectedCategorySlug: null, activeCaseId: null, langParam, queryParam, magicLinkToken: null, reportId: null };
@@ -826,6 +833,7 @@ export default function App() {
       currentPath === '/' ||
       currentPath.startsWith('/admin') ||
       currentPath.startsWith('/3d') ||
+      currentPath.startsWith('/videos') ||
       currentPath.startsWith('/pricing') ||
       currentPath.startsWith('/login') ||
       currentPath.startsWith('/account') ||
@@ -1601,6 +1609,18 @@ export default function App() {
           </div>
         )}
 
+        {route === 'videos' && (
+          <Suspense
+            fallback={
+              <div className="py-20 text-center text-sm text-zinc-500">
+                {lang === 'zh' ? '正在加载视频画廊...' : 'Loading the video gallery...'}
+              </div>
+            }
+          >
+            <VideoGalleryView lang={lang} />
+          </Suspense>
+        )}
+
         {route === 'categories' && (
           <CategoryDirectoryView
             lang={lang}
@@ -1744,6 +1764,16 @@ export default function App() {
                   className="hover:text-zinc-950 dark:hover:text-white underline underline-offset-4"
                 >
                   llms.txt
+                </a>
+                <a
+                  href="/videos"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    handleNavigate('videos');
+                  }}
+                  className="hover:text-zinc-950 dark:hover:text-white underline underline-offset-4 cursor-pointer"
+                >
+                  {lang === 'zh' ? '视频画廊' : 'Videos'}
                 </a>
                 <a
                   href="/pricing"
