@@ -632,6 +632,14 @@ test('video catalog helpers keep owner files on /videos/own and reject minor-cod
   assert.equal(sanitizeExternalVideoUrl('javascript:alert(1)'), null);
   assert.equal(isVideoRecordPublishable({ id: 'ok', title: 'Adult portrait', prompt: 'A 27-year-old woman walking in a garden' }), true);
   assert.equal(isVideoRecordPublishable({ id: 'minor', title: 'Schoolgirl commute', prompt: 'Anime schoolgirl morning commute' }), false);
+  assert.equal(isVideoRecordPublishable({ id: 'child', title: 'Family dinner', prompt: 'A six-year-old girl sits at the table' }), false);
+  assert.equal(isVideoRecordPublishable({ id: 'age-zh', title: 'Pastoral short', prompt: '8 岁女孩小满在树下捡到一朵云' }), false);
+  assert.equal(isVideoRecordPublishable({ id: 'school', title: 'High school hallway', prompt: 'A young student walks through a high-school hallway' }), false);
+  assert.equal(isVideoRecordPublishable({ id: 'undress', title: 'Pajama change', prompt: '巨手把睡衣整件脱掉，露出抹胸背心' }), false);
+  assert.equal(isVideoRecordPublishable({ id: 'baby', title: 'Clinic day', prompt: "Father panics during baby's vaccination" }), false);
+  assert.equal(isVideoRecordPublishable({ id: 'dragon', title: 'Pet dragon', prompt: 'Her pet baby dragon cooks a roast' }), true);
+  assert.equal(isVideoRecordPublishable({ id: 'school-uniform', title: 'Restroom fight', prompt: 'Four young men wearing coordinated school uniforms' }), false);
+  assert.equal(isVideoRecordPublishable({ id: 'school-girl', title: 'Bicycle ride', prompt: 'A cute elementary school girl rides past a shop while an off-screen adult interviews her' }), false);
   assert.equal(isVideoRecordPublishable({ id: 'nsfw', title: 'Blocked', prompt: 'explicit nude scene' }), false);
   assert.deepEqual(paginateItems(['a', 'b', 'c', 'd'], 2, 2), ['c', 'd']);
   assert.equal(pageCount(58, 12), 5);

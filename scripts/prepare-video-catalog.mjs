@@ -11,16 +11,10 @@
 
 import fs from 'node:fs';
 import path from 'node:path';
-import { evaluateCatalogCompliance } from '../src/lib/nsfwCompliance.mjs';
+import { evaluateVideoPublishFilter } from '../src/lib/videoPublishFilter.mjs';
 
 const ROOT = process.cwd();
 const OUT_DIR = path.join(ROOT, 'public', 'data', 'videos');
-
-const MINOR_SUBJECT_RE =
-  /(?<!\d)(?:1[0-7]|[1-9])\s*(?:岁|years?\s*old|year-old)\b|(?:\b(?:toddler|infant|underage|preteen|schoolgirl|schoolboy)\b)|(?:幼女|萝莉|小学生|初中生|高中生|未成年|女童|男童)/i;
-const SHAO_NV_RE = /少女/;
-const ADULT_AGE_RE =
-  /(?<!\d)(?:1[89]|[2-9]\d)\s*(?:岁|years?\s*old|year-old)\b|成年|\badult\b/i;
 
 function argValue(flag, fallback) {
   const idx = process.argv.indexOf(flag);
@@ -28,21 +22,8 @@ function argValue(flag, fallback) {
   return fallback;
 }
 
-function isMinorCoded(title, prompt) {
-  const blob = `${title || ''}\n${prompt || ''}`;
-  if (MINOR_SUBJECT_RE.test(blob)) return true;
-  if (SHAO_NV_RE.test(blob) && !ADULT_AGE_RE.test(blob)) return true;
-  return false;
-}
-
 function isPublishable(record) {
-  if (isMinorCoded(record.title, record.prompt)) return false;
-  return !evaluateCatalogCompliance({
-    id: record.id,
-    title: record.title,
-    prompt: record.prompt,
-    sourceUrl: record.source_url,
-  }).blocked;
+  return !evaluateVideoPublishFilter(record).blocked;
 }
 
 function ownVideoSrc(filename) {
