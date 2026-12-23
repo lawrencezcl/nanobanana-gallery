@@ -1,4 +1,4 @@
-import { Bookmark, Box, Compass, LayoutGrid, User } from 'lucide-react';
+import { Bookmark, Box, Clapperboard, Compass, LayoutGrid, User } from 'lucide-react';
 import type { Language } from '../types/case';
 import type { AppRoute } from './Header';
 
@@ -39,6 +39,13 @@ export function MobileBottomNav({
       onClick: () => onNavigate('categories'),
     },
     {
+      id: 'videos',
+      label: isZh ? '视频' : 'Videos',
+      icon: Clapperboard,
+      active: route === 'videos',
+      onClick: () => onNavigate('videos'),
+    },
+    {
       id: 'pavilion',
       label: isZh ? '3D展馆' : '3D',
       icon: Box,
@@ -68,7 +75,7 @@ export function MobileBottomNav({
       data-testid="mobile-bottom-nav"
       className="sm:hidden fixed inset-x-0 bottom-0 z-40 bg-[var(--surface-canvas)]/95 backdrop-blur-md border-t border-[var(--border-hairline)] pb-[env(safe-area-inset-bottom)]"
     >
-      <div className="grid grid-cols-5 h-15 px-1">
+      <div className="grid grid-cols-6 h-15 px-1">
         {tabs.map((tab) => {
           const Icon = tab.icon;
           return (

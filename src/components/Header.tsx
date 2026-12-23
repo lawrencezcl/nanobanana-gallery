@@ -8,6 +8,7 @@ import { PWAInstallButton } from './PWAInstallPrompt';
 export type AppRoute =
   | 'explore'
   | 'pavilion'
+  | 'videos'
   | 'categories'
   | 'pricing'
   | 'login'
@@ -63,6 +64,7 @@ export function Header({
   // Public 3-zone single-row header (strictly excludes /admin; max 5 concise single-line links)
   const navItems: { id: AppRoute; label: string; shortLabel: string; href: string }[] = [
     { id: 'explore', label: t.nav.explore, shortLabel: lang === 'zh' ? '灵感' : 'Explore', href: '/' },
+    { id: 'videos', label: t.nav.videos, shortLabel: lang === 'zh' ? '视频' : 'Videos', href: '/videos' },
     { id: 'pavilion', label: t.nav.pavilion, shortLabel: '3D', href: '/3d' },
     { id: 'categories', label: t.nav.categories, shortLabel: lang === 'zh' ? '分类' : 'Topics', href: '/categories' },
     { id: 'pricing', label: lang === 'zh' ? 'Pro 定价' : 'Pricing', shortLabel: lang === 'zh' ? '定价' : 'Pro', href: '/pricing' },
@@ -91,7 +93,7 @@ export function Header({
           )}
         </a>
 
-        {/* Zone 2: 5 Clean Public Single-Line Navigation Links (mobile uses native-like MobileBottomNav) */}
+        {/* Zone 2: Public single-line navigation links (mobile uses native-like MobileBottomNav) */}
         <nav aria-label="Primary" className="hidden sm:flex items-center gap-5 lg:gap-7 min-w-0 overflow-x-auto no-scrollbar">
           {navItems.map((item) => {
             const active = route === item.id;

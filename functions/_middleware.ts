@@ -428,11 +428,12 @@ function isStaticOrApiPath(pathname: string): boolean {
     pathname.startsWith('/og/') ||
     pathname.startsWith('/assets/') ||
     pathname.startsWith('/data/') ||
-    pathname.startsWith('/images/')
+    pathname.startsWith('/images/') ||
+    pathname.startsWith('/videos/')
   ) {
     return true;
   }
-  return /\.(js|css|json|webmanifest|xml|txt|svg|png|jpe?g|webp|ico|woff2?|map)$/i.test(pathname);
+  return /\.(js|css|json|webmanifest|xml|txt|svg|png|jpe?g|webp|ico|woff2?|map|mp4|webm)$/i.test(pathname);
 }
 
 function applySecurityHeaders(headers: Headers): void {
@@ -442,7 +443,7 @@ function applySecurityHeaders(headers: Headers): void {
   headers.set('Permissions-Policy', 'camera=(), microphone=(), geolocation=()');
   headers.set(
     'Content-Security-Policy-Report-Only',
-    "default-src 'self'; img-src 'self' https: data: blob:; script-src 'self' 'unsafe-inline' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; connect-src 'self' https:; frame-ancestors 'self'",
+    "default-src 'self'; img-src 'self' https: data: blob:; media-src 'self' https: blob:; script-src 'self' 'unsafe-inline' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; connect-src 'self' https:; frame-ancestors 'self'",
   );
 }
 
@@ -451,6 +452,7 @@ function renderSsrNav(isEn: boolean, siteName: string): string {
     <a href="/" style="font-weight:700;font-size:18px;color:#18181b;text-decoration:none;">${escapeHtml(siteName)}</a>
     <nav aria-label="Primary" style="display:flex;gap:18px;font-size:14px;">
       <a href="/">${isEn ? 'Explore' : '探索灵感'}</a>
+      <a href="/videos">${isEn ? 'Videos' : '视频画廊'}</a>
       <a href="/3d">${isEn ? '3D Pavilion' : '3D 展馆'}</a>
       <a href="/categories">${isEn ? 'Categories' : '分类目录'}</a>
       <a href="/pricing">${isEn ? 'Pricing' : 'Pro 定价'}</a>
@@ -1025,6 +1027,35 @@ export async function onRequest(context: PagesMiddlewareContext): Promise<Respon
         jsonLd: null,
       };
     }
+  } else if (pathname === '/videos' || pathname === '/videos/') {
+    const urlStr = `${SITE_URL}/videos`;
+    seo = {
+      langAttr: isEn ? 'en' : 'zh-CN',
+      title: isEn ? `Video Gallery & Video Prompts — ${SITE_NAME}` : `视频画廊与视频提示词 — ${SITE_NAME}`,
+      description: isEn
+        ? `Browse ${SITE_NAME} owner videos and public AI-video prompt records with source attribution. External players appear only when a video URL is present.`
+        : `浏览 ${SITE_NAME} 自制视频与公开 AI 视频提示词记录。外部条目保留来源署名，仅在提供视频地址时内嵌播放。`,
+      canonical: urlStr,
+      robots: isPreviewHost ? 'noindex, nofollow' : 'index, follow, max-image-preview:large, max-video-preview:-1',
+      ogType: 'website',
+      ogImage: `${SITE_URL}/og-cover.jpg`,
+      ogLocale: isEn ? 'en_US' : 'zh_CN',
+      ogLocaleAlt: isEn ? 'zh_CN' : 'en_US',
+      ssrBodyHtml: renderSsrShell(
+        `<h1>${isEn ? `${escapeHtml(SITE_NAME)} Video Gallery` : `${escapeHtml(SITE_NAME)} 视频画廊`}</h1>
+        <p>${isEn ? 'Owner videos with exact generation prompts, plus public AI-video records with source links. Third-party files are not rehosted.' : '自制视频附完整生成提示词；外部公开记录保留来源链接。第三方视频文件不会被转存。'}</p>
+        <p><a href="/videos">${isEn ? 'Open the video gallery' : '打开视频画廊'}</a></p>`,
+        isEn,
+        SITE_NAME,
+      ),
+      jsonLd: {
+        '@context': 'https://schema.org',
+        '@type': 'CollectionPage',
+        name: isEn ? `Video Gallery — ${SITE_NAME}` : `视频画廊 — ${SITE_NAME}`,
+        url: urlStr,
+        isPartOf: { '@id': `${SITE_URL}/#website` },
+      },
+    };
   } else if (pathname === '/3d') {
     const urlStr = `${SITE_URL}/3d`;
     const featured = (linksIndex?.featured || []).slice(0, 12);
