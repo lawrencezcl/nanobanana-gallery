@@ -24,7 +24,7 @@ export function PricingView({
   onNavigateAccount,
 }: PricingViewProps) {
   const isZh = lang === 'zh';
-  const [interval, setInterval] = useState<BillingInterval>('yearly');
+  const [interval, setInterval] = useState<BillingInterval>('monthly');
   const [loadingPlan, setLoadingPlan] = useState<'pro' | 'studio' | 'prompt_pack' | null>(null);
   const [statusNotice, setStatusNotice] = useState<string | null>(null);
   const hasPromptPack = Boolean(memberUser?.promptPackPurchasedAt);
@@ -278,15 +278,19 @@ export function PricingView({
                         : '/ month'}
                   </span>
                 </div>
-                {tier.id !== 'free' && (interval === 'yearly' || interval === 'annual') && (
+                {tier.id !== 'free' && (
                   <p
                     className={`text-[11px] font-mono -mt-3 ${
                       tier.highlight ? 'text-zinc-400' : 'text-zinc-500 dark:text-zinc-400'
                     }`}
                   >
-                    {isZh
-                      ? `按年计费 $${tier.annualTotal}/年（立省 25%）`
-                      : `Billed $${tier.annualTotal}/year (save 25%)`}
+                    {interval === 'yearly' || interval === 'annual'
+                      ? isZh
+                        ? `按年计费 $${tier.annualTotal}/年（立省 25%）。按月订阅为 $${tier.priceMonthly}/月。`
+                        : `Billed $${tier.annualTotal}/year (save 25%). Monthly billing is $${tier.priceMonthly}/month.`
+                      : isZh
+                        ? `按月订阅 $${tier.priceMonthly}/月。按年订阅为 $${tier.priceAnnualMonthly}/月，即 $${tier.annualTotal}/年。`
+                        : `Monthly billing is $${tier.priceMonthly}/month. Annual billing is $${tier.priceAnnualMonthly}/month, $${tier.annualTotal}/year.`}
                   </p>
                 )}
 
