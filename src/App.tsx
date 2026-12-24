@@ -1806,6 +1806,12 @@ export default function App() {
                   {lang === 'zh' ? '服务条款' : 'Terms'}
                 </a>
                 <a
+                  href="mailto:support@bananagallery.art"
+                  className="hover:text-zinc-950 dark:hover:text-white underline underline-offset-4"
+                >
+                  support@bananagallery.art
+                </a>
+                <a
                   href="/privacy"
                   onClick={(e) => {
                     e.preventDefault();
