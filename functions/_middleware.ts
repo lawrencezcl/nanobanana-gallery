@@ -484,7 +484,7 @@ function renderPromptLinksListHtml(items: EdgeCategoryLinkItem[], isEn: boolean,
 }
 
 function renderSsrShell(innerHtml: string, isEn: boolean, siteName: string): string {
-  return `${renderSsrNav(isEn, siteName)}<main style="max-width:1200px;margin:0 auto;padding:24px;font-family:system-ui,sans-serif;line-height:1.65;color:#18181b;">${innerHtml}</main><footer style="max-width:1200px;margin:24px auto;padding:16px 24px;border-top:1px solid #e4e4e7;font-size:13px;color:#71717a;"><a href="/rss.xml">RSS Feed</a> · <a href="/sitemap.xml">XML Sitemap</a> · <a href="/llms.txt">llms.txt</a> · <a href="/pricing">${isEn ? 'Pricing' : '定价'}</a> · <a href="/about">${isEn ? 'About & Provenance' : '关于与合规'}</a> · <a href="/terms">${isEn ? 'Terms' : '服务条款'}</a> · <a href="/privacy">${isEn ? 'Privacy' : '隐私政策'}</a> · <a href="/aup">${isEn ? 'Acceptable Use' : '可接受使用政策'}</a></footer>`;
+  return `${renderSsrNav(isEn, siteName)}<main style="max-width:1200px;margin:0 auto;padding:24px;font-family:system-ui,sans-serif;line-height:1.65;color:#18181b;">${innerHtml}</main><footer style="max-width:1200px;margin:24px auto;padding:16px 24px;border-top:1px solid #e4e4e7;font-size:13px;color:#71717a;"><a href="/rss.xml">RSS Feed</a> · <a href="/sitemap.xml">XML Sitemap</a> · <a href="/llms.txt">llms.txt</a> · <a href="/pricing">${isEn ? 'Pricing' : '定价'}</a> · <a href="/about">${isEn ? 'About & Provenance' : '关于与合规'}</a> · <a href="/terms">${isEn ? 'Terms' : '服务条款'}</a> · <a href="/privacy">${isEn ? 'Privacy' : '隐私政策'}</a> · <a href="/aup">${isEn ? 'Acceptable Use' : '可接受使用政策'}</a> · <a href="mailto:support@bananagallery.art">support@bananagallery.art</a></footer>`;
 }
 
 function buildBaseJsonLd(brand: EdgeBrand, totalCountLabel: string): Record<string, unknown> {
@@ -1112,6 +1112,7 @@ export async function onRequest(context: PagesMiddlewareContext): Promise<Respon
           <h2>Pro — $8/month ($72/year)</h2><p>Unlimited cloud bookmarks & custom folders, batch CSV/JSON export with UTF-8 BOM, advanced multi-facet filter presets, and 1,000/month read-only JSON API quota. Checkout via Creem.</p>
           <h2>Studio — $24/month ($216/year)</h2><p>Everything in Pro plus 5 team seats, 10,000/month Read-Only JSON API requests, and commercial curation workflow exports.</p>
           <h2>Curated Prompt Pack — $15 one-time</h2><p>Top 500 Commercial Studio, Sci-Fi & Cinematic Prompts with instant JSON/CSV download unlock.</p>
+          <p>${isEn ? 'Customer support' : '客户支持'}: <a href="mailto:support@bananagallery.art">support@bananagallery.art</a></p>
         </section>`,
         isEn,
         SITE_NAME,
@@ -1222,6 +1223,7 @@ export async function onRequest(context: PagesMiddlewareContext): Promise<Respon
       ssrBodyHtml: renderSsrShell(
         `<h1>${isEn ? legalMeta.h1En : legalMeta.h1Zh}</h1>
         <p>${escapeHtml(isEn ? legalMeta.descEn : legalMeta.descZh)}</p>
+        ${pathname === '/terms' ? `<p>${isEn ? 'Prohibited: NSFW, pornographic, sexually explicit, or sexually suggestive content, illegal content, and any content that exploits minors.' : '禁止：NSFW、色情、性明示或性暗示内容、违法内容，以及任何剥削未成年人的内容。'}</p>` : ''}
         <p><a href="mailto:support@bananagallery.art">support@bananagallery.art</a></p>`,
         isEn,
         SITE_NAME,
@@ -1288,7 +1290,8 @@ export async function onRequest(context: PagesMiddlewareContext): Promise<Respon
         `<h1>${isEn ? `${escapeHtml(SITE_NAME)} — ${totalCountLabel} Curated Nano Banana 3 & Pro Image Prompts` : `${escapeHtml(SITE_NAME)} — ${totalCountLabel} 条 Nano Banana 3 / Pro 图文提示词灵感库`}</h1>
         <p>${isEn ? `Discover reusable Nano Banana 3, Nano Banana Pro, and Nano Banana 2.1 text-to-image prompts across 12 creative disciplines with bilingual Chinese & English search, syntax anatomy breakdown, interactive 3D Architectural Pavilion, and one-click copy.` : `聚合 23 大开源提示词仓库，每 4 小时自动去重收录 ${totalCountLabel} 条 Nano Banana 3 / Pro / 2.1 高清实测案例与原始提示词，支持中英文检索、语法拆解、3D 建筑展馆与一键复制。`}</p>
         ${renderPromptLinksListHtml(featured, isEn, isEn ? 'Featured Curated Nano Banana Prompts' : '精选 Nano Banana 旗舰提示词案例')}
-        ${renderCategoryListHtml(isEn, linksIndex)}`,
+        ${renderCategoryListHtml(isEn, linksIndex)}
+        <p>${isEn ? 'BananaGallery is an independent prompt archive and is not affiliated with Google or any model provider. Support: ' : 'BananaGallery 是独立的提示词档案站，与 Google 及任何模型提供方无隶属关系。客户支持：'}<a href="mailto:support@bananagallery.art">support@bananagallery.art</a></p>`,
         isEn,
         SITE_NAME,
       ),
@@ -1336,7 +1339,7 @@ export async function onRequest(context: PagesMiddlewareContext): Promise<Respon
   const effectiveCanonical = !isPrivateAuthPath && isEn ? `${baseCanonical}${sep}lang=en` : baseCanonical;
   const baseJsonLd = buildBaseJsonLd(brand, totalCountLabel);
   const dynamicKeywords = `${SITE_NAME}, ${brand.domain}, Nano Banana, Nano Banana 3, Nano Banana Pro, Nano Banana prompts, AI image prompts, Nano Banana 提示词, 文生图灵感库, Gemini image generation, prompt gallery, prompt anatomy`;
-  const dynamicNoscript = `<main style="max-width:960px;margin:40px auto;padding:0 20px;font-family:sans-serif;line-height:1.6;"><p><strong>${escapeHtml(SITE_NAME)} — ${totalCountLabel} Nano Banana Image Prompts</strong></p><p>Curated bilingual gallery of Nano Banana 3, Pro, and 2.1 text-to-image prompts across 12 creative categories.</p>${renderCategoryListHtml(isEn, linksIndex)}<p><a href="/rss.xml">RSS Feed</a> · <a href="/sitemap.xml">XML Sitemap</a> · <a href="/about">About &amp; Provenance</a> · <a href="/terms">Terms</a> · <a href="/privacy">Privacy</a> · <a href="/aup">Acceptable Use</a></p></main>`;
+      const dynamicNoscript = `<main style="max-width:960px;margin:40px auto;padding:0 20px;font-family:sans-serif;line-height:1.6;"><p><strong>${escapeHtml(SITE_NAME)} — ${totalCountLabel} Nano Banana Image Prompts</strong></p><p>Curated bilingual gallery of Nano Banana 3, Pro, and 2.1 text-to-image prompts across 12 creative categories.</p>${renderCategoryListHtml(isEn, linksIndex)}<p><a href="/pricing">Pricing</a> · <a href="/rss.xml">RSS Feed</a> · <a href="/sitemap.xml">XML Sitemap</a> · <a href="/about">About &amp; Provenance</a> · <a href="/terms">Terms</a> · <a href="/privacy">Privacy</a> · <a href="/aup">Acceptable Use</a> · <a href="mailto:support@bananagallery.art">support@bananagallery.art</a></p></main>`;
 
   return new HTMLRewriter()
     .on('html', {

@@ -24,7 +24,7 @@ export function PricingView({
   onNavigateAccount,
 }: PricingViewProps) {
   const isZh = lang === 'zh';
-  const [interval, setInterval] = useState<BillingInterval>('yearly');
+  const [interval, setInterval] = useState<BillingInterval>('monthly');
   const [loadingPlan, setLoadingPlan] = useState<'pro' | 'studio' | 'prompt_pack' | null>(null);
   const [statusNotice, setStatusNotice] = useState<string | null>(null);
   const hasPromptPack = Boolean(memberUser?.promptPackPurchasedAt);
@@ -171,6 +171,12 @@ export function PricingView({
             ? `浏览、搜索与一键复制全站 ${totalPublished.toLocaleString()} 条 Nano Banana 提示词永久免费。升级 Pro 或 Studio 解锁跨设备云端收藏夹、批量 CSV/JSON 导出与 API 接入。结账由 Creem 作为 Merchant of Record 安全处理。`
             : `Every single one of our ${totalPublished.toLocaleString()} Nano Banana prompts stays free to browse and copy. Pro and Studio unlock cross-device cloud collections, batch CSV/JSON exports, and JSON API access. Checkout is processed securely by Creem as Merchant of Record.`}
         </p>
+        <p className="text-xs text-zinc-500 dark:text-zinc-400">
+          {isZh ? '客户支持：' : 'Customer support: '}
+          <a className="underline underline-offset-4" href="mailto:support@bananagallery.art">
+            support@bananagallery.art
+          </a>
+        </p>
 
         <div className="pt-2 inline-flex items-center p-1 rounded-xl bg-zinc-100 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800">
           <button
@@ -272,15 +278,19 @@ export function PricingView({
                         : '/ month'}
                   </span>
                 </div>
-                {tier.id !== 'free' && (interval === 'yearly' || interval === 'annual') && (
+                {tier.id !== 'free' && (
                   <p
                     className={`text-[11px] font-mono -mt-3 ${
                       tier.highlight ? 'text-zinc-400' : 'text-zinc-500 dark:text-zinc-400'
                     }`}
                   >
-                    {isZh
-                      ? `按年计费 $${tier.annualTotal}/年（立省 25%）`
-                      : `Billed $${tier.annualTotal}/year (save 25%)`}
+                    {interval === 'yearly' || interval === 'annual'
+                      ? isZh
+                        ? `按年计费 $${tier.annualTotal}/年（立省 25%）。按月订阅为 $${tier.priceMonthly}/月。`
+                        : `Billed $${tier.annualTotal}/year (save 25%). Monthly billing is $${tier.priceMonthly}/month.`
+                      : isZh
+                        ? `按月订阅 $${tier.priceMonthly}/月。按年订阅为 $${tier.priceAnnualMonthly}/月，即 $${tier.annualTotal}/年。`
+                        : `Monthly billing is $${tier.priceMonthly}/month. Annual billing is $${tier.priceAnnualMonthly}/month, $${tier.annualTotal}/year.`}
                   </p>
                 )}
 

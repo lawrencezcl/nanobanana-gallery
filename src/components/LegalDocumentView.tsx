@@ -59,6 +59,17 @@ export function LegalDocumentView({ lang, doc }: LegalDocumentViewProps) {
         </section>
 
         <section className="space-y-3">
+          <h2 className="font-display text-xl font-bold">
+            {isZh ? '禁止内容' : 'Prohibited content'}
+          </h2>
+          <p className="text-sm text-zinc-700 dark:text-zinc-300 leading-relaxed">
+            {isZh
+              ? '禁止使用本站生成、上传、展示或分发 NSFW、色情、性明示或性暗示内容，以及任何违法或剥削未成年人的内容。完整限制见《可接受使用政策》。'
+              : 'You may not use this site to generate, upload, display, or distribute NSFW, pornographic, sexually explicit, or sexually suggestive content, or any illegal content or content that exploits minors. The Acceptable Use Policy has the full restrictions.'}
+          </p>
+        </section>
+
+        <section className="space-y-3">
           <h2 className="font-display text-xl font-bold">{isZh ? '知识产权' : 'Intellectual property'}</h2>
           <p className="text-sm text-zinc-700 dark:text-zinc-300 leading-relaxed">
             {isZh
